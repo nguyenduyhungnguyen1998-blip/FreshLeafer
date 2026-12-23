@@ -6,14 +6,18 @@ function discardPhoto(){
  revokePhoto=null
 }
 function choosePhoto(camera){
- closePop()
+ // Keep the current preview when the system picker is cancelled.
+ if(!document.querySelector('#aim'))closePop()
  const input=document.createElement('input')
  input.type='file';input.accept='image/*'
  if(camera)input.setAttribute('capture','environment')
  const activeTag=tag
  input.onchange=()=>{
   const f=input.files[0]
-  if(f&&tag===activeTag&&personal&&index>=0&&!packages[index].result)readImage(f)
+  if(f&&tag===activeTag&&personal&&index>=0&&!packages[index].result){
+   closePop()
+   readImage(f)
+  }
  }
  input.click()
 }

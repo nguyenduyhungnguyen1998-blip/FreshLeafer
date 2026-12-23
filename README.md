@@ -1,3 +1,7 @@
+# Freshleaf 5.2.1 R1 • Kiểm kê, chưa duyệt phát hành
+
+Chạy python build.py, mở dist/Freshleaf-5.2.1-R1.html. Mã gốc 5.2.1 ở aee6fa4. Không phát triển 5.3. Không đổi bố cục, CSS hay hiệu ứng. Bảo toàn ảnh khi hủy đổi tệp và trả focus cho thẻ cá nhân. Mở docs/checklist.csv để đối chiếu 48 tiêu chí và docs/observations.txt để xem dấu vết. Mã ảnh trong CSV tra trong bản đối chiếu HTML bàn giao riêng. Những mô tả dưới đây là tài liệu nền 5.2.1.
+
 # Freshleaf 5.2.1 | Giấy thử một lần
 
 ## Mở tủ và quét thử

@@ -1,0 +1,42 @@
+QtWebEngine • viewport mô phỏng • ảnh nạp bằng DOM.setFileInputFiles • hủy được mô phỏng bằng việc không gửi tệp
+5.2.1 / R1 • lượt 3
+PICKER captureReal ['file', 'image/*', 'environment']
+PICKER uploadReal ['file', 'image/*', None]
+observed #A871AB
+PICKER uploadReal ['file', 'image/*', None]
+kept after cancel False
+PICKER uploadReal ['file', 'image/*', None]
+observed #A871AB
+focus on return None
+reopened [1, '#A871AB', False, False]
+5.2.1 / R1 • lượt 4
+PICKER captureReal ['file', 'image/*', 'environment']
+PICKER uploadReal ['file', 'image/*', None]
+observed #A871AB
+PICKER uploadReal ['file', 'image/*', None]
+kept after cancel True
+focus on return p0
+reopened [1, '#A871AB', False, False]
+beam Y [203, 245, 265, 259, 227, 183, 157, 155, 179, 222]
+abort [320, 568, 305, 'Đã mở từ QR\nMẫu · 23/12/2026\nFL-01 · Gói mẫu\nCá hồ']
+after abort ['start', False, False]
+esc [1366, 768, 1366, 'Tủ thực phẩm\nDữ liệu mẫu · 23/12/2026\nQuét thử\nThê']
+esc ['tu', 'p0', 'ca hoi', 1]
+background [1366, 768, 1366, 'Tủ thực phẩm\nDữ liệu mẫu · 23/12/2026\nQuét thử\nThê']
+background ['tu', 'p0', 'ca hoi', 1]
+CTA bottom 863
+js: DONE 1024x768 total=88 fails=0 reduced=false
+js: DONE 1366x768 total=88 fails=0 reduced=false
+js: DONE 1920x1080 total=88 fails=0 reduced=false
+js: DONE 320x568 total=90 fails=0 reduced=false
+js: DONE 360x640 total=90 fails=0 reduced=true
+js: DONE 390x844 total=90 fails=0 reduced=false
+js: DONE 412x915 total=90 fails=0 reduced=false
+js: DONE 711x820 total=88 fails=0 reduced=false
+js: DONE 768x1024 total=88 fails=0 reduced=false
+js: DONE 834x1112 total=88 fails=0 reduced=false
+f24963959163d1360a812e75040f776a0a6cfb9ae17663fbe57d975985913c2e  FRESHLEAF-4.9.html
+33afe96c6c87d916c0edc85cd7ea816f2f6b215794c98c9230d66d7768b772a7  FRESHLEAF-4.16.html
+507785f0cdb48cd073138a529dbd8fca547af1e2207bb170a0c3faf15b229a76  Freshleaf-5.1.html
+1bcf5391270fdd7e7711b2df7d806a572d69b9335e4c3a7d6f0e89f33a11038c  Freshleaf-5.2.1.html
+b78862678ec57ecc954f21f800cc506a3ebbc708b2b888f861e473c9a58b69d9  Freshleaf-5.2.1-R1.html

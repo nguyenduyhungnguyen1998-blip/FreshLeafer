@@ -80,7 +80,14 @@ const chart=document.createElement('canvas');chart.width=chart.height=120;const 
 const photoBlob=await new Promise(r=>chart.toBlob(r,'image/png'))
 readImage(photoBlob);await sleep(250);let node=$('#aim canvas'),rect=node.getBoundingClientRect()
 node.dispatchEvent(new MouseEvent('click',{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,bubbles:true}))
-ok(candidate==='#AB70AC','observed');click('takeColor');await sleep(480);ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('start')
+ok(candidate==='#AB70AC','observed');const originalPicker=HTMLInputElement.prototype.click
+let fileControl
+try{
+ HTMLInputElement.prototype.click=function(){fileControl=this}
+ click('uploadReal')
+ ok(fileControl.type==='file'&&!fileControl.hasAttribute('capture')&&candidate==='#AB70AC'&&$('#aim canvas')===node,'FL27 cancel replacement')
+}finally{HTMLInputElement.prototype.click=originalPicker}
+click('takeColor');await sleep(480);ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('start')
 click('manual');click('pick2');click('confirm');ok(!measurement,'discard photo');click('start')
 readImage(photoBlob);await sleep(250);$('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));click('takeColor');await sleep(510);click('seal')
 go('FL-A2345678');ok(packages[index].result.hex==='#AB70AC'&&!$('[data-act="seal"]')&&!$('[data-act="manual"]'),'locked')
@@ -90,7 +97,7 @@ ok(!!$('.over')&&$('.storage').textContent.includes('Đông liên tục'),'date 
 click('manual');click('pick3');click('confirm');click('seal');click('shelf');fit('my')
 ok(foods.length===2&&counts[3]===1&&counts[2]===0&&packages[0].result.hex==='#AB70AC'&&packages[1].result.manual,'distinct')
 click('p0');fit('my drawer');ok($('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
-click('back');await sleep(220);click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
+click('back');await sleep(220);ok(document.activeElement.dataset.act==='p0','FL35 personal focus');click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
 click('f3');ok(all('[data-item]').length===1,'personal expiry filter');click('reset')
 click('customer');click('shelf');ok(all('[data-item]').length===2,'return personal from add')
 prefs.level='auto';evaluateFrames(Array(12).fill(75));ok(lightMode(),'auto slow')

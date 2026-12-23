@@ -67,7 +67,13 @@ function customerRoute(r,was){
  openPersonal()
  tag=drawer?r.slice(3):r
  if(r==='home'){landing();return true}
- if(r==='my'){dash();window.scrollTo(0,was.startsWith('my-')?position:0);return true}
+ if(r==='my'){
+  dash()
+  const previous=was.startsWith('my-')?packages.findIndex(p=>p.code===was.slice(3)):-1
+  window.scrollTo(0,previous>=0?position:0)
+  if(previous>=0)document.querySelector('[data-act="p'+previous+'"]')?.focus({preventScroll:true})
+  return true
+ }
  const i=packages.findIndex(p=>p.code===tag)
  if(i<0){pending=null;register();return true}
  if(drawer){
