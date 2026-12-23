@@ -174,7 +174,7 @@ function storageCard(i){
 }
 function colorBadge(i){
  const r=packages[i].result
- return r?dot(r.hex)+r.hex:'Chưa đo'
+ return r?dot(r.hex)+r.hex+'<small>'+(r.manual?'Tự chọn':'Ảnh')+' · '+hueFamily(r.hex)+'</small>':'Chưa đo'
 }
 function timing(p){
  const age=-offset(p.bought),limit=catalog[p.type][4]
@@ -186,13 +186,13 @@ function readingCard(i){
  if(saved||mode==='result'){
   const r=saved||{hex:measurement||tones[selected],manual:!measurement}
   const time=saved?new Date(r.time).toLocaleString('vi-VN'):'Chưa lưu'
-  return '<div class="cap">'+(saved?'Đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm · Chưa lưu lâu dài':'Phiếu thử đã lưu'):'Màu vùng đã chọn')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+r.hex+'</b><small>'+(r.manual?'Tự chọn màu mẫu':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
-  (r.manual?palette(tones.indexOf(r.hex)):'<div class="comparison"><div class="sample on">Màu ảnh chưa hiệu chuẩn</div></div>')+
+  return '<div class="cap">'+(saved?'Đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm · Chưa lưu lâu dài':'Phiếu thử đã lưu'):'Màu vùng đã chọn')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+r.hex+' · '+hueFamily(r.hex)+'</b><small>'+(r.manual?'Tự chọn màu mẫu':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
+  (r.manual?palette(tones.indexOf(r.hex)):'<div class="comparison"><div class="sample on">Nhóm màu ước tính · Chưa hiệu chuẩn</div></div>')+
   '<div class="reference52">'+timing(p)+'</div><p class="muted">Chưa thể kết luận độ tươi. Cần bảng màu đối chứng riêng cho giấy thử và thực phẩm này.</p>'+
   (saved?'<div class="note">Mã này đã có kết quả. Mỗi lần thử mới cần giấy và mã mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
-  '<p class="note">Kiểm tra lại trước khi lưu. Mỗi mã chỉ lưu một kết quả trên trình duyệt này.</p>'+btn('seal','Lưu và khóa kết quả')+btn('start','Chọn lại trước khi lưu','outline'))
+  '<p class="note">Ảnh không được lưu. Mỗi mã chỉ ghi một kết quả trên trình duyệt này.</p>'+btn('seal','Lưu và khóa kết quả')+(measurement?btn('adjustPhoto','Chọn lại vùng đo','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại trước khi lưu','outline')))
  }
- return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Làm theo hướng dẫn trên giấy thử. Chụp rõ vùng đổi màu, tránh bóng và phản sáng.</p>${btn('captureReal',scan+'Chụp giấy thử')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu mẫu','textbtn')}<p class="shortnote">Ảnh được xử lý trên máy. Chỉ lưu mã màu sau khi bạn xác nhận.</p>`
+ return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Làm theo hướng dẫn trên giấy thử. Chụp rõ vùng đổi màu, tránh bóng và phản sáng.</p>${btn('captureReal',scan+'Chụp bằng ứng dụng máy ảnh')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu mẫu','textbtn')}<p class="shortnote">JPEG, PNG, WebP đến 16 MB. HEIC và AVIF tùy trình duyệt. Chụp qua bộ chọn của máy. Ảnh chỉ xử lý trên thiết bị.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
@@ -211,7 +211,12 @@ function customerAction(a,e){
   const msg=writePackage(packages.findIndex(p=>p.code===tag));resetShelf();render();toast(msg);return true
  }
  if(/^p\d+$/.test(a)){position=scrollY;go('my-'+short(+a.slice(1)));return true}
- if(a==='manual'||a==='start'||a==='unclear')measurement=null
+ if(a==='adjustPhoto'&&activePhoto&&mode==='result'){
+  editPhoto(activePhoto.cloneNode(true))
+  $('#aim .sourcePhoto').getContext('2d').drawImage(activePhoto,0,0)
+  return true
+ }
+ if(a==='manual'||a==='start'||a==='unclear'){measurement=null;activePhoto=null}
  if(a==='captureReal'||a==='uploadReal'){choosePhoto(a==='captureReal');return true}
  if(a==='takeColor'){takeColor(e);return true}
  if(a==='seal'&&index>=0&&mode==='result'){
@@ -221,7 +226,7 @@ function customerAction(a,e){
   const hex=measurement||tones[selected]
   if(!isHex(hex))return true
   p.result={hex,manual:!measurement,time:Date.now()};registry[p.code]=p
-  const msg=writePackage(index);measurement=null;mode='saved';if(panel.firstChild)rows();paint();toast(msg);return true
+  const msg=writePackage(index);activePhoto=null;measurement=null;mode='saved';if(panel.firstChild)rows();paint();toast(msg);return true
  }
  if(state()==='my'&&/^(sort|reset|[fdg]\d+)$/.test(a)){action(a);return true}
  return false

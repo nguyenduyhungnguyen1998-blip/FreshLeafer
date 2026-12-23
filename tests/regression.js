@@ -6,7 +6,7 @@ function checkform(){ $('#activateForm').dispatchEvent(new Event('submit',{cance
 ;(async()=>{
 await document.fonts.ready;
 prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
-Element.prototype.animate=function(frames,options){calls.push([this,options]);return animate.call(this,frames,options)}
+Element.prototype.animate=function(frames,options){calls.push([this,options,frames,this.getBoundingClientRect()]);return animate.call(this,frames,options)}
 ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
 fit('cold dashboard')
 click('f2');ok(all('[data-item]').length===2,'cold filter');click('reset')
@@ -82,18 +82,65 @@ ok(extractColor(Uint8ClampedArray.from(Array(30).fill([0,0,0,255]).flat())).erro
 ok(extractColor(Uint8ClampedArray.from(Array(20).fill([90,70,70,255,28,10,180,255]).flat())).error,'uneven')
 const chart=document.createElement('canvas');chart.width=chart.height=120;const ctx=chart.getContext('2d');ctx.fillStyle='#AB70AC';ctx.fillRect(0,0,120,120)
 const photoBlob=await new Promise(r=>chart.toBlob(r,'image/png'))
+const asFile=type=>new Promise(r=>chart.toBlob(r,type))
+for(const type of ['image/jpeg','image/webp']){
+ const file=await asFile(type)
+ readImage(file);await sleep(170);ok(file.type===type&&$('#aim .sourcePhoto'),type+' decode');click('cancel')
+}
+for(const file of [new Blob([]),new Blob(['bad'],{type:'image/heic'}),new Blob(['x'],{type:'image/gif'}),{size:17*1024*1024}]){
+ readImage(file);await sleep(100);ok(overlay.textContent.includes('Chưa dùng'),'reject bad input');click('cancel')
+}
+for(const [w,h] of [[180,320],[1600,900]]){
+ chart.width=w;chart.height=h;ctx.fillStyle='#007A9F';ctx.fillRect(0,0,w,h)
+ const portrait=await asFile('image/png')
+ readImage(new File([portrait],'phone.png',{type:''}));await sleep(260)
+ const image=$('#aim .sourcePhoto'),bounds=image.getBoundingClientRect()
+ ok(image.width<=1400&&Math.abs(bounds.width/bounds.height-w/h)<.01&&bounds.left>=0&&bounds.right<=innerWidth,'photo ratio')
+ image.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
+ ok(candidate==='#007A9F','photo center')
+ readImage({size:20,type:'text/html'});ok(!candidate&&$('[data-act="takeColor"]').disabled&&$('#aim .sourcePhoto')===image,'failed replacement')
+ click('cancel')
+}
+chart.width=chart.height=120
+ctx.fillStyle='#fff';ctx.fillRect(0,0,120,120)
+readImage(await asFile('image/png'));await sleep(175)
+$('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
+ok(!candidate&&$('#observed.invalid')&&$('[data-act=takeColor]').disabled,'white blocked')
 readImage(photoBlob);await sleep(250);let node=$('#aim canvas'),rect=node.getBoundingClientRect()
+ok(!$('#aim .beam')&&$('#lens').hidden,'no static scan')
+ok(hueFamily('#AB70AC')==='Tím'&&hueFamily('#808080')==='Xám'&&hueFamily('#00FF00')==='Xanh lá','descriptive hues')
 node.dispatchEvent(new MouseEvent('click',{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,bubbles:true}))
-ok(candidate==='#AB70AC','observed');const originalPicker=HTMLInputElement.prototype.click
+ok(candidate==='#AB70AC','observed');ok(!$('#lens').hidden&&$('#ring').style.display==='block','magnifier ring')
+node.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
+ok(parseFloat($('#ring').style.left)>50,'key adjustment')
+const originalPicker=HTMLInputElement.prototype.click
 let fileControl
 try{
  HTMLInputElement.prototype.click=function(){fileControl=this}
  click('uploadReal')
  ok(fileControl.type==='file'&&!fileControl.hasAttribute('capture')&&candidate==='#AB70AC'&&$('#aim canvas')===node,'FL27 cancel replacement')
 }finally{HTMLInputElement.prototype.click=originalPicker}
-click('takeColor');await sleep(480);ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('start')
+const drag=(type,ratio)=>node.dispatchEvent(new PointerEvent(type,{isPrimary:true,pointerId:7,button:0,clientX:rect.left+ratio*rect.width,clientY:rect.top+.32*rect.height,bubbles:true}))
+drag('pointerdown',.24);drag('pointermove',.5);drag('pointerup',.73)
+ok(parseFloat($('#ring').style.left)>70&&parseFloat($('#ring').style.top)<35,'off center drag')
+rect=node.getBoundingClientRect()
+const originPoint=$('#ring').getBoundingClientRect()
+click('takeColor');await sleep(480)
+if(!lightMode()){
+ for(const [target,origin] of [[node,rect],[$('.resultcard i'),originPoint]]){
+ const a=calls.find(c=>c[0]===target)
+ const m=new DOMMatrix(a[2][0].transform),t=a[3]
+ const offset=[m.e+t.left+t.width/2-origin.left-origin.width/2,m.f+t.top+t.height/2-origin.top-origin.height/2]
+ ok(offset.every(v=>Math.abs(v)<1),'origin '+target.tagName+' '+offset)
+ }
+}
+ok($('.chosenPhoto canvas')===node&&!$('.picture .product'),'original canvas')
+ok($('.resultcard').textContent.includes('Tím')&&$('.comparison').textContent.includes('Chưa hiệu chuẩn'),'photo label')
+ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
+ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('adjustPhoto');ok(!!$('#aim'),'return to image');click('cancel');ok(!!$('.chosenPhoto'),'cancel reselect');click('start');ok(!activePhoto,'release photo')
 click('manual');click('pick2');click('confirm');ok(!measurement,'discard photo');click('start')
 readImage(photoBlob);await sleep(250);$('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));click('takeColor');await sleep(510);click('seal')
+ok(!activePhoto&&$('.picture label').offsetWidth>0,'stock photo labelled')
 go('FL-A2345678');ok(packages[index].result.hex==='#AB70AC'&&!$('[data-act="seal"]')&&!$('[data-act="manual"]'),'locked')
 click('another');click('trytag');ok(tag!=='FL-A2345678','random')
 $('#which').value=3;$('#condition').value=1;$('#buy').value=iso(dayNow()-dayms*3);$('#expire').value=iso(dayNow()-dayms);submitPaper();click('bind')

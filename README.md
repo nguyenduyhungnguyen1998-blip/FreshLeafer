@@ -1,3 +1,11 @@
+# Bước 2 · Đọc vùng ảnh cá nhân
+
+Kế thừa 2a8456c của Bước 1. Chạy python build.py và mở dist/Freshleaf-R1-B2.html. Đối chiếu docs/receipt-check.csv và docs/check-b2.txt. Các hướng dẫn cho bản cũ phía dưới chỉ để tra cứu lịch sử.
+
+Chọn Thêm → Tạo mã thử trong tủ cá nhân → nhập và kiểm tra thông tin → Đăng ký và đọc giấy thử → Chọn ảnh có sẵn. Chạm hoặc kéo vòng vào giữa ô màu. Dùng phím mũi tên để tinh chỉnh hoặc giữ Shift để đi bước lớn. Có thể quay lại đổi vùng cho tới khi lưu. Để xem mô phỏng có vạch quét, vào Tủ mẫu → Quét thử.
+
+Chỉ lấy trung vị từng kênh RGB trong vòng, sau khi trình duyệt giải mã và thu ảnh về cạnh dài tối đa 1400 px. Các ngưỡng từ chối vùng và tên màu là quy tắc hiển thị thử nghiệm. Màu có thể đổi theo ánh sáng, cân bằng trắng và trình duyệt. Không có thang đánh giá độ tươi hoặc AI. Ảnh không được ghi vào phiếu. Đầu vào tối đa 16 MiB, các định dạng phụ thuộc bộ giải mã của trình duyệt. Camera trực tiếp, nhận dạng QR trong web và triển khai Pages nằm ngoài đợt này.
+
 # Đợt thử độc lập · Bước 1
 
 Trên 44da00f. Chạy python build.py để xuất HTML độc lập trong dist. Dùng dist/qa.html trong hồ sơ thử riêng. Xem docs/receipt-check.csv và docs/check-b1.txt. Không triển khai lên Pages. Mỗi tệp HTML có thể có vùng lưu riêng tùy trình duyệt. Lưu tạm giữ thông tin trong thẻ bằng sessionStorage. Xóa phiếu đã chốt chỉ giữ mã và dấu đã dùng cục bộ. Không ngăn tái sử dụng khi đổi thiết bị hoặc xóa dữ liệu web.

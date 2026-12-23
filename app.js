@@ -127,6 +127,7 @@ function paint(){
  }
  if(mode==='manual')all('.sw').forEach(b=>b.setAttribute('aria-pressed',false))
  if(panel.firstChild)pane.scrollTop=0;else window.scrollTo(0,0)
+ mountPhoto()
  const h=pane.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})
  if(mode!=='start'&&!lightMode()&&h.animate)h.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180})
 }
@@ -160,7 +161,7 @@ function activation(review=false){
 }
 function render(){
  quick=false
- measurement=null
+ activePhoto=null;measurement=null
  endMotion()
  closePop()
  const route=state(),was=prev;prev=route

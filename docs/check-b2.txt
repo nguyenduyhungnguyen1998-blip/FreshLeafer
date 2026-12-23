@@ -1,0 +1,25 @@
+Bước 2 • Qt WebEngine, trình duyệt chạy ngoài màn hình, cấu hình mô phỏng. Không phải Safari iPadOS hay máy Android vật lý. Cột thời gian trong ảnh lấy từ máy thử. Kết quả thực tế dưới đây phân biệt với kiểm tra tự động.
+
+Mở tệp độc lập với #FL-AB12CDEF, nhập cá hồi và thông tin mua, đăng ký. Kiểm thuộc tính capture và đường chọn tệp. Dùng điều khiển trình duyệt đặt tệp assets/salmon.webp vào input, không mở bảng chọn của hệ điều hành. Tệp này là ảnh khay của dự án, không phải mẫu thực địa. Mô phỏng kéo bằng sự kiện pointer. Vùng lẫn chữ bị từ chối. Di chuyển về vùng tím cho #A871AB. Thẻ xem trước dùng lại canvas đã chọn. Sau lưu và tải lại, mode=saved, manual=false, HEX không đổi, không còn ảnh người dùng, khay có nhãn “Ảnh minh họa”. Tủ cá nhân còn một phiếu. Qt từng không phản hồi lệnh mô phỏng chuột nên dùng sự kiện pointer của trang. Chưa thử chạm vật lý.
+Lỗi gặp trong lúc phát triển • Qt không có replaceChildren, có lúc làm mất hiệu ứng ảnh và không gắn được canvas. Đã sửa với appendChild, kiểm lại phần tử gốc và tâm ảnh, tâm chấm sau khi kéo lệch. Khung dừng 65 ms cho thấy ảnh người dùng đi vào kết quả, không lấy ảnh minh họa như bước 1. Cờ giảm chuyển động bỏ hoạt ảnh. Đã kiểm thử bộ giải mã tệp JPEG, PNG và WebP tạo trong trình duyệt. Nhánh lỗi gồm tệp rỗng, HEIC hỏng, loại bị chặn và kích thước khai báo trên giới hạn. Không có xác nhận mở HEIC hợp lệ trên iOS. Chưa thử với nhiều máy ảnh hoặc điều kiện ánh sáng. Chưa có hiệu chuẩn.
+Bộ kiểm tra sau khi đóng gói, dùng kho thử độc lập, không dùng các số sau để kết luận UX hay FPS.
+js: DRAWER 1024 1024 none
+js: DONE 1024x768 total=124 fails=0 reduced=false
+js: DRAWER 1366 1366 none
+js: DONE 1366x768 total=124 fails=0 reduced=false
+js: DRAWER 1920 1920 none
+js: DONE 1920x1080 total=124 fails=0 reduced=false
+js: DRAWER 320 320 none
+js: DONE 320x568 total=127 fails=0 reduced=false
+js: DRAWER 360 360 none
+js: DONE 360x640 total=124 fails=0 reduced=true
+js: DRAWER 390 390 none
+js: DONE 390x844 total=126 fails=0 reduced=false
+js: DRAWER 412 412 none
+js: DONE 412x915 total=126 fails=0 reduced=false
+js: DRAWER 711 625.5 none
+js: DONE 711x820 total=124 fails=0 reduced=false
+js: DRAWER 768 644 none
+js: DONE 768x1024 total=124 fails=0 reduced=false
+js: DRAWER 834 677 none
+js: DONE 834x1112 total=124 fails=0 reduced=false
