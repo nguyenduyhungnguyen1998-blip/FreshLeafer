@@ -63,7 +63,7 @@ function pop(html){
  if(!overlay.firstChild)returning=document.activeElement
  overlay.innerHTML='<div class="tray">'+html+'</div>'
  document.body.style.overflow='hidden';$('.tray').onclick=e=>{if(e.target===e.currentTarget)dismiss()}
- overlay.querySelector('button').focus({preventScroll:true})
+ overlay.querySelector('button:not(:disabled)').focus({preventScroll:true})
 }
 function examples(){
  const list=[['FL-01','Cá hồi phi lê','QR trên gói đã đăng ký'],['FL-07',added?'Gói vừa kích hoạt':'Kích hoạt tem trống',added?'Mở lại đúng gói FL-07':'Gắn mã FL-07 với một gói'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã không nhận ra','Thử cách khôi phục']]

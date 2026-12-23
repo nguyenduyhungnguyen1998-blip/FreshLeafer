@@ -119,3 +119,78 @@ button[disabled]{opacity:.55;cursor:default}
 .live video{height:40vh;width:100%;object-fit:contain;display:block}
 .live .muted{min-height:42px;margin:10px 0;font-size:14px}
 .live button{margin-top:7px}
+/* Touch and short viewport adjustments, scoped to existing controls. */
+header nav button,header .help,.wrap .breadcrumb .back,.swapGraph,.keys button,
+.inventory .tools input,.inventory .tools select,.live button,.popup .textbtn{min-height:44px;min-width:44px}
+header .help{width:44px}
+header svg{min-width:0}
+header nav{flex-shrink:0}
+.inventory .tools svg{top:13px}
+#overlay:not(:empty)~#tip{display:none}
+.live,.read52,.detail16,.sheet,.popup{overscroll-behavior:contain}
+.live,.read52{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);scroll-padding-block:12px}
+.live video{height:clamp(142px,40vh,480px);height:clamp(142px,min(46dvh,100dvh - 310px),480px)}
+.live .textbtn,.popup .textbtn.danger{width:100%}
+.live .muted{line-height:1.42}
+.live button,.read52 button,.dashActions button,.paperTools button{height:auto;white-space:normal;overflow-wrap:anywhere}
+#aim{max-width:100%}
+@media(max-width:710px){
+ header{padding-block:8px}
+ .inventory .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tools input,.tools label,.tools select,.metrics button,.heading>div,.form label{min-width:0}
+ .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .metrics button,.heading,.picture label,.pair,.breadcrumb{overflow-wrap:anywhere}
+ .hist{gap:0;margin-inline:-5px;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .hist button i{width:57%}
+ .hist small{height:auto;min-height:24px}
+ .hist button:first-child em{left:0}
+ .hist button:last-child em{right:0}
+ .form select,.form input,#q{font-size:16px}
+ #paper .double label input{width:100%;min-width:0}
+ .form summary{padding:7px 0}
+ .wrap .extra{margin-top:4px}
+ .live.popup{padding:14px}
+ .live .muted{margin:7px 0 2px}
+ .live h2{font-size:22px}
+ .live .finder{margin-top:8px}
+ .toast16{top:8px;bottom:auto;left:12px;right:12px;transform:none;padding:10px 14px;font-size:14px;min-width:0}
+ .wrap.addPaper .pack{display:flex;align-items:center;padding:10px}
+ .wrap.addPaper .picture{flex:none;width:94px;height:94px}
+ .wrap.addPaper .picture label{padding:4px;top:auto;bottom:3px;font-size:10px}
+ .addPaper .pack .pair{padding:0 0 0 12px}
+ .addPaper .pack h1{font-size:19px}
+}
+@media(max-width:365px){
+ header nav button{padding:0 4px}
+ header svg{width:100px}
+ .live.popup{padding:12px}
+ .live .muted{font-size:13px}
+ .addPaper .form{margin-top:8px}
+ .addPaper .form label{margin-top:8px}
+ .addPaper .form button{margin-top:7px}
+ .addPaper .pack .pair p{font-size:12px}
+ .addPaper .pack .picture{width:74px;height:78px}
+ .heading .dashActions button{padding-inline:6px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .live.popup{display:grid;width:min(94vw,780px);grid-template-columns:1.25fr 1fr;column-gap:12px;padding:12px}
+ .live h2{font-size:19px}
+ .live .finder{grid-area:1 / 1 / 6 / 2;margin:0;display:flex;align-items:center}
+ .live video{height:clamp(144px,75vh,360px)}
+ .live .muted{font-size:13px;margin:4px 0}
+ .live button{margin-top:4px}
+}
+@media(max-width:710px){
+ .heading,.breadcrumb{flex-wrap:wrap;row-gap:5px}
+ .heading .dashActions,.breadcrumb .back{flex-shrink:0}
+ .heading .dashActions button{white-space:nowrap;overflow-wrap:normal}
+ .heading .dashActions{margin-left:auto}
+ .hist small{max-width:100%;text-align:center;line-height:1.1}
+ .hist{height:max(82px,5.2em)}
+ .hist button{padding-inline:0}
+ .form input,.form select{max-width:100%}
+ #paper .double,#paper .extra .double{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:0}
+ #paper .double label{flex:1 0 6em;max-width:100%}
+ #paper label.dateField{flex:1.6 0 10.4em}
+ .form select,.form input{height:auto;min-height:44px}
+}

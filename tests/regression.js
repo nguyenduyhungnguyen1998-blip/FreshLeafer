@@ -9,6 +9,10 @@ prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.
 Element.prototype.animate=function(frames,options){calls.push([this,options,frames,this.getBoundingClientRect()]);return animate.call(this,frames,options)}
 ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
 fit('cold dashboard')
+for(const id of ['header .help','#q','#type','#expiry','[data-act=customer]','[data-act=quickScan]']){
+ const b=$(id)
+ ok(b.offsetWidth>=44&&b.offsetHeight>=44,id+' target size')
+}
 click('f2');ok(all('[data-item]').length===2,'cold filter');click('reset')
 click('d1');ok(all('[data-item]').length===1,'cold bar');click('reset')
 if(innerWidth<=710){
