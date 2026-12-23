@@ -1,0 +1,66 @@
+header .help{border:1px solid #d1e5db;min-height:36px;width:36px;padding:0;align-self:center}
+.guide details{border-bottom:1px solid #e0e9de;padding:0}
+.guide h2{margin-bottom:10px}
+.guide summary,.preference{cursor:pointer;font-weight:700;padding:13px 0}
+.guide p{color:#486458;padding-bottom:13px}
+.preference,.meta div{display:flex;align-items:center;justify-content:space-between}
+.preference select{width:128px}
+.preference input{width:23px;height:23px;accent-color:#076653}
+.nickname{display:block;font-size:13px;line-height:1.45;color:#236750;font-weight:700;max-width:145px;white-space:normal;overflow-wrap:anywhere}
+.pack .nickname{color:#edffbf;max-width:100%}
+.meta{margin-top:13px;border-top:1px solid #e2ebe3}
+.meta div{padding-top:10px;font-size:14px;color:#466258}
+.meta b{max-width:65%;color:#133b34;text-align:right;overflow-wrap:anywhere}
+.storage button{margin:8px auto -9px}
+.comparison{margin:10px 0}
+.comparison .sample{padding:5px 9px;min-height:38px;font-weight:700;font-size:14px}
+.comparison i{height:24px;width:24px;border-radius:8px;margin-right:10px}
+.comparison b{margin-left:auto;font-size:12px;color:#fff;background:#076653;padding:4px 10px;border-radius:20px}
+.resultcard{margin:10px 0}.resultcard i{height:46px;width:46px}
+.inflight .picture,.inflight .detail16{overflow:visible}
+.inflight .picture img{border-radius:16px;position:relative;z-index:2}
+.inflight .resultcard i{position:relative;z-index:3}
+.inflight .picture label{z-index:3}
+.inflight .active16 h2{position:relative}
+.lite *,.lite *:before,.lite *:after{transition:none!important;animation:none!important}
+.lite .beam{display:none}
+.lite button:active{transform:none!important}
+.lite .frame img{transform:none}
+@media(min-width:711px) and (max-width:999px){
+ .screen .detail16{width:min(540px,92%);height:92%;max-height:936px;position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;border-radius:23px;box-shadow:0 12px 64px #00252030;animation:enter .25s ease-out}
+}
+@media(min-width:1000px){
+ .wrap .right16{display:grid;align-content:start;gap:12px}
+ .right16>.surface,.right16>.safety{margin-top:0}
+ main .wrap:not(.measured) .flow .pack{position:sticky;top:22px}
+}
+@media(max-width:760px){
+ .reading .picture,.wrap:has(.comparison) .picture{height:140px}
+ .comparison .sample{min-height:34px;padding:4px 8px}
+ .comparison .sample i{width:21px;height:21px}
+ .resultcard{padding:10px 12px}.resultcard i{width:38px;height:38px}
+ header nav button{padding:0 8px}
+ header .help{width:32px;min-height:34px}
+ .nickname{max-width:109px;font-size:12px}
+}
+@media(max-width:365px){header{padding:8px 9px}header nav button{font-size:12px;padding:0 6px}header svg{width:105px}.nickname{max-width:82px}}
+.measured .pack,.detail16 .measured .pack{display:flex;align-items:center;justify-content:space-between;padding:13px;border-radius:20px;position:static}
+.measured .pack .pair,.detail16 .measured .pack .pair{order:-1;display:block;padding:0 4px 0 0}
+.measured .pack .pair strong{margin:6px 0 0;display:block}
+.measured .pack .pair h1{font-size:clamp(19px,3vw,27px)}
+.measured .picture,.detail16 .measured .picture,.reading .measured .picture{width:clamp(92px,28vw,152px);height:clamp(92px,28vw,152px);flex-shrink:0}
+.measured .picture .food,.detail16 .measured .picture .food{width:100%;height:100%}
+.measured .picture label{display:none}
+.measured .cap{font-weight:700}
+.measured .resultcard i{animation:none}
+.measured .storage{padding:16px}
+@media(max-width:760px){
+ .measured .flow{display:flex;flex-direction:column;gap:0;align-items:stretch}
+ .summarypack,.measured .right16{display:contents}
+ .measured .pack{order:0}.measured .active16{order:2}.measured .storage{order:3}.measured .safety{order:4}.measured .over{order:1}
+ .measured .picture,.detail16 .measured .picture{width:min(30vw,125px);height:min(30vw,125px)}
+}
+.measured .pack .picture{flex-shrink:0}
+.inflight .resultcard i{will-change:transform}
+@media(max-width:710px){.measured .active16 .muted{font-size:13px}.wrap.measured .active16{padding-top:14px}}
+.inflight .pack .picture{background:transparent}

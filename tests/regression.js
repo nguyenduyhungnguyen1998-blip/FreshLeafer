@@ -1,0 +1,55 @@
+const click=a=>{let b=(overlay.firstChild||panel.firstChild||document).querySelector('[data-act="'+a+'"]');if(!b)throw Error(a);b.click()},sleep=t=>new Promise(r=>setTimeout(r,t))
+let assertions=0,failures=0
+function ok(x,t){assertions++;if(!x){console.error('FAIL '+t);failures++}}
+function fit(t){ok(document.body.scrollWidth<=innerWidth&&(!$('.detail16')||$('.detail16').clientWidth>=$('.detail16').scrollWidth)&&(!$('table')||$('table').offsetWidth<=$('.inventory').clientWidth+1),t+' width')}
+function checkform(){ $('#activateForm').dispatchEvent(new Event('submit',{cancelable:true})) }
+;(async()=>{
+await document.fonts.ready;
+prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
+Element.prototype.animate=function(frames,options){calls.push([this,options]);return animate.call(this,frames,options)}
+click('help');ok(all('.guide details').length===5,'guide')
+$('#buzz').click();ok(prefs.buzz===false,'buzz off');$('#buzz').click()
+$('#motion').value='lite';$('#motion').onchange();ok(lightMode(),'lite')
+$('#motion').value='full';$('#motion').onchange();click('cancel')
+fit('start')
+ok(index===0&&foods[0][3]===0,'QR');ok($('.active16 button').getBoundingClientRect().bottom<=innerHeight,'CTA')
+click('manual');fit('manual');click('pick2');click('unclear');ok(foods[0][3]===0,'unclear');click('start')
+click('scan');click('glare');ok(!!$('.fail'),'glare');click('scan');click('match');click('match');click('cancel')
+await sleep(600);ok(mode==='start','cancel')
+calls.length=0;const quiet=lightMode();click('scan');click('match');await sleep(1200)
+const has=(sel,d)=>calls.some(([node,o])=>node.matches(sel)&&o.duration===d)
+ok(has('.picture img',320)!==quiet,'tray motion')
+ok(has('.comparison .on',250)!==quiet,'highlight motion')
+ok(has('.resultcard i',340)!==quiet,'chip motion')
+ok(!document.body.classList.contains('inflight'),'cleanup')
+ok(all('.comparison .sample').length===3&&$('.comparison .on').textContent.includes('Tím'),'palette')
+;ok(mode==='result'&&selected===1&&via==='Ảnh mẫu','scan');fit('result')
+click('record');ok(foods[0][3]===1,'saved')
+click('metadata');$('#meta-title').value='Bữa tối';$('#meta-slot').value='Kệ trên';$('#meta-source').value='Chợ A';click('applyMeta')
+ok($('.meta').textContent.includes('Chợ A')&&$('.meta').textContent.includes('Kệ trên'),'metadata')
+click('view');fit('shelf');$('#q').value='bua toi';$('#q').dispatchEvent(new Event('input'));ok(all('[data-item]').length===1,'alias');click('reset');ok(all('[data-item]').length===6,'6 items')
+click('f2');ok(all('[data-item]').length===2,'filter')
+click('p0');fit('panel');
+await sleep(440);const r=$(".detail16").getBoundingClientRect()
+ok(innerWidth<711||innerWidth>=1000||Math.abs(r.left*2+r.width-innerWidth)<2,'tablet centered')
+ok(innerWidth<1000||Math.abs(r.right-innerWidth)<2,'desktop right')
+click('manual');click('pick3');click('confirm');click('record');ok(foods[0][3]===3&&foods[0][2]===2,'independent')
+click('back');await sleep(160);ok(all('[data-item]').length===2&&!panel.firstChild,'back')
+click('examples');click('link:loi');ok(!!$('.empty'),'bad qr');click('examples');click('link:FL-03');ok(!!$('.over')&&foods[2][3]===0,'late')
+click('examples');click('link:FL-07');fit('activate')
+$('#weight').value=0;checkform();ok($('#problem').textContent.length>0,'weight')
+$('#weight').value=500;$('#end').value='2026-12-20';checkform();ok($('#problem').textContent.length>0,'date')
+$('#end').value='2026-12-25';checkform();fit('confirm');click('edit');ok($('#weight').value==='500','edit')
+checkform();click('activate');ok(index===6&&foods.length===7&&foods[6][3]===0,'activation')
+go('FL-07');ok(!$('#activateForm'),'no duplicate')
+click('manual');click('pick2');click('confirm');click('record');click('view');fit('shelf7')
+ok(foods[0][3]===3&&foods[6][3]===2&&days[2]===2&&counts[2]===3,'2 salmon')
+$('#q').value='ca hoi';$('#q').dispatchEvent(new Event('input'));ok(all('[data-item]').length===2,'search')
+$('#q').value='FL-07';$('#q').dispatchEvent(new Event('input'));ok(all('[data-item]').length===1&&$('[data-item]').dataset.item==='6','unique id')
+click('reset');click('g1');ok(all('[data-item]').length===3,'seafood');click('reset');click('d0');ok(!!$('.nothing'),'empty');click('reset')
+click('sort');ok($('[data-item]').dataset.item==='2','sort')
+click('examples');click('askreset');click('resetdemo');ok(foods.length===6&&!added,'reset')
+prefs.level='auto';evaluateFrames(Array(12).fill(75));ok(lightMode(),'auto slow')
+document.title=failures?'FAIL':'PASS'
+console.error('DONE '+innerWidth+'x'+innerHeight+' total='+assertions+' fails='+failures+' reduced='+matchMedia('(prefers-reduced-motion:reduce)').matches)
+})().catch(e=>console.error('ERR '+e.message+' '+e.stack))

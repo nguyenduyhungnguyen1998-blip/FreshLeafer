@@ -1,0 +1,10 @@
+js: DONE 320x568 total=46 fails=0 reduced=false
+js: DONE 360x640 total=46 fails=0 reduced=true
+js: DONE 390x844 total=46 fails=0 reduced=false
+js: DONE 412x915 total=46 fails=0 reduced=false
+js: DONE 711x820 total=46 fails=0 reduced=false
+js: DONE 768x1024 total=46 fails=0 reduced=false
+js: DONE 834x1112 total=46 fails=0 reduced=false
+js: DONE 1024x768 total=46 fails=0 reduced=false
+js: DONE 1366x768 total=46 fails=0 reduced=false
+js: DONE 1920x1080 total=46 fails=0 reduced=false
