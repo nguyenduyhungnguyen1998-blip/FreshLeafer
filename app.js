@@ -4,7 +4,7 @@ const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
 const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 loadPersonal()
-const defaultShelf=Object.keys(registry).length?'my':'tu'
+const defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
 let inPageRoute=''
 const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>inPageRoute||location.hash.slice(1)||defaultShelf
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
@@ -33,6 +33,7 @@ function toast(msg){
 }
 document.body.insertAdjacentHTML('beforeend','<div id="tip" role="status"></div>')
 function btn(a,t,c='mainbutton'){return '<button type="button" data-act="'+a+'" class="'+c+'">'+t+'</button>'}
+let addOrigin='my',quick=false
 function go(k){
  if(state()!==k){
   try{history.pushState({from:state()},'','#'+k);inPageRoute=''}
@@ -41,6 +42,10 @@ function go(k){
  render()
 }
 function resetShelf(){day=group=-1;sort=filter=0;query=''}
+function dismiss(){
+ if(quick&&overlay.querySelector('.sheet')){quick=false;go('tu');return}
+ closePop()
+}
 function closePop(){
  discardPhoto()
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
@@ -51,7 +56,7 @@ function pop(html){
  endMotion()
  if(!overlay.firstChild)returning=document.activeElement
  overlay.innerHTML='<div class="tray">'+html+'</div>'
- document.body.style.overflow='hidden';$('.tray').onclick=e=>{if(e.target===e.currentTarget)closePop()}
+ document.body.style.overflow='hidden';$('.tray').onclick=e=>{if(e.target===e.currentTarget)dismiss()}
  overlay.querySelector('button').focus({preventScroll:true})
 }
 function examples(){
@@ -74,7 +79,7 @@ function match(e){
  if(!reduced&&prefs.buzz&&e.isTrusted&&navigator.vibrate){try{navigator.vibrate(30)}catch{}}
  timer=setTimeout(()=>{
  const rect=$('.frame').getBoundingClientRect()
- result(1,'Ảnh mẫu')
+ quick=false;result(1,'Ảnh mẫu')
  if(!reduced)animateReading(rect)
  },reduced?220:510)
 }
@@ -110,7 +115,7 @@ function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):'<span class="flag">'+checkmark+''+(personal?'Phiếu cá nhân':'Đã mở từ QR')+'</span>'}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',mode==='result'||mode==='saved')
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -154,6 +159,7 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ quick=false
  measurement=null
  endMotion()
  closePop()
@@ -180,21 +186,28 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
- if(a==='customer'){go('home');return}
+ if(a==='customer'){addOrigin=personal?'my':'tu';go('home');return}
+ if(a==='exitAdd'){go(addOrigin);return}
+ if(a==='leaveForm'){go(history.state?.from==='home'?'home':'my');return}
+ if(a==='cancelForm'){cancelDraft();return}
+ if(a==='dropDraft'){removeDraft(tag);pending=null;go('my');return}
+ if(a==='draft'){storeDraft();return}
+ if(a==='removeOne'){confirmRemoval();return}
+ if(a==='deleteOne'){deleteOne();return}
  if(a==='shelf'&&b.closest('header')){resetShelf();go('my');return}
  if(a==='demoShelf'){resetShelf();go('tu');return}
- if(a==='quickScan'){go('FL-01');openScan();return}
+ if(a==='quickScan'){go('FL-01');quick=true;openScan();return}
  if(a==='graphSwitch'){
   const box=$('.graphs'),show=box.classList.toggle('byGroup')
   const next=box.querySelector(show?'.mix button':'.deadlines button')
   next.focus({preventScroll:true});return
  }
- if(personal&&a==='askreset')go('FL-01')
+ 
  if(personal&&customerAction(a,e))return
  if(a==='help')return help()
  if(a==='metadata')return editLabel()
  if(a==='applyMeta')return commitLabel()
- if(a==='cancel')return closePop()
+ if(a==='cancel')return dismiss()
  if(locked)return
  if(a==='examples'||a==='newtag')examples()
  else if(a.startsWith('link:'))go(a.slice(5))
@@ -216,13 +229,13 @@ document.addEventListener('click',e=>{
  }
  else if(a==='edit')activation()
  else if(a==='askreset')pop('<div class="popup" role="dialog" aria-modal="true" aria-label="Đặt lại"><h2>Đặt lại bản thử?</h2><p class="muted">Xóa gói FL-07 cùng các màu đã lưu trong bản mẫu trên trình duyệt này.</p>'+btn('cancel','Giữ dữ liệu')+btn('resetdemo','Đặt lại bản thử','textbtn')+'</div>')
- else if(a==='resetdemo'){foods.splice(0,foods.length,...initial.map(f=>f.slice()));cats.length=6;readings={};labels={};added=draft=null;resetShelf();save();go('FL-01')}
+ else if(a==='resetdemo'){if(personal)leavePersonal();foods.splice(0,foods.length,...initial.map(f=>f.slice()));cats.length=6;readings={};labels={};added=draft=null;resetShelf();save();go('FL-01')}
  else if(/^p[0-6]$/.test(a)){position=scrollY;go('tu-'+(+a[1]+1))}
  else if(state()==='tu')action(a)
 })
 document.addEventListener('keydown',e=>{
  const m=overlay.firstChild||$('.detail16');if(!m)return
- if(e.key==='Escape'){e.preventDefault();if(overlay.firstChild)closePop();else back()}
+ if(e.key==='Escape'){e.preventDefault();if(overlay.firstChild)dismiss();else back()}
  if(e.key==='Tab'){
  const bs=Array.from(m.querySelectorAll('button:not([disabled]),input,select,summary,canvas,a[href]')).filter(b=>b.offsetWidth>0)
  const i=bs.indexOf(document.activeElement)

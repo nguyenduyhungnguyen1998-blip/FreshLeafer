@@ -25,7 +25,7 @@ let days,counts,sizes
 function dash(){
  stats()
  index=-1
- main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ thực phẩm'}</h1><small>${personal?'Trên trình duyệt này · '+date(0):'Dữ liệu mẫu · 23/12/2026'}</small></div><div class="dashActions">
+ main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'Minh họa · 23/12/2026'}</small></div><div class="dashActions">
  ${personal?btn('demoShelf','Tủ mẫu','miniAction'):btn('quickScan',scan+'Quét thử','miniAction')}
  ${btn('customer',icon('M12 5v14M5 12h14')+'Thêm<span>&nbsp;thực phẩm</span>','primary')}</div></div>
  <div class="metrics">${metricLabels.map((n,k)=>`<button data-act="f${k}" style="--ink:${['#124e42','#08785c','#995107','#b43850'][k]};--wash:${['#e0f3ea','#e5f8ef','#fff2d8','#ffe9ed'][k]}"><span class="long">${n}</span><span class="compact">${["Tất cả","> 2 ngày","0–2 ngày","Quá hạn"][k]}</span><strong>${counts[k]}</strong><i>${icon(glyphs[k])}</i><small>${['Trong tủ','Theo hạn trên nhãn','Còn 0–2 ngày','Cần kiểm tra'][k]}</small></button>`).join('')}</div>
@@ -40,6 +40,7 @@ function dash(){
  <select id="expiry" aria-label="Hạn trên nhãn">${opt(['Mọi thời hạn',...metricLabels.slice(1)])}</select></div>
  <div id="reset"></div>
  <table aria-label="Thực phẩm trong tủ"><thead><tr><th scope="col">Tên thực phẩm</th><th scope="col">Mã tem</th><th scope="col">Khối lượng</th><th scope="col">Bảo quản</th><th scope="col" id="sortcol"><button data-act="sort">Hạn trên nhãn <span id="arrow"></span></button></th><th scope="col">Màu tem</th><th scope="col">Còn lại</th><th scope="col" aria-label="Chi tiết"></th></tr></thead><tbody id="rows"></tbody></table></article>`
+ if(personal)showDrafts()
  if(personal&&!foods.length){
   $('.inventory').innerHTML=`<div class="emptyShelf"><div><h2>Chưa có thực phẩm trong tủ</h2>
   <p>Thêm giấy thử đầu tiên hoặc mở tủ mẫu để thử các biểu đồ và bộ lọc.</p></div>
@@ -81,7 +82,7 @@ function rows(){
  $('#reset').innerHTML=filter||group>=0||day>=0||query||sort?`<span>${day>=0?'Đến hạn ngày '+date(day).slice(0,5):'Đang xem '+ids.length+' gói'}</span><button data-act="reset">Xóa bộ lọc ×</button>`:''
  $('#rows').innerHTML=ids.map(i=>{
  let [n,g,d,l]=foods[i]
- n=esc(n);return `<tr data-item="${i}"><th scope="row"><button data-act="p${i}" aria-label="Xem ${n}">${thumb(i)}<span>${n}${alias(i)}<small>${short(i)} · ${g?g+' g':'—'} · ${date(d).slice(0,5)}</small></span></button></th><td>${short(i)}</td><td>${g?g+' g':'—'}</td><td>${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td>${date(d)}</td><td>${personal?colorBadge(i):dot(tones[l])+names[l]}</td><td>${status(d)}</td><td>${icon('M9 6l6 6-6 6')}</td></tr>`
+ n=esc(n);return `<tr data-item="${i}"><th scope="row"><button data-act="p${i}" aria-label="Xem ${n}">${thumb(i)}<span>${n}${alias(i)}<small>${short(i)}${personal&&!packages[i].result?' · Chưa đo':''} · ${g?g+' g':'—'} · ${date(d).slice(0,5)}</small></span></button></th><td>${short(i)}</td><td>${g?g+' g':'—'}</td><td>${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td>${date(d)}</td><td>${personal?colorBadge(i):dot(tones[l])+names[l]}</td><td>${status(d)}</td><td>${icon('M9 6l6 6-6 6')}</td></tr>`
  }).join('')||'<tr><td colspan="8" class="nothing">Không có gói phù hợp. Thử đổi hoặc xóa bộ lọc.</td></tr>'
  all('[data-item]').forEach(r=>r.onclick=e=>{if(!e.target.closest('button'))r.querySelector('button').click()})
 }

@@ -19,6 +19,15 @@ function validPack(p){
  (!p.exp||validDay(p.exp))&&(!p.weight||Number.isInteger(p.weight))&&
  (!p.result||isHex(p.result.hex)&&Number.isFinite(p.result.time))
 }
+const usedCodes=new Set(), temporary=new Set()
+const draftKey='freshleaf-drafts-v1'
+let drafts={}
+try{
+ const items=JSON.parse(sessionStorage.getItem(draftKey)||'{}')
+ for(const [id,p] of Object.entries(items)){
+  if(validPack(p)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
+ }
+}catch{}
 function loadPersonal(){
  try{
   const recordStore=window.localStorage
@@ -26,7 +35,10 @@ function loadPersonal(){
   for(let i=0;i<recordStore.length;i++){
    const key=recordStore.key(i)
    if(!key.startsWith(prefix))continue
-   try{const p=JSON.parse(recordStore.getItem(key));if(validPack(p)&&prefix+p.code===key)registry[p.code]=p}catch{}
+   try{const p=JSON.parse(recordStore.getItem(key));if(p&&tagPattern.test(p.code)&&prefix+p.code===key){
+    if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];delete drafts[p.code]}
+    else if(validPack(p)&&!temporary.has(p.code)){registry[p.code]=p;delete drafts[p.code]}
+   }}catch{}
   }
  }catch{durable=false}
 }
@@ -34,10 +46,12 @@ function writePackage(i){
  const p=packages[i]
  if(durable)try{
   const existing=JSON.parse(localStorage.getItem(prefix+p.code))
+  if(existing?.deleted){render();return 'Phiếu đã xóa ở cửa sổ khác'}
   if(validPack(existing)&&existing.code===p.code&&existing.result)p.result=existing.result
   localStorage.setItem(prefix+p.code,JSON.stringify(p))
  }catch{durable=false}
- return durable?'Đã lưu trên trình duyệt này':'Chỉ giữ trong phiên này'
+ if(!durable)temporary.add(p.code)
+ return durable?'Đã lưu trên trình duyệt này':'Chỉ giữ đến khi tải lại trang'
 }
 function openPersonal(){
  if(!personal)demoSnapshot={foods:foods.slice(),cats:cats.slice(),labels,readings}
@@ -66,7 +80,7 @@ function customerRoute(r,was){
  if(!personal)resetShelf()
  openPersonal()
  tag=drawer?r.slice(3):r
- if(r==='home'){landing();return true}
+ if(r==='home'){landing();showDrafts();return true}
  if(r==='my'){
   dash()
   const previous=was.startsWith('my-')?packages.findIndex(p=>p.code===was.slice(3)):-1
@@ -75,7 +89,15 @@ function customerRoute(r,was){
   return true
  }
  const i=packages.findIndex(p=>p.code===tag)
- if(i<0){pending=null;register();return true}
+ if(i<0){
+  if(usedCodes.has(tag)||drawer){
+   main.innerHTML=`<div class="wrap"><article class="surface empty"><div class="cap">${tag}</div><h2>${usedCodes.has(tag)?'Giấy thử đã dùng':'Không còn phiếu này'}</h2><p class="muted">Phiếu đã được xóa. Hãy dùng giấy mới cho lần thử tiếp theo.</p>${btn('shelf','Về tủ của tôi')}${btn('customer','Thêm giấy mới','outline')}</article></div>`
+  }else{
+   pending=drafts[tag]||null
+   register()
+  }
+  return true
+ }
  if(drawer){
   dash();panel.innerHTML='<div class="screen"><div class="detail16" role="dialog" aria-modal="true" aria-label="Phiếu thử"></div></div>'
   main.setAttribute('aria-hidden','true');document.body.style.overflow='hidden'
@@ -84,49 +106,58 @@ function customerRoute(r,was){
  index=i;if(packages[i].result)mode='saved';paint();return true
 }
 function landing(){
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Giấy thử một lần</span><span>Freshleaf · 5.2.1</span></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Tủ mẫu':'Tủ của tôi'),'back')}<span>Thêm vào tủ cá nhân</span></div>
  <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Minh họa vị trí mã QR và ô màu"><label>Minh họa</label></div><div class="pair"><div><h1>Một mã, một lần thử</h1><p>Lưu phiếu trong tủ rồi bỏ giấy sau khi thử.</p></div></div></div>
- <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Mở giấy thử của bạn</h2><p class="muted">Quét QR bằng camera điện thoại để đến thẳng phiếu. Nếu đã vào web, bạn có thể nhập mã in trên tem.</p>
- <form id="codeInput"><label>Mã trên tem<input id="serial" maxlength="11" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
- ${btn('trytag','Thử với một mã mới','outline')}<p class="note">Bản thử lưu phiếu trong trình duyệt này. Chưa xác thực mã với nhà phát hành.</p></article>
+ <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Thêm vào tủ của tôi</h2><p class="muted">Quét QR bằng camera điện thoại để đến thẳng phiếu. Nếu đã vào web, bạn có thể nhập mã in trên tem.</p>
+ <form id="codeInput"><label>Mã trên tem<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
+ ${btn('trytag','Tạo mã thử trong tủ cá nhân','outline')}<p class="note">Bản thử lưu phiếu trong trình duyệt này. Chưa xác thực mã với nhà phát hành.</p></article>
  ${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div>`
- $('#codeInput').onsubmit=e=>{e.preventDefault();const c=$('#serial').value.trim().toUpperCase();if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã FL- và 8 ký tự 0–9, A–F.'}
+ $('#codeInput').onsubmit=e=>{e.preventDefault();const c=$('#serial').value.trim().toUpperCase().replace(/^HTTPS?:\/\/[^#]+#/,'').replace(/^FL-?([0-9A-F]{8})$/,'FL-$1');if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã FL- và 8 ký tự 0–9, A–F.'}
  window.scrollTo(0,0)
 }
 function register(){
  const x=pending||{type:0,storage:4,bought:iso(base),weight:'',exp:'',fields:{source:''}}
  const name=catalog[x.type][0]
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}${tag}</span><span>Giấy thử một lần</span></div><div class="flow">
- <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>Chưa có phiếu trên trình duyệt này</p></div></div></div>
- <article class="surface form"><div class="cap">Bước 1 / 2 · Thực phẩm tươi sống</div><h2>Hôm nay bạn thử gì?</h2>
- <form id="paper"><label>Loại thực phẩm<select id="which">${opt(catalog.map(a=>a[0]))}</select></label>
+ main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Một lần</span></div><div class="flow">
+ <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp trong thẻ này':'Tủ cá nhân · Chưa đăng ký'}</p></div></div></div>
+ <article class="surface form"><div class="cap">Bước 1 / 2 · Thực phẩm sống</div><h2>Hôm nay bạn thử gì?</h2>
+ <form id="paper" novalidate><label>Loại thực phẩm<select id="which">${opt(catalog.map(a=>a[0]))}</select></label>
  <div class="double"><label>Ngày mua<input id="buy" type="date" max="${iso(base)}" required value="${x.bought}"></label><label>Nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ chợ gần nhà"></label></div>
  <label>Bảo quản từ khi mua<select id="condition">${opt(conditions)}</select></label>
- <details class="extra" ${x.weight||x.exp?'open':''}><summary>Khối lượng và hạn trên nhãn (nếu có)</summary><div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${x.weight||''}"></label><label>Hạn trên nhãn<input type="date" id="expire" value="${x.exp}"></label></div></details>
+ <details class="extra" ${x.weight||x.exp?'open':''}><summary>Khối lượng, hạn nhãn (nếu có)</summary><div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label>Hạn trên nhãn<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
  <div class="error" role="alert" id="problem"></div><button class="mainbutton">Kiểm tra thông tin</button>
- <p class="muted shortnote">Không cần điền hạn nếu thịt mua ngoài chợ không có nhãn.</p></form></article></div></div>`
+ <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const change=()=>{const [n,k]=catalog[+$('#which').value];$('#cover').style.backgroundPosition=(k%3)*50+'% '+(k>2?100:0)+'%';$('#meat').textContent=n}
  $('#which').value=x.type;$('#condition').value=x.storage;$('#which').onchange=change;change()
+ $('#paper').oninput=()=>{$('#problem').textContent=''}
  $('#paper').onsubmit=e=>{
   e.preventDefault()
+  const bad=Array.from($('#paper').elements).find(el=>!el.validity.valid)
+  if(bad){
+   if(bad.closest('details'))bad.closest('details').open=true
+   $('#problem').textContent=bad.id==='grams'?'Nhập số gam nguyên từ 1 đến 99.999.':bad.id==='buy'?'Chọn ngày mua hợp lệ, không sau hôm nay.':'Kiểm tra lại ngày trên nhãn.'
+   bad.focus();return
+  }
   const p={type:+$('#which').value,bought:$('#buy').value,storage:+$('#condition').value,weight:+$('#grams').value,fields:{source:$('#place').value.trim()},exp:$('#expire').value,code:tag}
-  if(!validPack(p)||offset(p.bought)>0||p.exp&&p.exp<p.bought){$('#problem').textContent='Kiểm tra ngày mua và hạn trên nhãn.';return}
-  pending=p;review(p)
+  if(!validPack(p)||offset(p.bought)>0||p.exp&&p.exp<p.bought){
+   $('.extra').open=true;$('#problem').textContent='Hạn trên nhãn không thể trước ngày mua.';$('#expire').focus();return
+  }
+  pending=p;saveDraftValues(p);review(p)
  }
  window.scrollTo(0,0)
 }
 function review(p){
  const entries=[['Thực phẩm',catalog[p.type][0]],['Ngày mua',dayText(p.bought)],['Nơi mua',p.fields.source||'Chưa ghi'],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn ghi trên nhãn',p.exp?dayText(p.exp):'Không có']]
- main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Bước 2 / 2</div><h2>Kiểm tra trước khi thử</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Một giấy chỉ thử một lần. Bạn có thể chụp lại cùng giấy trước khi lưu, trong thời gian đọc do nhà sản xuất quy định.</p>${btn('bind','Đăng ký và đọc giấy thử')}${btn('change','Sửa thông tin','textbtn')}</article></div>`
+ main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Bước 2 / 2</div><h2>Kiểm tra trước khi thử</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Một giấy chỉ thử một lần. Bạn có thể chụp lại cùng giấy trước khi lưu, trong thời gian đọc do nhà sản xuất quy định.</p>${btn('bind','Đăng ký và đọc giấy thử')}${btn('change','Quay lại sửa','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
  window.scrollTo(0,0)
 }
 function packageCard(i){
  const p=packages[i]
- return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Ảnh minh họa</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${p.result?'Đã lưu':'Chưa lưu'}</strong></div></div>`
+ return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Ảnh minh họa</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${temporary.has(p.code)?'Lưu tạm':p.result?'Đã lưu':'Chưa đo'}</strong></div></div>`
 }
 function personalDetails(i){
  const p=packages[i]
- return '<div class="meta"><div><span>Nơi mua</span><b>'+esc(field(i,'source')||'Chưa ghi')+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div><div><span>Ngày mua</span><b>'+dayText(p.bought)+'</b></div></div>'+btn('metadata','Sửa tên riêng, nơi mua và kệ','textbtn')
+ return (temporary.has(p.code)?'<p class="warnLocal">Không ghi được vào trình duyệt. Tải lại hoặc đóng trang sẽ mất thay đổi.</p>':'')+'<div class="meta"><div><span>Nơi mua</span><b>'+esc(field(i,'source')||'Chưa ghi')+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div><div><span>Ngày mua</span><b>'+dayText(p.bought)+'</b></div></div>'+btn('metadata','Sửa tên riêng, nơi mua và kệ','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
 }
 function storageCard(i){
  const p=packages[i],d=foods[i][2],past=-offset(p.bought),sea=[5,6,7,8].includes(p.type)
@@ -155,7 +186,7 @@ function readingCard(i){
  if(saved||mode==='result'){
   const r=saved||{hex:measurement||tones[selected],manual:!measurement}
   const time=saved?new Date(r.time).toLocaleString('vi-VN'):'Chưa lưu'
-  return '<div class="cap">'+(saved?'Đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?'Phiếu thử đã lưu':'Màu vùng đã chọn')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+r.hex+'</b><small>'+(r.manual?'Tự chọn màu mẫu':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
+  return '<div class="cap">'+(saved?'Đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm · Chưa lưu lâu dài':'Phiếu thử đã lưu'):'Màu vùng đã chọn')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+r.hex+'</b><small>'+(r.manual?'Tự chọn màu mẫu':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
   (r.manual?palette(tones.indexOf(r.hex)):'<div class="comparison"><div class="sample on">Màu ảnh chưa hiệu chuẩn</div></div>')+
   '<div class="reference52">'+timing(p)+'</div><p class="muted">Chưa thể kết luận độ tươi. Cần bảng màu đối chứng riêng cho giấy thử và thực phẩm này.</p>'+
   (saved?'<div class="note">Mã này đã có kết quả. Mỗi lần thử mới cần giấy và mã mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
@@ -167,7 +198,7 @@ function customerAction(a,e){
  if(a==='examples'){examples();return true}
  if(a.startsWith('link:')){go(a.slice(5));return true}
  if(a==='shelf'||a==='view'){resetShelf();go('my');return true}
- if(a==='another'||a==='newtag'){go('home');return true}
+ if(a==='another'||a==='newtag'){addOrigin='my';go('home');return true}
  if(a==='trytag'){
   const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
   go('FL-'+code);return true
@@ -175,8 +206,8 @@ function customerAction(a,e){
  if(a==='change'){register();return true}
  if(a==='bind'&&pending&&pending.code===tag){
   loadPersonal()
-  if(registry[tag]){render();return true}
-  registry[tag]=pending;pending=null;openPersonal()
+  if(registry[tag]||usedCodes.has(tag)){render();return true}
+  removeDraft(tag);registry[tag]=pending;pending=null;openPersonal()
   const msg=writePackage(packages.findIndex(p=>p.code===tag));resetShelf();render();toast(msg);return true
  }
  if(/^p\d+$/.test(a)){position=scrollY;go('my-'+short(+a.slice(1)));return true}
@@ -185,6 +216,7 @@ function customerAction(a,e){
  if(a==='takeColor'){takeColor(e);return true}
  if(a==='seal'&&index>=0&&mode==='result'){
   const p=packages[index];loadPersonal()
+  if(usedCodes.has(p.code)){render();return true}
   if(registry[p.code]?.result){render();toast('Mã này đã có kết quả');return true}
   const hex=measurement||tones[selected]
   if(!isHex(hex))return true
@@ -194,3 +226,61 @@ function customerAction(a,e){
  if(state()==='my'&&/^(sort|reset|[fdg]\d+)$/.test(a)){action(a);return true}
  return false
 }
+
+// Drafts are form fields only, scoped to this tab. Neither photos nor results go here.
+function syncDrafts(){
+ try{sessionStorage.setItem(draftKey,JSON.stringify(drafts));return true}catch{return false}
+}
+function removeDraft(code){delete drafts[code];syncDrafts()}
+function saveDraftValues(p){drafts[tag]=p;return syncDrafts()}
+function storeDraft(){
+ if(!$('#paper'))return
+ const buy=$('#buy').value,exp=$('#expire').value
+ if(!$('#paper').checkValidity()||!validDay(buy)||buy>iso(dayNow())||exp&&exp<buy){
+  $('#paper').dispatchEvent(new Event('submit',{cancelable:true}));return
+ }
+ const ok=saveDraftValues({type:+$('#which').value,storage:+$('#condition').value,code:tag,
+  bought:buy,exp,weight:+$('#grams').value,fields:{source:$('#place').value.trim()}})
+ go('my');toast(ok?'Đã giữ bản nháp trong thẻ này':'Bản nháp sẽ mất khi tải lại')
+}
+function showDrafts(){
+ const list=Object.values(drafts).filter(p=>!registry[p.code]&&!usedCodes.has(p.code))
+ if(!list.length)return
+ const host=$('.heading')||$('#codeInput').closest('article')
+ host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' bản nháp trong thẻ này</summary>'+
+ list.map(p=>btn('link:'+p.code,esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
+}
+function cancelDraft(){
+ pop('<div class="popup" role="dialog" aria-modal="true"><h2>Bỏ thông tin đang nhập?</h2><p class="muted">'+tag+' chưa có kết quả. Bản nháp của mã này cũng sẽ bị xóa.</p>'+btn('cancel','Tiếp tục nhập')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
+}
+function confirmRemoval(){
+ const p=packages[index]
+ pop('<div class="popup" role="dialog" aria-modal="true"><h2>Xóa phiếu '+p.code+'?</h2><p class="muted">'+esc(foods[index][0])+' · '+dayText(p.bought)+'</p><p class="note">Xóa thông tin trên trình duyệt này, không thể hoàn tác. '+(p.result?'Chỉ giữ dấu mã đã dùng. Không thể dùng lại giấy này.':'Chưa có màu đã lưu. Chỉ dùng lại mã nếu giấy chưa được thử.')+'</p>'+btn('cancel','Giữ phiếu')+btn('deleteOne','Xác nhận xóa','textbtn danger')+'</div>')
+}
+function deleteOne(){
+ const p=packages[index]
+ let used=!!p.result
+ try{
+  const key=prefix+p.code
+  const stored=JSON.parse(localStorage.getItem(key))
+  used=used||!!stored?.result||!!stored?.deleted
+  if(used)localStorage.setItem(key,JSON.stringify({code:p.code,deleted:true}))
+  else localStorage.removeItem(key)
+ }catch{
+  if(!temporary.has(p.code)){closePop();toast('Không thể xóa. Phiếu vẫn còn trong tủ.');return}
+  try{if(localStorage.getItem(prefix+p.code)){closePop();toast('Không thể xóa dữ liệu cũ');return}}catch{}
+ }
+ if(used)usedCodes.add(p.code)
+ delete registry[p.code];temporary.delete(p.code);removeDraft(p.code)
+ resetShelf();go('my');toast('Đã xóa phiếu '+p.code)
+}
+window.addEventListener('storage',e=>{
+ if(e.key?.startsWith(prefix)){
+  const id=e.key.slice(prefix.length)
+  if(tagPattern.test(id)){
+   delete registry[id];temporary.delete(id)
+   loadPersonal()
+   if(personal&&(state()==='my'||tag===id)){render();toast('Phiếu đã cập nhật ở thẻ khác')}
+  }
+ }
+})

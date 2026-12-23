@@ -1,3 +1,7 @@
+# Đợt thử độc lập · Bước 1
+
+Trên 44da00f. Chạy python build.py để xuất HTML độc lập trong dist. Dùng dist/qa.html trong hồ sơ thử riêng. Xem docs/receipt-check.csv và docs/check-b1.txt. Không triển khai lên Pages. Mỗi tệp HTML có thể có vùng lưu riêng tùy trình duyệt. Lưu tạm giữ thông tin trong thẻ bằng sessionStorage. Xóa phiếu đã chốt chỉ giữ mã và dấu đã dùng cục bộ. Không ngăn tái sử dụng khi đổi thiết bị hoặc xóa dữ liệu web.
+
 # Freshleaf 5.2.1 R1 • Kiểm kê, chưa duyệt phát hành
 
 Chạy python build.py, mở dist/Freshleaf-5.2.1-R1.html. Mã gốc 5.2.1 ở aee6fa4. Không phát triển 5.3. Không đổi bố cục, CSS hay hiệu ứng. Bảo toàn ảnh khi hủy đổi tệp và trả focus cho thẻ cá nhân. Mở docs/checklist.csv để đối chiếu 48 tiêu chí và docs/observations.txt để xem dấu vết. Mã ảnh trong CSV tra trong bản đối chiếu HTML bàn giao riêng. Những mô tả dưới đây là tài liệu nền 5.2.1.
