@@ -35,6 +35,10 @@ document.body.insertAdjacentHTML('beforeend','<div id="tip" role="status"></div>
 function btn(a,t,c='mainbutton'){return '<button type="button" data-act="'+a+'" class="'+c+'">'+t+'</button>'}
 let addOrigin='my',quick=false
 function go(k){
+ if(editing&&$('#paper'))return leaveQuestion(k)
+ if(history.state?.editing&&state()!==k){
+  try{history.replaceState({from:state()},'','#'+k);inPageRoute='';return render()}catch{}
+ }
  if(state()!==k){
   try{history.pushState({from:state()},'','#'+k);inPageRoute=''}
   catch{inPageRoute=k}
@@ -160,6 +164,7 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ editing=false;exitTo=null
  quick=false
  activePhoto=null;measurement=null
  endMotion()
@@ -191,7 +196,7 @@ document.addEventListener('click',e=>{
  if(a==='exitAdd'){go(addOrigin);return}
  if(a==='leaveForm'){go(history.state?.from==='home'?'home':'my');return}
  if(a==='cancelForm'){cancelDraft();return}
- if(a==='dropDraft'){removeDraft(tag);pending=null;go('my');return}
+ if(a==='keepEntry'||a==='dropDraft'){finishEntry(a==='keepEntry');return}
  if(a==='draft'){storeDraft();return}
  if(a==='removeOne'){confirmRemoval();return}
  if(a==='deleteOne'){deleteOne();return}
@@ -244,5 +249,5 @@ document.addEventListener('keydown',e=>{
  }
 })
 history.scrollRestoration='manual'
-window.onpopstate=()=>{inPageRoute='';render()};window.onhashchange=()=>{inPageRoute='';if(prev!==state())render()};render()
+window.onpopstate=browserRoute;window.onhashchange=()=>{if(!inPageRoute&&prev!==state())browserRoute()};render()
 

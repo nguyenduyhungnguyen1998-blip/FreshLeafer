@@ -25,7 +25,7 @@ let drafts={}
 try{
  const items=JSON.parse(sessionStorage.getItem(draftKey)||'{}')
  for(const [id,p] of Object.entries(items)){
-  if(validPack(p)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
+  if((validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
  }
 }catch{}
 function loadPersonal(){
@@ -122,14 +122,14 @@ function register(){
  <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp trong thẻ này':'Tủ cá nhân · Chưa đăng ký'}</p></div></div></div>
  <article class="surface form"><div class="cap">Bước 1 / 2 · Thực phẩm sống</div><h2>Hôm nay bạn thử gì?</h2>
  <form id="paper" novalidate><label>Loại thực phẩm<select id="which">${opt(catalog.map(a=>a[0]))}</select></label>
- <div class="double"><label>Ngày mua<input id="buy" type="date" max="${iso(base)}" required value="${x.bought}"></label><label>Nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ chợ gần nhà"></label></div>
+ <div class="double"><label>Ngày mua<input id="buy" type="date" max="${iso(base)}" required value="${esc(x.bought)}"></label><label>Nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ chợ gần nhà"></label></div>
  <label>Bảo quản từ khi mua<select id="condition">${opt(conditions)}</select></label>
  <details class="extra" ${x.weight||x.exp?'open':''}><summary>Khối lượng, hạn nhãn (nếu có)</summary><div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label>Hạn trên nhãn<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
  <div class="error" role="alert" id="problem"></div><button class="mainbutton">Kiểm tra thông tin</button>
  <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const change=()=>{const [n,k]=catalog[+$('#which').value];$('#cover').style.backgroundPosition=(k%3)*50+'% '+(k>2?100:0)+'%';$('#meat').textContent=n}
  $('#which').value=x.type;$('#condition').value=x.storage;$('#which').onchange=change;change()
- $('#paper').oninput=()=>{$('#problem').textContent=''}
+ $('#paper').oninput=changedPaper;$('#paper').onchange=changedPaper
  $('#paper').onsubmit=e=>{
   e.preventDefault()
   const bad=Array.from($('#paper').elements).find(el=>!el.validity.valid)
@@ -142,7 +142,7 @@ function register(){
   if(!validPack(p)||offset(p.bought)>0||p.exp&&p.exp<p.bought){
    $('.extra').open=true;$('#problem').textContent='Hạn trên nhãn không thể trước ngày mua.';$('#expire').focus();return
   }
-  pending=p;saveDraftValues(p);review(p)
+  editing=false;pending=p;saveDraftValues(p);review(p)
  }
  window.scrollTo(0,0)
 }
@@ -240,13 +240,8 @@ function removeDraft(code){delete drafts[code];syncDrafts()}
 function saveDraftValues(p){drafts[tag]=p;return syncDrafts()}
 function storeDraft(){
  if(!$('#paper'))return
- const buy=$('#buy').value,exp=$('#expire').value
- if(!$('#paper').checkValidity()||!validDay(buy)||buy>iso(dayNow())||exp&&exp<buy){
-  $('#paper').dispatchEvent(new Event('submit',{cancelable:true}));return
- }
- const ok=saveDraftValues({type:+$('#which').value,storage:+$('#condition').value,code:tag,
-  bought:buy,exp,weight:+$('#grams').value,fields:{source:$('#place').value.trim()}})
- go('my');toast(ok?'Đã giữ bản nháp trong thẻ này':'Bản nháp sẽ mất khi tải lại')
+ exitTo='my'
+ finishEntry(true)
 }
 function showDrafts(){
  const list=Object.values(drafts).filter(p=>!registry[p.code]&&!usedCodes.has(p.code))
@@ -256,6 +251,7 @@ function showDrafts(){
  list.map(p=>btn('link:'+p.code,esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
 }
 function cancelDraft(){
+ if($('#paper'))return leaveQuestion('my')
  pop('<div class="popup" role="dialog" aria-modal="true"><h2>Bỏ thông tin đang nhập?</h2><p class="muted">'+tag+' chưa có kết quả. Bản nháp của mã này cũng sẽ bị xóa.</p>'+btn('cancel','Tiếp tục nhập')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
 }
 function confirmRemoval(){
@@ -288,4 +284,57 @@ window.addEventListener('storage',e=>{
    if(personal&&(state()==='my'||tag===id)){render();toast('Phiếu đã cập nhật ở thẻ khác')}
   }
  }
+})
+
+// Keep incomplete fields separate from valid registered receipts.
+let editing=false,exitTo=null
+function incomplete(p){
+ return p?.partial===true&&Number.isInteger(p.type)&&catalog[p.type]&&
+  Number.isInteger(p.storage)&&conditions[p.storage]&&
+  typeof p.fields?.source==='string'&&typeof p.weight==='string'&&
+  typeof p.exp==='string'&&typeof p.bought==='string'
+}
+function copyForm(){
+ return {code:tag,partial:true,type:+$('#which').value,storage:+$('#condition').value,
+  bought:$('#buy').value,exp:$('#expire').value,weight:$('#grams').value,fields:{source:$('#place').value}}
+}
+function protectEdit(){
+ if(!editing||history.state?.editing===tag)return
+ try{history.pushState({from:history.state?.from,editing:tag},'',location.href)}catch{}
+}
+function changedPaper(){
+ $('#problem').textContent=''
+ editing=true
+ protectEdit()
+ // Mobile may suspend or leave without a cancelable unload event.
+ saveDraftValues(copyForm())
+}
+function leaveQuestion(destination){
+ exitTo=destination
+ pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="leaveTitle"><h2 id="leaveTitle">Giữ lại thông tin?</h2><p class="muted">Phiếu '+tag+' chưa đăng ký. Bạn có thể mở lại bản nháp trong thẻ này.</p>'+btn('keepEntry','Giữ bản nháp')+btn('cancel','Tiếp tục nhập','outline')+btn('dropDraft','Xác nhận bỏ bản nháp','textbtn danger')+'</div>')
+}
+function finishEntry(keep){
+ const dest=exitTo||'my'
+ const saved=keep&&saveDraftValues(copyForm())
+ if(!keep)removeDraft(tag)
+ editing=false;exitTo=null;pending=null
+ go(dest)
+ if(keep)toast(saved?'Đã giữ bản nháp trong thẻ này':'Chỉ giữ đến khi tải lại trang')
+}
+function browserRoute(){
+ inPageRoute=''
+ if(editing&&$('#paper')){
+  const dest=state()===tag?(history.state?.from==='home'?'home':'my'):state()
+  if(state()!==tag){
+   try{history.pushState({from:dest,editing:tag},'','#'+tag)}catch{inPageRoute=tag}
+  }
+  protectEdit()
+  leaveQuestion(dest)
+  return
+ }
+ render()
+}
+window.addEventListener('beforeunload',e=>{
+ if(!editing||!$('#paper'))return
+ if(!saveDraftValues(copyForm())){e.preventDefault();e.returnValue=''}
 })
