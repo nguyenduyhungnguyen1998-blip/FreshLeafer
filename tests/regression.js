@@ -77,6 +77,13 @@ $('#buy').value=iso(dayNow()+dayms);submitPaper();ok(!!$('#problem').textContent
 $('#buy').value=iso(dayNow()-dayms*3);$('#condition').value=0;$('#which').value=3;$('#place').value='<img src=x>';submitPaper();fit('review')
 ok(!$('.review img'),'escape');click('change');ok($('#which').value==='3','edit paper');submitPaper();click('bind')
 fit('paper');ok(!!$('.noDate')&&$('.storage').textContent.includes('vượt mốc'),'over reference only')
+ok(parseLabel('https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-abcdef12')==='FL-ABCDEF12','in-project QR')
+for(const bad of ['https://invalid.example/#FL-ABCDEF12','javascript:alert(1)#FL-12345678','FL-123','FL-12345678/','https://nguyenduyhungnguyen1998-blip.github.io/other/#FL-ABCDEF12']){
+ ok(!parseLabel(bad),'reject external or bad QR')
+}
+if(location.protocol==='file:'){
+ click('livePhoto');ok(!!overlay.querySelector('[data-act="uploadReal"]')&&!cameraSession,'offline photo fallback');click('cancel')
+}
 ok(extractColor(new Uint8ClampedArray(120).fill(255)).error,'bright')
 ok(extractColor(Uint8ClampedArray.from(Array(30).fill([0,0,0,255]).flat())).error,'dark')
 ok(extractColor(Uint8ClampedArray.from(Array(20).fill([90,70,70,255,28,10,180,255]).flat())).error,'uneven')

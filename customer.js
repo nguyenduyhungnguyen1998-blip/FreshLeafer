@@ -110,9 +110,9 @@ function landing(){
  <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Minh họa vị trí mã QR và ô màu"><label>Minh họa</label></div><div class="pair"><div><h1>Một mã, một lần thử</h1><p>Lưu phiếu trong tủ rồi bỏ giấy sau khi thử.</p></div></div></div>
  <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Thêm vào tủ của tôi</h2><p class="muted">Quét QR bằng camera điện thoại để đến thẳng phiếu. Nếu đã vào web, bạn có thể nhập mã in trên tem.</p>
  <form id="codeInput"><label>Mã trên tem<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
- ${btn('trytag','Tạo mã thử trong tủ cá nhân','outline')}<p class="note">Bản thử lưu phiếu trong trình duyệt này. Chưa xác thực mã với nhà phát hành.</p></article>
+ ${btn('liveQR','Quét QR bằng camera','outline')}${btn('trytag','Tạo mã thử trong tủ cá nhân','outline')}<p class="note">Bản thử lưu phiếu trong trình duyệt này. Chưa xác thực mã với nhà phát hành.</p></article>
  ${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div>`
- $('#codeInput').onsubmit=e=>{e.preventDefault();const c=$('#serial').value.trim().toUpperCase().replace(/^HTTPS?:\/\/[^#]+#/,'').replace(/^FL-?([0-9A-F]{8})$/,'FL-$1');if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã FL- và 8 ký tự 0–9, A–F.'}
+ $('#codeInput').onsubmit=e=>{e.preventDefault();const c=parseLabel($('#serial').value);if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã FL- và 8 ký tự 0–9, A–F.'}
  window.scrollTo(0,0)
 }
 function register(){
@@ -192,7 +192,7 @@ function readingCard(i){
   (saved?'<div class="note">Mã này đã có kết quả. Mỗi lần thử mới cần giấy và mã mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
   '<p class="note">Ảnh không được lưu. Mỗi mã chỉ ghi một kết quả trên trình duyệt này.</p>'+btn('seal','Lưu và khóa kết quả')+(measurement?btn('adjustPhoto','Chọn lại vùng đo','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại trước khi lưu','outline')))
  }
- return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Làm theo hướng dẫn trên giấy thử. Chụp rõ vùng đổi màu, tránh bóng và phản sáng.</p>${btn('captureReal',scan+'Chụp bằng ứng dụng máy ảnh')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu mẫu','textbtn')}<p class="shortnote">JPEG, PNG, WebP đến 16 MB. HEIC và AVIF tùy trình duyệt. Chụp qua bộ chọn của máy. Ảnh chỉ xử lý trên thiết bị.</p>`
+ return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Làm theo hướng dẫn trên giấy thử. Chụp rõ vùng đổi màu, tránh bóng và phản sáng.</p>${btn('livePhoto',scan+'Chụp trực tiếp')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu mẫu','textbtn')}<p class="shortnote">JPEG, PNG, WebP đến 16 MB. HEIC và AVIF tùy trình duyệt. Nếu không mở được camera, hãy chọn ảnh. Ảnh chỉ xử lý trên thiết bị.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}

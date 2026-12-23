@@ -51,12 +51,14 @@ function dismiss(){
  closePop()
 }
 function closePop(){
+ stopCamera()
  discardPhoto()
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
  if(returning&&returning.isConnected)returning.focus({preventScroll:true})
  returning=null
 }
 function pop(html){
+ stopCamera()
  endMotion()
  if(!overlay.firstChild)returning=document.activeElement
  overlay.innerHTML='<div class="tray">'+html+'</div>'
@@ -192,6 +194,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
+ if(cameraAction(a))return
  if(a==='customer'){addOrigin=personal?'my':'tu';go('home');return}
  if(a==='exitAdd'){go(addOrigin);return}
  if(a==='leaveForm'){go(history.state?.from==='home'?'home':'my');return}
@@ -243,7 +246,7 @@ document.addEventListener('keydown',e=>{
  const m=overlay.firstChild||$('.detail16');if(!m)return
  if(e.key==='Escape'){e.preventDefault();if(overlay.firstChild)dismiss();else back()}
  if(e.key==='Tab'){
- const bs=Array.from(m.querySelectorAll('button:not([disabled]),input,select,summary,canvas,a[href]')).filter(b=>b.offsetWidth>0)
+ const bs=Array.from(m.querySelectorAll('button:not([disabled]),video[tabindex],input,select,summary,canvas,a[href]')).filter(b=>b.offsetWidth>0)
  const i=bs.indexOf(document.activeElement)
  if(i<0||i===0&&e.shiftKey||i===bs.length-1&&!e.shiftKey){e.preventDefault();bs[e.shiftKey?bs.length-1:0].focus()}
  }

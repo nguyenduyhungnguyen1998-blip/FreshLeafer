@@ -114,3 +114,8 @@ button[disabled]{opacity:.55;cursor:default}
 @media(max-width:460px){.resultcard div b{font-size:17px;overflow-wrap:anywhere}.resultcard i{flex:none}.read52 .cap{font-size:11px}}
 @media(max-height:660px){.read52.popup{padding:12px 14px}.read52.popup h2{font-size:19px}.read52 p.muted{font-size:13px;line-height:1.35}.read52 #observed{padding:6px;min-height:42px;margin-top:6px}}
 .measured .picture.wideFood:not(.chosenPhoto) label{display:block;top:auto;bottom:3px;left:3px;padding:3px 5px;font-size:10px}
+/* Live camera only. Preserve every edge of the captured frame. */
+.live .finder{overflow:hidden;border-radius:16px;background:#122d27;margin-top:12px}
+.live video{height:40vh;width:100%;object-fit:contain;display:block}
+.live .muted{min-height:42px;margin:10px 0;font-size:14px}
+.live button{margin-top:7px}
