@@ -1,0 +1,31 @@
+#aim{position:relative;width:fit-content;max-width:100%;margin:0 auto}
+#aim canvas{display:block;max-width:100%;max-height:40vh;border-radius:12px;cursor:crosshair}
+#ring{display:none;pointer-events:none;position:absolute;transform:translate(-50%,-50%)!important;box-shadow:0 0 0 2px white,0 0 0 4px #143f38;border-radius:3px}
+button[disabled]{opacity:.55;cursor:default}
+.confirm52{max-width:530px;margin:10px auto}
+.confirm52 dd{overflow-wrap:anywhere;min-width:0}
+.extra{margin-top:16px;font-size:14px}
+.extra summary{cursor:pointer;font-weight:bold}
+.note a{color:#07594b;font-weight:bold}
+.shortnote{font-size:13px;line-height:1.5;color:#546960;margin-top:10px}
+.noDate{color:#55655c;font-size:12px}
+#serial{text-transform:uppercase}
+.wideFood{background:#f1ecde}
+.wideFood .product{margin:auto;max-width:100%;display:block}
+#paper label{overflow-wrap:anywhere}
+@media(max-width:710px){.inventory .tools>small{grid-column:span 2}tbody button small{font-size:10px;white-space:normal;overflow-wrap:anywhere}tbody button span{min-width:0}.inventory tbody th{white-space:normal}.noDate{font-size:10px}td .badge{font-size:10px}.detail16 .breadcrumb .back{font-size:14px}}
+#aim .beam{top:0;left:5%;width:90%;height:100%;animation:paperSweep 1.65s ease-in-out infinite alternate;background:none;box-shadow:none;pointer-events:none}
+#aim .beam:before{content:'';display:block;height:2px;border-radius:2px;background:#ddffed;box-shadow:0 0 4px #154,0 0 11px 3px #08d591}
+@keyframes paperSweep{from{transform:translateY(8%)}to{transform:translateY(92%)}}
+#aim.focused .beam{display:none}
+#aim.accepted canvas{animation:lock .28s ease-out}
+#aim.accepted #ring{box-shadow:0 0 0 3px #fff,0 0 0 6px #067156}
+#aim.accepted{pointer-events:none}
+.read52 .note{min-height:44px}
+.read52 .mainbutton{margin-top:10px}
+.read52 #observed{display:flex;align-items:center;gap:5px}
+.read52 #observed i{width:20px;height:20px;flex-shrink:0}
+.tray{grid-template-columns:minmax(0,1fr)}
+@media(max-width:710px){.meta b{max-width:56%}.pair strong{flex-shrink:0;font-size:12px}}
+.reference52{font-size:14px;font-weight:700;line-height:1.5;color:#25473f;margin:10px 0 4px}
+#aim canvas:focus:not(:focus-visible){outline:0}

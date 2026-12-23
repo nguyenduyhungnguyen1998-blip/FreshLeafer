@@ -23,7 +23,7 @@ function evaluateFrames(samples){
 }
 function monitorFrames(){
  if(lightMode()||prefs.level!=='auto')return
- const samples=[],frame=$('.sheet .frame')
+ const samples=[],frame=$('.sheet .frame')||$('#aim')
  let last=0
  function tick(t){
   if(!frame.isConnected||document.hidden||lightMode())return
@@ -37,12 +37,12 @@ function monitorFrames(){
 function help(){
  const tips=[
  ['Tôi đã quét QR rồi','Tên và mã FL giúp bạn đối chiếu đúng gói. Chỉ cần xem ô tròn cạnh QR, không phải quét lại.'],
- ['Chụp thế nào?','Tránh phản sáng, giữ cả tem trong khung. Bản này mô phỏng bằng ảnh cá hồi. Các gói khác dùng đối chiếu bằng mắt.'],
+ ['Chụp thế nào?','Ở mục giấy thử của tôi, chụp hoặc chọn ảnh rồi chạm giữa ô cảm biến. Tránh lóa và bóng đổ. Mục Thử QR dùng ảnh cá hồi mô phỏng.'],
  ['Màu này nói lên điều gì?','Ba màu chỉ để minh họa. Màu và hạn trên bao bì là hai thông tin riêng. Nếu phân vân, chọn Không rõ màu.'],
- ['Tìm lại gói và dữ liệu','Tìm theo mã, tên riêng hoặc vị trí trong Tủ của tôi. Mỗi gói chỉ giữ màu cuối. Dữ liệu mẫu lưu cục bộ nếu trình duyệt cho phép. Xóa dữ liệu trình duyệt có thể làm mất bản lưu.'],
- ['Đọc lại hoặc làm lại','Mở gói trong tủ để đọc lại. Dùng Thử QR để xem mã khác hoặc đặt lại dữ liệu mẫu.']
+ ['Tìm lại gói và dữ liệu','Tìm theo mã, tên riêng hoặc vị trí trong Tủ của tôi. Mỗi mã cá nhân lưu một kết quả trên trình duyệt này. Bản mẫu giữ màu cuối. Dữ liệu mẫu lưu cục bộ nếu trình duyệt cho phép. Xóa dữ liệu trình duyệt có thể làm mất bản lưu.'],
+ ['Đọc lại hoặc làm lại','Mở phiếu trong tủ để xem lại. Muốn thử lần nữa, dùng giấy mới với mã khác. Dùng Thử QR để xem mã khác hoặc đặt lại dữ liệu mẫu.']
  ]
- pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 5.1</div><h2>Hướng dẫn nhanh</h2>
+ pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 5.2</div><h2>Hướng dẫn nhanh</h2>
  ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
  <label class="preference">Chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Nhẹ</option><option value="full">Đầy đủ</option></select></label>
  <label class="preference">Rung nhẹ khi khớp mẫu<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small>${btn('cancel','Xong')}</div>`)
@@ -64,6 +64,7 @@ function field(i,k){return labels[i]&&labels[i][k]||''}
 function alias(i){return field(i,'title')?'<span class="nickname">'+esc(field(i,'title'))+'</span>':''}
 function shelfSlot(i){return field(i,'slot')?'<span class="nickname">'+esc(field(i,'slot'))+'</span>':''}
 function details(i){
+ if(personal)return personalDetails(i)
  const src=field(i,'source')
  return '<div class="meta"><div><span>Xuất xứ</span><b>'+(i===6?'Chưa có':i===0?'Na Uy · mẫu':'Việt Nam · mẫu')+'</b></div>'+
  '<div><span>Nơi mua</span><b>'+esc(src||'Chưa ghi')+'</b></div><div><span>Vị trí</span><b>Ngăn '+cold(i)+(field(i,'slot')?' · '+esc(field(i,'slot')):'')+'</b></div></div>'+btn('metadata','Sửa tên riêng, nơi mua và kệ','textbtn')
@@ -77,6 +78,7 @@ function editLabel(){
 function commitLabel(){
  labels[index]={}
  for(const k of ['title','source','slot'])labels[index][k]=$('#meta-'+k).value.trim().slice(0,32)
+ if(personal)packages[index].fields=labels[index]
  const msg=save()
  closePop();if(panel.firstChild)rows()
  const chosen=selected
@@ -88,7 +90,7 @@ function palette(h){
  '<div class="sample flex '+(h===k?'on':'')+'"><i style="background:'+tones[k]+'"></i>'+names[k]+(k===h?'<b>Hiện tại</b>':'')+'</div>').join('')+'</div>'
 }
 function animateReading(rect){
- const img=$('.picture img'),chip=$('.resultcard i'),row=$('.comparison .on')
+ const img=$('.picture img')||$('.picture .product'),chip=$('.resultcard i'),row=$('.comparison .on')
  if(!img||!row||!chip||!img.animate||lightMode())return
  const tray=img.getBoundingClientRect(),dest=chip.getBoundingClientRect()
  const animations=[]

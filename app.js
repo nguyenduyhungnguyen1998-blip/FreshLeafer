@@ -1,9 +1,9 @@
-const KEY='freshleaf-demo-51',base=Date.UTC(2026,11,23),dayms=86400000
-const date=n=>new Date(base+n*dayms).toISOString().slice(0,10).split('-').reverse().join('/')
+const KEY='freshleaf-demo-51';let base=Date.UTC(2026,11,23),dayms=86400000
+const date=n=>n===null?"—":new Date(base+n*dayms).toISOString().slice(0,10).split('-').reverse().join('/')
 const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
-const cold=i=>i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
+const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const short=i=>'FL-0'+(i+1),state=()=>location.hash.slice(1)||'FL-01'
+const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>location.hash.slice(1)||'home'
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
 const panel=$('#panel'),initial=foods.map(f=>f.slice())
 let saveOK=true,added=null,readings={},draft=null,mode='start',selected=0,via='',toastID,returning=null,prev=''
@@ -20,6 +20,7 @@ try{
  }
 }catch(e){saveOK=false}
 function save(){
+ if(personal)return writePackage(index)
  try{if(saveOK)localStorage.setItem(KEY,JSON.stringify({item:added,log:readings,labels}))}catch(e){saveOK=false}
  return saveOK?'Đã lưu trên trình duyệt này':'Chỉ giữ trong phiên này'
 }
@@ -35,6 +36,7 @@ function go(k){
 }
 function resetShelf(){day=group=-1;sort=filter=0;query=''}
 function closePop(){
+ discardPhoto()
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
  if(returning&&returning.isConnected)returning.focus({preventScroll:true})
  returning=null
@@ -48,7 +50,7 @@ function pop(html){
 }
 function examples(){
  const list=[['FL-01','Cá hồi phi lê','QR trên gói đã đăng ký'],['FL-07',added?'Gói vừa kích hoạt':'Kích hoạt tem trống',added?'Mở lại đúng gói FL-07':'Gắn mã FL-07 với một gói'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã không nhận ra','Thử cách khôi phục']]
- pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Thử một mã QR</h2><p class="muted">Chọn tình huống như khi vừa mở liên kết bằng camera điện thoại.</p>${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(labels).length||Object.keys(readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}</div>`)
+ pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Thử một mã QR</h2><p class="muted">Chọn tình huống như khi vừa mở liên kết bằng camera điện thoại.</p>${btn('customer','Mở giấy thử của tôi','outline')}${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}</div>`)
 }
 function openScan(){
  pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp tem mẫu"><h2 aria-live="polite">Đưa ô màu vào khung</h2><div class="frame"><img src="${photo}" alt="Tem mẫu có ô tím cạnh mã QR"><i class="beam"></i></div><p>Ảnh mẫu · Không mở camera</p>${btn('match','Chụp tem mẫu','capture')}${btn('glare','Thử tình huống ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
@@ -71,10 +73,12 @@ function match(e){
  },reduced?220:510)
 }
 function picture(i){
+ if(personal)return packageCard(i)
  const [n,g]=foods[i],k=i===6?added.kind:i
  return `<div class="pack"><div class="picture">${i===0?'<img src="'+photo+'" alt="Gói cá hồi có ô tròn màu cạnh QR">':thumb(k,false).replace('thumb','product')}<label>${short(i)} · ${i===6?'Đã kích hoạt':'Gói mẫu'}</label></div><div class="pair"><div><h1>${esc(n)}</h1>${alias(i)}<p>${g} g · Ngăn ${cold(i)}</p></div><strong>${date(foods[i][2]).slice(0,5)} · HSD</strong></div></div>`
 }
 function schedule(i){
+ if(personal)return storageCard(i)
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên nhãn</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
@@ -84,6 +88,7 @@ function safety(d){
 function manual(){closePop();mode='manual';selected=0;paint()}
 function result(k,source){closePop();selected=k;mode='result';via=source;paint()}
 function actionArea(i){
+ if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
  if(mode==='manual')return cap('Đối chiếu bằng mắt')+`<h2>Ô trên tem màu gì?</h2><p class="muted">Chọn màu gần nhất với ô cảm biến. Đây là bảng màu minh họa.</p><div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Tránh ánh đèn màu và phần màng bọc bị lóa. Nếu vẫn chưa rõ, hãy để trống. Lần đọc trước được giữ nguyên.</p>'+btn('manual','Đối chiếu lại')+btn('start','Bỏ qua lần này','textbtn')
@@ -99,7 +104,7 @@ function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+'Tủ của tôi','back'):'<span class="flag">'+checkmark+'Đã mở từ QR</span>'}<span>Mẫu · 23/12/2026</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+'Tủ của tôi','back'):'<span class="flag">'+checkmark+''+(personal?'Phiếu cá nhân':'Đã mở từ QR')+'</span>'}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',mode==='result'||mode==='saved')
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -107,7 +112,7 @@ function paint(){
   const pack=$('.pack')
   pack.before(left);left.appendChild(pack)
   left.appendChild($('.storage'))
-  if(foods[i][2]>0)left.appendChild($('.safety'))
+  if(foods[i][2]===null||foods[i][2]>0)left.appendChild($('.safety'))
  }
  if(mode==='manual')all('.sw').forEach(b=>b.setAttribute('aria-pressed',false))
  if(panel.firstChild)pane.scrollTop=0;else window.scrollTo(0,0)
@@ -121,7 +126,7 @@ function pick(k){
 function activation(review=false){
  let x=draft||{kind:0,cold:0,weight:500,start:0,end:2}
  const entry=n=>date(n).split('/').reverse().join('-')
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Tem trống · FL-07</span><span>Mẫu · 23/12/2026</span></div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Gắn một tem cho một gói</p></div></div></div></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Tem trống · FL-07</span><span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Gắn một tem cho một gói</p></div></div></div></div>
  <div><article class="surface form"><div class="cap">${review?'Bước 2 / 2':'Bước 1 / 2'}</div>${review?`<div class="review"><h2>Xác nhận gói FL-07</h2><dl><dt>Thực phẩm</dt><dd>${foods[x.kind][0]}</dd><dt>Khối lượng</dt><dd>${x.weight} g</dd><dt>Bảo quản</dt><dd>Ngăn ${x.cold?'đông':'mát'}</dd><dt>Ngày mua</dt><dd>${date(x.start)}</dd><dt>Hạn trên nhãn</dt><dd>${date(x.end)}</dd></dl>${x.end<=0?safety(x.end):''}<div class="note">Kích hoạt mẫu chỉ áp dụng trên trình duyệt này. Màu tem vẫn để trống.</div>${btn('activate','Kích hoạt và thêm vào tủ')}${btn('edit','Sửa thông tin','textbtn')}</div>`:`
  <h2>Gắn tem cho gói nào?</h2><p class="muted">Thông tin điền sẵn để thử. Hãy đối chiếu với bao bì trước khi lưu.</p>
  <form id="activateForm" novalidate><label>Thực phẩm<select id="kind">${opt(initial.map(f=>f[0]))}</select></label><div class="double"><label>Khối lượng (g)<input type="number" id="weight" min="1" max="99999" inputmode="numeric" value="${x.weight}"></label><label>Bảo quản<select id="cold">${opt(['Ngăn mát','Ngăn đông'])}</select></label></div>
@@ -143,11 +148,13 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ measurement=null
  endMotion()
  closePop()
  const route=state(),was=prev;prev=route
  panel.innerHTML='';document.body.style.overflow='';main.removeAttribute('aria-hidden')
  mode='start';selected=0;index=-1
+ if(customerRoute(route,was))return
  const direct=route.match(/^FL-0([1-7])$/),drawer=route.match(/^tu-([1-7])$/)
  if(route==='tu'){dash();window.scrollTo(0,was.startsWith('tu-')?position:0);if(was.startsWith('tu-')){const b=$('[data-act="p'+(+was.slice(-1)-1)+'"]');if(b)b.focus({preventScroll:true})}return}
  if(drawer&&foods[+drawer[1]-1]){
@@ -159,6 +166,7 @@ function render(){
  main.innerHTML='<div class="wrap"><article class="surface empty"><div class="qr16">'+scan+'</div><h2>Không nhận ra mã này</h2><p class="muted">Kiểm tra mã trên nhãn hoặc chọn lại một QR mẫu. Tủ thực phẩm vẫn được giữ nguyên.</p>'+btn('examples','Chọn mã QR mẫu')+btn('shelf','Về tủ của tôi','textbtn')+'</article></div>'
 }
 function back(){
+ if(personal){if(history.state?.from==="my")history.back();else go("my");return}
  if(history.state&&history.state.from==='tu')history.back()
  else go('tu')
 }
@@ -166,6 +174,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
+ if(a==='customer'){go('home');return}
+ if(personal&&a==='askreset')go('FL-01')
+ if(personal&&customerAction(a,e))return
  if(a==='help')return help()
  if(a==='metadata')return editLabel()
  if(a==='applyMeta')return commitLabel()
@@ -190,7 +201,7 @@ document.addEventListener('click',e=>{
  add(draft);draft=null;resetShelf();const msg=save();render();toast('FL-07 · '+msg)
  }
  else if(a==='edit')activation()
- else if(a==='askreset')pop('<div class="popup" role="dialog" aria-modal="true" aria-label="Đặt lại"><h2>Đặt lại bản thử?</h2><p class="muted">Xóa gói FL-07 cùng các màu đã lưu trong bản 4.16 trên trình duyệt này.</p>'+btn('cancel','Giữ dữ liệu')+btn('resetdemo','Đặt lại bản thử','textbtn')+'</div>')
+ else if(a==='askreset')pop('<div class="popup" role="dialog" aria-modal="true" aria-label="Đặt lại"><h2>Đặt lại bản thử?</h2><p class="muted">Xóa gói FL-07 cùng các màu đã lưu trong bản mẫu trên trình duyệt này.</p>'+btn('cancel','Giữ dữ liệu')+btn('resetdemo','Đặt lại bản thử','textbtn')+'</div>')
  else if(a==='resetdemo'){foods.splice(0,foods.length,...initial.map(f=>f.slice()));cats.length=6;readings={};labels={};added=draft=null;resetShelf();save();go('FL-01')}
  else if(/^p[0-6]$/.test(a)){position=scrollY;go('tu-'+(+a[1]+1))}
  else if(state()==='tu')action(a)
@@ -199,7 +210,7 @@ document.addEventListener('keydown',e=>{
  const m=overlay.firstChild||$('.detail16');if(!m)return
  if(e.key==='Escape'){e.preventDefault();if(overlay.firstChild)closePop();else back()}
  if(e.key==='Tab'){
- const bs=Array.from(m.querySelectorAll('button,input,select,summary')).filter(b=>b.offsetWidth>0)
+ const bs=Array.from(m.querySelectorAll('button:not([disabled]),input,select,summary,canvas,a[href]')).filter(b=>b.offsetWidth>0)
  const i=bs.indexOf(document.activeElement)
  if(i<0||i===0&&e.shiftKey||i===bs.length-1&&!e.shiftKey){e.preventDefault();bs[e.shiftKey?bs.length-1:0].focus()}
  }

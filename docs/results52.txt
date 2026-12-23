@@ -1,0 +1,16 @@
+js: DONE 320x568 total=71 fails=0 reduced=false
+js: DONE 360x640 total=71 fails=0 reduced=true
+js: DONE 390x844 total=71 fails=0 reduced=false
+js: DONE 412x915 total=71 fails=0 reduced=false
+js: DONE 711x820 total=71 fails=0 reduced=false
+js: DONE 768x1024 total=71 fails=0 reduced=false
+js: DONE 834x1112 total=71 fails=0 reduced=false
+js: DONE 1024x768 total=71 fails=0 reduced=false
+js: DONE 1366x768 total=71 fails=0 reduced=false
+js: DONE 1920x1080 total=71 fails=0 reduced=false
+
+QtWebEngine, kích thước CSS mô phỏng. 46 kiểm tra luồng cũ và 25 kiểm tra mới trên mỗi kích thước.
+Ảnh PNG màu đồng nhất #AB70AC được đọc đúng. Kiểm tra từ chối vùng trắng, đen và nhiều màu.
+Thử bổ sung với ảnh minh họa cá hồi, chọn một điểm trên ô tím, lưu #A871AA, tải lại trang rồi khởi động lại trình duyệt với cùng hồ sơ. Phiếu giữ nguyên màu và thời điểm.
+Hai lô QR thử với tên miền ví dụ, gồm 21 và 2 mã. ZBar đọc lại từ PDF đã kết xuất, khớp 23/23 URL và mã. Chưa thử in giấy hoặc mở trang triển khai.
+Chưa kiểm tra camera hoặc rung trên thiết bị thật. Không phải kiểm định độ tươi hay độ an toàn thực phẩm.

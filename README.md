@@ -1,4 +1,18 @@
-# Freshleaf 5.1
+# Freshleaf 5.2 | Giấy thử một lần
+
+Mở index.html hoặc chạy python build.py để lấy dist/Freshleaf-5.2.html độc lập. Chọn **Thử với một mã mới**, điền ngày mua, nơi mua và cách bảo quản, rồi chọn ảnh và chạm giữa vùng đổi màu. Chỉ khi bấm **Lưu và khóa kết quả** mới chốt kết quả. Quét lại trên cùng trình duyệt hoặc tìm trong **Tủ của tôi** để xem phiếu. Phần **Thử QR** giữ riêng bản trình diễn cũ với hiệu ứng mô phỏng.
+
+- customer.js quản lý phiếu, chín lựa chọn thực phẩm và mốc bảo quản. Xem [căn cứ, giới hạn và đề xuất nhóm ưu tiên](docs/food-reference.md).
+- reader.js đọc trung vị các kênh RGB trên vùng chọn. Nút chụp yêu cầu camera sau nếu trình duyệt hỗ trợ, có thể chỉ mở bộ chọn ảnh. Không tải ảnh lên máy chủ. Không có mô hình AI hoặc ngưỡng diễn giải độ tươi cho giấy thật.
+- #FL-7B30A192 là ví dụ phần cuối của URL dùng cho một phiếu. #my mở tủ cá nhân. Phiếu dùng ngày thiết bị, lưu tại localStorage theo trình duyệt và nguồn trang. Khi bộ nhớ không khả dụng, dữ liệu chỉ giữ trong phiên. Không dùng thông tin nhạy cảm trên máy chung.
+- Bản thử chấp nhận mọi mã khớp định dạng. Chưa xác thực phát hành, khóa toàn hệ thống, đồng bộ hoặc chống sao chép. Xóa dữ liệu trang, đổi máy hoặc đổi trình duyệt có thể khiến mã mở như mới. Khi bán cần xác thực trên máy chủ, kiểm soát quyền truy cập và thao tác ghi kết quả duy nhất.
+- Để in QR sau khi có địa chỉ HTTPS thật, cài ReportLab cho Python, chạy python tools/print_labels.py --base URL_WEB --count 20 --out batch.pdf với URL_WEB thay bằng địa chỉ ứng dụng. Giữ cùng tệp issued.local.txt giữa các lần chạy tuần tự. Mã ngẫu nhiên dùng để phân biệt trong demo, không phải mật khẩu. Chưa triển khai dịch vụ công khai.
+- Xem [kết quả kiểm tra 5.2](docs/results52.txt). Chạy lại bằng dist/qa.html trên hồ sơ thử. Các kiểm tra chạy ở bộ nhớ tạm, nên cũng cần thử đóng và mở trình duyệt riêng.
+
+## Bản mẫu 5.1 được giữ để đối chiếu
+
+Các mô tả dưới đây về ngày cố định và camera giả lập áp dụng cho mã mẫu ngắn.
+
 
 Bản trình diễn tiếng Việt cho hành trình từ tem đến tủ thực phẩm. Không cần máy chủ, tài khoản, CDN hay cài gói phụ thuộc để xem.
 
@@ -19,7 +33,7 @@ Dữ liệu được cố định tại 23/12/2026. Không nhập thông tin nh�
 - `app.js` điều hướng, lưu cục bộ theo mã, kích hoạt và xử lý kết quả.
 - `experience.js` điều phối chuyển cảnh, trợ giúp, giảm hiệu ứng và ghi chú theo gói.
 - `theme.css` kế thừa bản 4.16 và chứa thông báo giấy phép OFL. `phase5.css` điều chỉnh bản 5.1. `assets/` gồm ảnh minh họa và phông chữ.
-- `python build.py` với Python 3.9+ tạo `dist/Freshleaf-5.1.html` chạy độc lập và `dist/qa.html` để kiểm tra. Không cần thư viện ngoài.
+- `python build.py` với Python 3.9+ tạo `dist/Freshleaf-5.2.html` chạy độc lập và `dist/qa.html` để kiểm tra. Không cần thư viện ngoài.
 - Mở `dist/qa.html`, chờ tiêu đề PASS hoặc FAIL, đọc kết quả từng lỗi trong console. Dùng hồ sơ trình duyệt thử riêng. Lặp ở kích thước trong `docs/verification.md`. Thử nghiệm chạy dữ liệu tạm, dùng khóa tùy chỉnh riêng.
 
 Mỗi bản mới phải giữ ưu điểm đã nghiệm thu. Dùng `docs/checklist.csv` để theo dõi theo từng mã. Không bỏ chức năng hoặc hiệu ứng đã duyệt khi chưa có quyết định của người phụ trách sản phẩm.
