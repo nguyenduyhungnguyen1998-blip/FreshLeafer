@@ -3,7 +3,10 @@ const date=n=>n===null?"—":new Date(base+n*dayms).toISOString().slice(0,10).sp
 const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
 const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>location.hash.slice(1)||'home'
+loadPersonal()
+const defaultShelf=Object.keys(registry).length?'my':'tu'
+let inPageRoute=''
+const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>inPageRoute||location.hash.slice(1)||defaultShelf
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
 const panel=$('#panel'),initial=foods.map(f=>f.slice())
 let saveOK=true,added=null,readings={},draft=null,mode='start',selected=0,via='',toastID,returning=null,prev=''
@@ -31,7 +34,10 @@ function toast(msg){
 document.body.insertAdjacentHTML('beforeend','<div id="tip" role="status"></div>')
 function btn(a,t,c='mainbutton'){return '<button type="button" data-act="'+a+'" class="'+c+'">'+t+'</button>'}
 function go(k){
- if(state()!==k)history.pushState({from:state()},'','#'+k)
+ if(state()!==k){
+  try{history.pushState({from:state()},'','#'+k);inPageRoute=''}
+  catch{inPageRoute=k}
+ }
  render()
 }
 function resetShelf(){day=group=-1;sort=filter=0;query=''}
@@ -104,7 +110,7 @@ function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+'Tủ của tôi','back'):'<span class="flag">'+checkmark+''+(personal?'Phiếu cá nhân':'Đã mở từ QR')+'</span>'}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):'<span class="flag">'+checkmark+''+(personal?'Phiếu cá nhân':'Đã mở từ QR')+'</span>'}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',mode==='result'||mode==='saved')
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -131,7 +137,7 @@ function activation(review=false){
  <h2>Gắn tem cho gói nào?</h2><p class="muted">Thông tin điền sẵn để thử. Hãy đối chiếu với bao bì trước khi lưu.</p>
  <form id="activateForm" novalidate><label>Thực phẩm<select id="kind">${opt(initial.map(f=>f[0]))}</select></label><div class="double"><label>Khối lượng (g)<input type="number" id="weight" min="1" max="99999" inputmode="numeric" value="${x.weight}"></label><label>Bảo quản<select id="cold">${opt(['Ngăn mát','Ngăn đông'])}</select></label></div>
  <div class="double"><label>Ngày mua<input id="purchase" type="date" value="${entry(x.start)}" max="2026-12-23"></label><label>Hạn trên nhãn<input id="end" type="date" value="${entry(x.end)}"></label></div><div id="problem" class="error" role="alert"></div><button class="mainbutton" type="submit">Kiểm tra thông tin</button></form>`}</article>
- ${btn('shelf','Về tủ của tôi','textbtn')}</div></div></div>`
+ ${btn('demoShelf','Về tủ mẫu','textbtn')}</div></div></div>`
  if(!review){
  $('#kind').value=x.kind;$('#cold').value=x.cold
  $('#kind').onchange=e=>{let k=+e.target.value;$('#preview').innerHTML=thumb(k).replace('thumb','product')+'<label>FL-07</label>';$('#picked').textContent=foods[k][0]}
@@ -163,11 +169,11 @@ function render(){
  }
  if(route==='FL-07'&&!added)return activation()
  if(direct&&foods[+direct[1]-1]){index=+direct[1]-1;paint();return}
- main.innerHTML='<div class="wrap"><article class="surface empty"><div class="qr16">'+scan+'</div><h2>Không nhận ra mã này</h2><p class="muted">Kiểm tra mã trên nhãn hoặc chọn lại một QR mẫu. Tủ thực phẩm vẫn được giữ nguyên.</p>'+btn('examples','Chọn mã QR mẫu')+btn('shelf','Về tủ của tôi','textbtn')+'</article></div>'
+ main.innerHTML='<div class="wrap"><article class="surface empty"><div class="qr16">'+scan+'</div><h2>Không nhận ra mã này</h2><p class="muted">Kiểm tra mã trên nhãn hoặc chọn lại một QR mẫu. Tủ thực phẩm vẫn được giữ nguyên.</p>'+btn('examples','Chọn mã QR mẫu')+btn('demoShelf','Về tủ mẫu','textbtn')+'</article></div>'
 }
 function back(){
- if(personal){if(history.state?.from==="my")history.back();else go("my");return}
- if(history.state&&history.state.from==='tu')history.back()
+ if(personal){if(!inPageRoute&&history.state?.from==="my")history.back();else go("my");return}
+ if(!inPageRoute&&history.state&&history.state.from==='tu')history.back()
  else go('tu')
 }
 document.addEventListener('click',e=>{
@@ -175,6 +181,14 @@ document.addEventListener('click',e=>{
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
  if(a==='customer'){go('home');return}
+ if(a==='shelf'&&b.closest('header')){resetShelf();go('my');return}
+ if(a==='demoShelf'){resetShelf();go('tu');return}
+ if(a==='quickScan'){go('FL-01');openScan();return}
+ if(a==='graphSwitch'){
+  const box=$('.graphs'),show=box.classList.toggle('byGroup')
+  const next=box.querySelector(show?'.mix button':'.deadlines button')
+  next.focus({preventScroll:true});return
+ }
  if(personal&&a==='askreset')go('FL-01')
  if(personal&&customerAction(a,e))return
  if(a==='help')return help()
@@ -216,5 +230,5 @@ document.addEventListener('keydown',e=>{
  }
 })
 history.scrollRestoration='manual'
-window.onpopstate=render;window.onhashchange=()=>{if(prev!==state())render()};render()
+window.onpopstate=()=>{inPageRoute='';render()};window.onhashchange=()=>{inPageRoute='';if(prev!==state())render()};render()
 

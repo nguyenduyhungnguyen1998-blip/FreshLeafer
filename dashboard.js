@@ -25,12 +25,14 @@ let days,counts,sizes
 function dash(){
  stats()
  index=-1
- main.innerHTML=`<div class="heading"><div><h1>Tủ thực phẩm của tôi</h1><small>${personal?'Trên trình duyệt này · '+date(0):'Dữ liệu mẫu · 23/12/2026'}</small></div><button class="primary" data-act="newtag">${scan}Mở QR</button></div>
+ main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ thực phẩm'}</h1><small>${personal?'Trên trình duyệt này · '+date(0):'Dữ liệu mẫu · 23/12/2026'}</small></div><div class="dashActions">
+ ${personal?btn('demoShelf','Tủ mẫu','miniAction'):btn('quickScan',scan+'Quét thử','miniAction')}
+ ${btn('customer',icon('M12 5v14M5 12h14')+'Thêm<span>&nbsp;thực phẩm</span>','primary')}</div></div>
  <div class="metrics">${metricLabels.map((n,k)=>`<button data-act="f${k}" style="--ink:${['#124e42','#08785c','#995107','#b43850'][k]};--wash:${['#e0f3ea','#e5f8ef','#fff2d8','#ffe9ed'][k]}"><span class="long">${n}</span><span class="compact">${["Tất cả","> 2 ngày","0–2 ngày","Quá hạn"][k]}</span><strong>${counts[k]}</strong><i>${icon(glyphs[k])}</i><small>${['Trong tủ','Theo hạn trên nhãn','Còn 0–2 ngày','Cần kiểm tra'][k]}</small></button>`).join('')}</div>
- <div class="graphs"><article class="mix"><section><h2>Nhóm thực phẩm</h2><small>Toàn tủ</small></section>
- <div class="distribution"><div class="wheel"><svg viewBox="0 0 120 120" aria-hidden="true">${[0,1,2].map(k=>`<circle data-part="${k}" cx="60" cy="60" r="48"  fill="none" stroke="${pal[k]}" stroke-width="17" stroke-dasharray="${Math.max(0,sizes[k]*301.59/foods.length-2)} 302" stroke-dashoffset="${-sizes.slice(0,k).reduce((a,b)=>a+b,0)*301.59/foods.length}"/>`).join('')}</svg><div><b id="total">6</b><small id="unit">gói</small></div></div>
- <div class="keys">${types.map((n,k)=>`<button data-act="g${k}">${dot(pal[k])}${n}<b>${sizes[k]}</b><small>${Math.round(100*sizes[k]/foods.length)}%</small></button>`).join('')}</div></div></article>
- <article><section><h2>Số gói đến hạn</h2><small>7 ngày tới</small></section>
+ <div class="graphs ${group>=0?'byGroup':''}"><article class="mix"><section><h2>Nhóm thực phẩm</h2><small>Toàn tủ</small>${btn('graphSwitch','Xem hạn ›','swapGraph')}</section>
+ <div class="distribution"><div class="wheel"><svg viewBox="0 0 120 120" aria-hidden="true">${[0,1,2].map(k=>`<circle data-part="${k}" cx="60" cy="60" r="48"  fill="none" stroke="${pal[k]}" stroke-width="17" stroke-dasharray="${Math.max(0,sizes[k]*301.59/Math.max(1,foods.length)-2)} 302" stroke-dashoffset="${-sizes.slice(0,k).reduce((a,b)=>a+b,0)*301.59/Math.max(1,foods.length)}"/>`).join('')}</svg><div><b id="total">${foods.length}</b><small id="unit">gói</small></div></div>
+ <div class="keys">${types.map((n,k)=>`<button data-act="g${k}">${dot(pal[k])}${n}<b>${sizes[k]}</b><small>${Math.round(100*sizes[k]/Math.max(1,foods.length))}%</small></button>`).join('')}</div></div></article>
+ <article class="deadlines"><section><h2>Số gói đến hạn</h2><small>7 ngày tới</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
  <div class="hist">${days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5)}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}</div></article></div>
  <article class="inventory"><div class="tools"><h2>Thực phẩm <small id="count" aria-live="polite"></small></h2>
  <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="Tìm tên hoặc mã tem" placeholder="Tìm tên hoặc mã tem"></label>
@@ -38,6 +40,14 @@ function dash(){
  <select id="expiry" aria-label="Hạn trên nhãn">${opt(['Mọi thời hạn',...metricLabels.slice(1)])}</select></div>
  <div id="reset"></div>
  <table aria-label="Thực phẩm trong tủ"><thead><tr><th scope="col">Tên thực phẩm</th><th scope="col">Mã tem</th><th scope="col">Khối lượng</th><th scope="col">Bảo quản</th><th scope="col" id="sortcol"><button data-act="sort">Hạn trên nhãn <span id="arrow"></span></button></th><th scope="col">Màu tem</th><th scope="col">Còn lại</th><th scope="col" aria-label="Chi tiết"></th></tr></thead><tbody id="rows"></tbody></table></article>`
+ if(personal&&!foods.length){
+  $('.inventory').innerHTML=`<div class="emptyShelf"><div><h2>Chưa có thực phẩm trong tủ</h2>
+  <p>Thêm giấy thử đầu tiên hoặc mở tủ mẫu để thử các biểu đồ và bộ lọc.</p></div>
+  ${btn('demoShelf','Xem tủ mẫu · '+demoSnapshot.foods.length+' gói','outline')}</div>`
+  for(const b of all('.metrics button,.keys button,.hist button'))b.disabled=true
+  $('.wheel').classList.add('emptyRing')
+  return
+ }
  if(personal){const unknown=foods.filter(f=>f[2]===null).length;if(unknown)$('#count').parentNode.insertAdjacentHTML('afterend','<small>'+unknown+' chưa ghi hạn</small>')}
  $('#q').value=query
  $('#q').oninput=e=>{query=e.target.value;rows()}

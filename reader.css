@@ -29,3 +29,39 @@ button[disabled]{opacity:.55;cursor:default}
 @media(max-width:710px){.meta b{max-width:56%}.pair strong{flex-shrink:0;font-size:12px}}
 .reference52{font-size:14px;font-weight:700;line-height:1.5;color:#25473f;margin:10px 0 4px}
 #aim canvas:focus:not(:focus-visible){outline:0}
+.dashActions{display:flex;align-items:center;gap:10px}
+.miniAction,.swapGraph{background:#fff;border:1px solid #cfdfd6;color:#086351;border-radius:13px;padding:0 16px;font-size:14px;min-height:44px}
+.dashActions .miniAction svg{margin-right:7px}
+.miniAction:hover,.swapGraph:hover{background:#e9f6ec}
+.swapGraph{display:none}
+.emptyShelf{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px}
+.emptyShelf p{font-size:14px;line-height:1.6;color:#506e64;margin-top:6px}
+.emptyShelf .outline{width:auto;margin:0;padding:0 18px}
+.emptyRing svg{border:16px solid #eaf1eb;border-radius:50%}
+@media(max-width:710px){
+ .dashActions{gap:6px}
+ .dashActions .primary span{display:none}
+ .dashActions .miniAction{min-height:44px;font-size:13px;padding:0 10px}
+ .dashActions svg{width:17px;height:17px}
+ .heading .primary svg,.dashActions .miniAction svg{margin-right:4px}
+ .graphs.byGroup .mix{display:block}
+ .graphs.byGroup .deadlines,.graphs section>small{display:none}
+ .graphs article{padding-top:5px}
+ .graphs section{margin:0}
+ .swapGraph{display:flex;min-height:42px;padding:0 5px 0 10px;background:transparent;border:0;font-size:13px}
+ .distribution{height:126px;justify-content:space-around}
+ .wheel{width:106px;height:106px;margin:0 6%}
+ .keys button{min-height:42px}
+ .emptyShelf{display:block;padding:8px}
+ .emptyShelf .outline{margin-top:14px;width:100%}
+}
+@media(max-width:399px){
+ .heading h1{font-size:18px}
+ .heading small{font-size:10.5px}
+ .dashActions .miniAction,.heading .primary{font-size:12px;padding:0 8px}
+ .dashActions .miniAction svg{display:none}
+ .wheel{margin:0 8px 0 0}
+}
+.dashActions{gap:0}
+.dashActions .miniAction{margin-right:10px}
+@media(max-width:710px){.dashActions .miniAction{margin-right:6px}}

@@ -66,7 +66,7 @@ function customerRoute(r,was){
  if(!personal)resetShelf()
  openPersonal()
  tag=drawer?r.slice(3):r
- if(r==='home'||r==='my'&&!packages.length){landing();return true}
+ if(r==='home'){landing();return true}
  if(r==='my'){dash();window.scrollTo(0,was.startsWith('my-')?position:0);return true}
  const i=packages.findIndex(p=>p.code===tag)
  if(i<0){pending=null;register();return true}
@@ -78,12 +78,12 @@ function customerRoute(r,was){
  index=i;if(packages[i].result)mode='saved';paint();return true
 }
 function landing(){
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Giấy thử một lần</span><span>Freshleaf · 5.2</span></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Giấy thử một lần</span><span>Freshleaf · 5.2.1</span></div>
  <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Minh họa vị trí mã QR và ô màu"><label>Minh họa</label></div><div class="pair"><div><h1>Một mã, một lần thử</h1><p>Lưu phiếu trong tủ rồi bỏ giấy sau khi thử.</p></div></div></div>
  <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Mở giấy thử của bạn</h2><p class="muted">Quét QR bằng camera điện thoại để đến thẳng phiếu. Nếu đã vào web, bạn có thể nhập mã in trên tem.</p>
  <form id="codeInput"><label>Mã trên tem<input id="serial" maxlength="11" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
  ${btn('trytag','Thử với một mã mới','outline')}<p class="note">Bản thử lưu phiếu trong trình duyệt này. Chưa xác thực mã với nhà phát hành.</p></article>
- ${btn('examples','Xem bản mẫu 5.1','textbtn')}</div></div></div>`
+ ${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div>`
  $('#codeInput').onsubmit=e=>{e.preventDefault();const c=$('#serial').value.trim().toUpperCase();if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã FL- và 8 ký tự 0–9, A–F.'}
  window.scrollTo(0,0)
 }
@@ -160,7 +160,7 @@ function readingCard(i){
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
  if(a.startsWith('link:')){go(a.slice(5));return true}
- if(a==='shelf'||a==='view'){go('my');return true}
+ if(a==='shelf'||a==='view'){resetShelf();go('my');return true}
  if(a==='another'||a==='newtag'){go('home');return true}
  if(a==='trytag'){
   const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()

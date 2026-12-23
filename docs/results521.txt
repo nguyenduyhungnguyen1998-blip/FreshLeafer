@@ -1,0 +1,16 @@
+js: DONE 320x568 total=88 fails=0 reduced=false
+js: DONE 360x640 total=88 fails=0 reduced=true
+js: DONE 390x844 total=88 fails=0 reduced=false
+js: DONE 412x915 total=88 fails=0 reduced=false
+js: DONE 711x820 total=86 fails=0 reduced=false
+js: DONE 768x1024 total=86 fails=0 reduced=false
+js: DONE 834x1112 total=86 fails=0 reduced=false
+js: DONE 1024x768 total=86 fails=0 reduced=false
+js: DONE 1366x768 total=86 fails=0 reduced=false
+js: DONE 1920x1080 total=86 fails=0 reduced=false
+
+Freshleaf 5.2.1 • QtWebEngine, 10 kích thước mô phỏng, 868 kiểm tra.
+Lỗi cũ đã tái hiện trên file 5.2. Bấm Tủ của tôi khi chưa có phiếu làm đổi hash sang #my nhưng giữ nguyên form.
+Bài kiểm tra chạy từ trang đầu, không chèn #FL-01 từ trước. Kiểm tra tủ mẫu, lọc, chuyển biểu đồ trên màn nhỏ, tủ cá nhân trống, mở và thoát màn nhập mã, quét thử, chuyển qua lại giữa hai tủ, giữ kết quả riêng.
+Thử ngoài bộ tự động bằng cách tạo một phiếu, bỏ hash và tải lại trang. App mở #my theo mặc định, hiện đúng mã đã lưu.
+Chưa thử camera và rung trên thiết bị vật lý.

@@ -39,10 +39,10 @@ function help(){
  ['Tôi đã quét QR rồi','Tên và mã FL giúp bạn đối chiếu đúng gói. Chỉ cần xem ô tròn cạnh QR, không phải quét lại.'],
  ['Chụp thế nào?','Ở mục giấy thử của tôi, chụp hoặc chọn ảnh rồi chạm giữa ô cảm biến. Tránh lóa và bóng đổ. Mục Thử QR dùng ảnh cá hồi mô phỏng.'],
  ['Màu này nói lên điều gì?','Ba màu chỉ để minh họa. Màu và hạn trên bao bì là hai thông tin riêng. Nếu phân vân, chọn Không rõ màu.'],
- ['Tìm lại gói và dữ liệu','Tìm theo mã, tên riêng hoặc vị trí trong Tủ của tôi. Mỗi mã cá nhân lưu một kết quả trên trình duyệt này. Bản mẫu giữ màu cuối. Dữ liệu mẫu lưu cục bộ nếu trình duyệt cho phép. Xóa dữ liệu trình duyệt có thể làm mất bản lưu.'],
+ ['Tìm lại gói và dữ liệu','Tủ mẫu có sẵn các gói để bạn bấm thử. Chọn Tủ của tôi để tìm phiếu cá nhân theo mã, tên hoặc vị trí. Mỗi mã cá nhân lưu một kết quả trên trình duyệt này. Bản mẫu giữ màu cuối. Dữ liệu mẫu lưu cục bộ nếu trình duyệt cho phép. Xóa dữ liệu trình duyệt có thể làm mất bản lưu.'],
  ['Đọc lại hoặc làm lại','Mở phiếu trong tủ để xem lại. Muốn thử lần nữa, dùng giấy mới với mã khác. Dùng Thử QR để xem mã khác hoặc đặt lại dữ liệu mẫu.']
  ]
- pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 5.2</div><h2>Hướng dẫn nhanh</h2>
+ pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 5.2.1</div><h2>Hướng dẫn nhanh</h2>
  ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
  <label class="preference">Chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Nhẹ</option><option value="full">Đầy đủ</option></select></label>
  <label class="preference">Rung nhẹ khi khớp mẫu<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small>${btn('cancel','Xong')}</div>`)

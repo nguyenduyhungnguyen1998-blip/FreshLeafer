@@ -7,6 +7,22 @@ function checkform(){ $('#activateForm').dispatchEvent(new Event('submit',{cance
 await document.fonts.ready;
 prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
 Element.prototype.animate=function(frames,options){calls.push([this,options]);return animate.call(this,frames,options)}
+ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
+fit('cold dashboard')
+click('f2');ok(all('[data-item]').length===2,'cold filter');click('reset')
+click('d1');ok(all('[data-item]').length===1,'cold bar');click('reset')
+if(innerWidth<=710){
+ click('graphSwitch');ok($('.mix').offsetWidth>0&&$('.deadlines').offsetWidth===0,'mobile donut');fit('mobile mix')
+ $('.mix .swapGraph').click();ok($('.deadlines').offsetWidth>0,'mobile bar')
+}else ok($('.mix').offsetWidth&&$('.deadlines').offsetWidth,'both graphs')
+click('g1');ok(all('[data-item]').length===2,'cold donut');click('reset')
+click('shelf');ok(state()==='my'&&$('.emptyShelf')&&!$('#codeInput')&&foods.length===0,'empty personal dashboard')
+fit('empty personal')
+ok(!main.innerHTML.includes('NaN'),'empty math')
+click('customer');ok(state()==='home'&&$('#serial'),'add')
+click('shelf');ok(!!$('.emptyShelf')&&!$('#serial'),'shelf exits landing')
+click('demoShelf');ok(!!$('.inventory')&&foods.length===6,'restore demo')
+click('quickScan');ok($('.frame .beam')&&index===0,'quick scan starts');click('cancel')
 click('help');ok(all('.guide details').length===5,'guide')
 $('#buzz').click();ok(prefs.buzz===false,'buzz off');$('#buzz').click()
 $('#motion').value='lite';$('#motion').onchange();ok(lightMode(),'lite')
@@ -74,7 +90,9 @@ ok(!!$('.over')&&$('.storage').textContent.includes('Đông liên tục'),'date 
 click('manual');click('pick3');click('confirm');click('seal');click('shelf');fit('my')
 ok(foods.length===2&&counts[3]===1&&counts[2]===0&&packages[0].result.hex==='#AB70AC'&&packages[1].result.manual,'distinct')
 click('p0');fit('my drawer');ok($('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
-go('tu');ok(foods.length===6,'demo independent');go('my');ok(foods.length===2,'my independent')
+click('back');await sleep(220);click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
+click('f3');ok(all('[data-item]').length===1,'personal expiry filter');click('reset')
+click('customer');click('shelf');ok(all('[data-item]').length===2,'return personal from add')
 prefs.level='auto';evaluateFrames(Array(12).fill(75));ok(lightMode(),'auto slow')
 document.title=failures?'FAIL':'PASS'
 console.error('DONE '+innerWidth+'x'+innerHeight+' total='+assertions+' fails='+failures+' reduced='+matchMedia('(prefers-reduced-motion:reduce)').matches)
