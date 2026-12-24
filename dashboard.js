@@ -37,7 +37,7 @@ function dash(){
  stats()
  const visible=types.map((_,i)=>i).filter(i=>i<3||sizes[i]),unknown=foods.filter(f=>f[2]===null).length
  index=-1
- main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'23/12/2026'+btn('examples','Mã mẫu ›','sampleMenu')}</small></div><div class="dashActions">
+ main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'Mốc mẫu: 23/12'+btn('examples','Mã mẫu ›','sampleMenu')}</small></div><div class="dashActions">
  ${personal?btn('demoShelf','Xem tủ mẫu','miniAction'):btn('quickScan','Thử đọc giấy mẫu','miniAction')}
  ${btn('customer',scan+'Đọc giấy thử','primary')}</div></div>
  ${personal?'':'<div class="sampleIntro"><img src="'+photo+'" alt="Khay cá hồi mẫu có mã QR và ô đổi màu"><div><b>Theo dõi chất lượng với giấy thử màu</b><p>Quét mã để mở phiếu. Chụp ô đổi màu để ghi nhận màu giấy.</p></div></div>'}
@@ -46,7 +46,7 @@ function dash(){
  <div class="graphs ${group>=0?'byGroup':''}"><article class="mix"><section><h2>Nhóm thực phẩm</h2><small>Toàn tủ</small>${btn('graphSwitch','Xem hạn ›','swapGraph')}</section>
  <div class="distribution ${visible.length>3?'extended':''}"><div class="wheel"><svg viewBox="0 0 120 120" aria-hidden="true">${visible.map(k=>`<circle data-part="${k}" cx="60" cy="60" r="48"  fill="none" stroke="${pal[k]}" stroke-width="17" stroke-dasharray="${Math.max(0,sizes[k]*301.59/Math.max(1,foods.length)-2)} 302" stroke-dashoffset="${-sizes.slice(0,k).reduce((a,b)=>a+b,0)*301.59/Math.max(1,foods.length)}"/>`).join('')}</svg><div><b id="total">${foods.length}</b><small id="unit">gói</small></div></div>
  <div class="keys">${visible.map(k=>`<button data-act="g${k}">${dot(pal[k])}${types[k]}<b>${sizes[k]}</b><small>${Math.round(100*sizes[k]/Math.max(1,foods.length))}%</small></button>`).join('')}</div></div></article>
- <article class="deadlines"><section><h2>Đến hạn theo ngày</h2><small class="deadlineScope">${personal?'Hôm nay và 6 ngày tiếp theo':'7 ngày từ 23/12'}</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
+ <article class="deadlines"><section><h2>Đến hạn theo ngày</h2><small class="deadlineScope">${personal?'Hôm nay và 6 ngày tiếp theo':'Mốc mẫu: 23/12 · 7 ngày'}</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
  <div class="hist">${days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5).replace('/','<wbr>/')}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}</div></article></div>
  <article class="inventory${personal?' ownShelf':''}"><div class="tools"><h2 id="inventoryTitle" tabindex="-1">Thực phẩm <small id="count" aria-live="polite"></small></h2>
  <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="${personal?'Tìm tên món, tên bạn đặt, mã, nhóm, mô tả, nơi mua hoặc vị trí':'Tìm tên món, tên bạn đặt, mã hoặc vị trí'}" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
@@ -57,6 +57,7 @@ function dash(){
  if(personal)showDrafts()
  if(personal&&!foods.length){
   const actions=$('.dashActions')
+  actions.parentElement.classList.add('emptyHeading')
   const read=actions.querySelector('[data-act=customer]')
   $('.inventory').outerHTML=`<article class="emptyShelf firstPaper surface">
    <div class="firstPhoto"><img src="${photo}" alt="Ảnh mẫu trên khay cá hồi, mã QR cạnh ô màu tím"><small>Ảnh minh họa</small></div>

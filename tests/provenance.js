@@ -87,7 +87,11 @@ async function checkColors(){
 // Visibility must hold with details closed. Scroll naturally on short screens and check for overlays.
 function checkWarning(){
  assertPersonalOnly()
+ const caption=getComputedStyle($('.meter .resultcard h2'),'::before')
+ if(caption.display==='none'||!caption.content.includes('Màu ghi nhận')||$('#tip').innerText.includes('Chưa đọc màu'))
+  throw Error('missing color caption or stale activation toast')
  const notice=$('.sealNotice'),seal=$('[data-act=seal]'),limit=$('.meter .colorLimit')
+ if(seal.getBoundingClientRect().height<48)throw Error('seal touch size')
  if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
  if($('.meterContext').innerText!=='Phiếu của tôi · Mã chưa xác thực'||!$('.breadcrumb').innerText.includes(packages[index].code))
@@ -150,17 +154,22 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Ví dụ phân tích độ tươi|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
  const box=document.querySelector('.meter .sampleSignals')
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
-  box.querySelector('h3').textContent!=='Ví dụ phân tích độ tươi'||
+  box.querySelector('h3').textContent!=='Phân tích chất lượng'||
   box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
-  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Ba ví dụ giả định'||
-  box.querySelector('p').textContent!=='Ví dụ này không phải kết quả của món đang xem.'||
-  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='Ví dụ A|Ví dụ B|Ví dụ C'||
+  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
+  box.querySelector('p').textContent!=='Không phải kết quả món đang xem.'||
+  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờCó|48 giờRõ'||
+  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Dự báo mốc theo dõi|Việc có thể làm tiếp'||
+  !box.innerText.includes('Ba mẫu giấy độc lập')||!box.innerText.includes('Kiểm tra nhiệt độ')||
+  !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
+  document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
+  [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
   box.querySelector('.active,.on,[aria-current],[aria-selected]')||
   new Set([...box.querySelectorAll('li')].map(el=>getComputedStyle(el,'::before').backgroundColor)).size!==1||
   box.querySelector('a,button,input,select,[data-act],[tabindex]')||!box.offsetHeight)
@@ -198,6 +207,8 @@ function checkSampleIsolation(){
 }
 // Observe the actual Enter transition without stopping animations or scrolling the result.
 function observeDecision(){
+ // Reproduce the fast activation → preview path even on a slow CI runner.
+ toast('Đã kích hoạt · Chưa đọc màu')
  const frames=[]
  let start,initial
  const targets=['.meter .colorLimit','.meter .sealNotice','.meter [data-act=seal]']

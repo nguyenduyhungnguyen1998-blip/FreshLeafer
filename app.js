@@ -129,7 +129,7 @@ function picture(i){
 function schedule(i){
  if(personal)return storageCard(i)
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
- return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
+ return `<article class="surface storage"><small class="sampleDate">Mốc mẫu: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
 function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa xác định món còn tươi hay có an toàn để ăn không.</p>'}
 function showingResult(){
@@ -144,7 +144,14 @@ function safety(d){
  return `<div class="safety ${d<0?'over':''}">${info}<span>${d<0?'<b>Đã quá hạn trên bao bì.</b> ':d===0?'<b>Đến hạn hôm nay.</b> ':''}Màu giấy thử chưa cho biết thực phẩm có an toàn để ăn hay không.</span></div>`
 }
 function manual(){closePop();mode='manual';selected=0;paint()}
-function result(k,source){closePop();selected=k;mode='result';via=source;paint()}
+function result(k,source){
+ closePop()
+ const tip=$('#tip')
+ if(personal&&tip.textContent==='Đã kích hoạt · Chưa đọc màu'){
+  clearTimeout(toastID);tip.textContent='';tip.className=''
+ }
+ selected=k;mode='result';via=source;paint()
+}
 function actionArea(i){
  if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
@@ -160,7 +167,7 @@ function paint(){
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
  const compact=personal&&mode==='result'&&!measurement
- pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Mẫu · 23/12/2026')+'</span>':btn('examples','Mã mẫu ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Mốc mẫu: 23/12')+'</span>':btn('examples','Mã mẫu ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',showingResult())
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')

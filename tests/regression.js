@@ -389,7 +389,7 @@ for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[
 }
 click('seal')
 ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
-go('tu');ok($('.deadlineScope').textContent==='7 ngày từ 23/12'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
+go('tu');ok($('.deadlineScope').textContent==='Mốc mẫu: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
 $('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
 await checkGuide('Xóa bộ lọc','back')

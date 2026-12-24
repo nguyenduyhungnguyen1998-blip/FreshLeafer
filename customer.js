@@ -288,11 +288,20 @@ function sampleSource(i){
 }
 // A fixed illustration. No reading, time, storage or model inputs.
 function sampleSignals(){
- return `<aside class="sampleSignals" aria-label="Ví dụ phân tích độ tươi">
- <h3>Ví dụ phân tích độ tươi</h3>
+ return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
+ <h3>Phân tích chất lượng</h3>
  <strong>Dữ liệu mô phỏng · Chưa hiệu chuẩn</strong>
- <p>Ví dụ này không phải kết quả của món đang xem.</p>
- <ul aria-label="Ba ví dụ giả định"><li>Ví dụ A</li><li>Ví dụ B</li><li>Ví dụ C</li></ul>
+ <p>Không phải kết quả món đang xem.</p>
+ <h4>Mức đổi màu của giấy thử</h4>
+ <p>Ba mẫu giấy độc lập, mỗi mẫu chỉ đọc một lần.</p>
+ <ul aria-label="Mức đổi màu giả định của ba mẫu giấy độc lập">
+ <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Có</li><li><span>48 giờ</span>Rõ</li>
+ </ul>
+ <p>Giả sử giấy đổi màu sớm hơn khi cá hồi được giữ ở nơi ít lạnh hơn. Với loại thực phẩm khác, tín hiệu có thể khác.</p>
+ <h4>Dự báo mốc theo dõi</h4>
+ <p>Nếu tủ kém lạnh, lời nhắc kiểm tra có thể đến ở mốc 24 giờ thay vì 48 giờ. Đây không phải hạn sử dụng.</p>
+ <h4>Việc có thể làm tiếp</h4>
+ <p>Kiểm tra nhiệt độ tủ và đọc lại hướng dẫn bảo quản trên nhãn.</p>
  </aside>`
 }
 function resultPanel(i,r,saved){
@@ -312,7 +321,7 @@ function resultPanel(i,r,saved){
  const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
- <div class="meterContext">${context}${sample?' · '+short(i):''}</div>
+ <div class="meterContext">${context}${sample?' · '+short(i)+' · Mốc mẫu: 23/12':''}</div>
  ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
  <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
  <h2 aria-label="Màu ghi nhận: ${v.name}">${v.name}</h2><span class="sourceLabel">${v.label}</span>
