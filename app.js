@@ -77,7 +77,7 @@ function pop(html){
  overlay.querySelector('button:not(:disabled)').focus({preventScroll:true})
 }
 function examples(){
- const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Phiếu mẫu vừa thêm':'Thêm giấy thử mẫu',added?'Mở lại đúng gói FL-07':'Tập điền phiếu cho mã FL-07'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
+ const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Mở phiếu mẫu đã lưu':'Thử từ đầu',added?'Mở lại đúng gói FL-07':'Tập điền phiếu cho mã FL-07'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
  pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Trải nghiệm mã QR mẫu</h2><p class="muted">Chọn một tình huống để thử. Dữ liệu mẫu được lưu riêng với tủ của bạn.</p>${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}${btn('customer','Chuyển sang đọc giấy thử thật','textbtn realExit')}</div>`)
 }
 // Reserve the actual square image before it loads. A missing image never gives a simulated reading.
@@ -131,7 +131,7 @@ function schedule(i){
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
-function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không.</p>'}
+function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa xác định món còn tươi hay có an toàn để ăn không.</p>'}
 function showingResult(){
  return mode==='result'||mode==='saved'||(!personal&&mode==='start'&&!!readings[index])
 }

@@ -1,6 +1,6 @@
 // Only loaded by the runner on an isolated loopback origin. No production keys are touched.
 const cases=[true,false,undefined,null,'false',1]
-const legacyLabels=['Bạn tự chọn','Màu ước tính từ ảnh','Nguồn màu chưa được ghi nhận']
+const legacyLabels=['Bạn tự chọn','Từ ảnh bạn chọn','Chưa ghi nguồn màu']
 const sampleLog={0:{hue:1,extra:'retain'},1:{hue:2,source:'Ảnh mẫu'},2:{hue:3,source:'Tự đối chiếu'},3:{hue:1,source:'khác'}}
 function fixture(n){
  return {version:2,code:'FL-8C01000'+n,type:0,kind:1,foodId:'pork.cut',groupId:'meat',description:'Món ăn cho gia đình '.repeat(3).slice(0,60),
@@ -29,7 +29,7 @@ async function checkColors(){
  }
  const example=[]
  const original=localStorage.getItem(KEY)
- for(const [i,label] of ['Nguồn màu chưa được ghi nhận','Màu mô phỏng','Bạn tự chọn','Nguồn màu chưa được ghi nhận'].entries()){
+ for(const [i,label] of ['Chưa ghi nguồn màu','Màu mô phỏng','Bạn tự chọn','Chưa ghi nguồn màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
   example.push(checkSampleSignals())
@@ -45,7 +45,7 @@ async function checkColors(){
  feedback.length=0
  go('tu');go('FL-01')
  check($('.sourceLabel').innerText==='Bạn tự chọn'&&$('[data-act=scan]')&&!feedback.length,'saved sample replay available, no auto animation')
- go('tu');check($('#rows').textContent.includes('Nguồn màu chưa được ghi nhận'),'sample shelf')
+ go('tu');check($('#rows').textContent.includes('Chưa ghi nguồn màu'),'sample shelf')
  for(let i=0;i<cases.length;i++){
   const p=fixture(i),label=legacyLabels[Math.min(i,2)],key=prefix+p.code
   const raw=()=>localStorage.getItem(key)
@@ -58,7 +58,7 @@ async function checkColors(){
   go(p.code);assertPersonalOnly()
   const card=$('.meter'),facts=$('.colorFacts')
   check($('.sourceLabel').textContent===label&&$('.resultcard h2').textContent===(i===0?'Hồng san hô':'Hồng'),'name/source '+i)
-  check(!facts.open&&facts.textContent.includes(p.result.hex)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
+  check(!facts.open&&!facts.textContent.includes(p.result.hex)&&packages[index].result.hex===p.result.hex&&facts.textContent.includes(label)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
   check(!$('.chosenPhoto,[data-act=seal],[data-act=livePhoto]')&&card.querySelector('.colorLimit')&&!card.querySelector('.reference52'),'saved immutable')
   check(colorView('personal',p.result).quality==='unknown'&&feedback.length===0,'no replay')
   if(i>=2)check(!/ảnh|tự chọn/i.test(card.innerText),'no guessed source')
