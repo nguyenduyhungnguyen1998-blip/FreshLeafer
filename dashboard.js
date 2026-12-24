@@ -50,7 +50,7 @@ function dash(){
  <article class="inventory${personal?' ownShelf':''}"><div class="tools"><h2 id="inventoryTitle" tabindex="-1">Thực phẩm <small id="count" aria-live="polite"></small></h2>
  <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="${personal?'Tìm tên món, tên bạn đặt, mã, nhóm, mô tả, nơi mua hoặc vị trí':'Tìm tên món, tên bạn đặt, mã hoặc vị trí'}" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
  <select id="type" aria-label="Nhóm thực phẩm">${opt(['Tất cả nhóm',...types])}</select>
- <select id="expiry" aria-label="Hạn trên bao bì">${opt(['Tất cả hạn sử dụng',...metricLabels.slice(1)])}</select></div>
+ <select id="expiry" aria-label="Hạn trên bao bì">${opt(['Tất cả hạn',...metricLabels.slice(1)])}</select></div>
  <div id="reset"></div>
  <table aria-label="Thực phẩm trong tủ"><thead><tr><th scope="col">Tên thực phẩm</th><th scope="col">Mã QR</th><th scope="col">Khối lượng</th><th scope="col">Bảo quản</th><th scope="col" id="sortcol"><button data-act="sort">Hạn trên bao bì <span id="arrow"></span></button></th><th scope="col">Màu giấy thử</th><th scope="col">Còn lại</th><th scope="col" aria-label="Chi tiết"></th></tr></thead><tbody id="rows"></tbody></table></article>`
  if(personal)showDrafts()
