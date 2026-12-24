@@ -126,7 +126,7 @@ function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}<span>${personal?short(index):'Mẫu · 23/12/2026'}</span>${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',mode==='result'||mode==='saved')
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -149,7 +149,7 @@ function pick(k){
 function activation(review=false){
  let x=draft||{kind:0,cold:0,weight:500,start:0,end:2}
  const entry=n=>date(n).split('/').reverse().join('-')
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Mã mẫu · FL-07</span><span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử mẫu dùng một lần</p></div></div></div></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Mã mẫu · FL-07</span><span>${personal?short(index):'Mẫu · 23/12/2026'}</span>${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử mẫu dùng một lần</p></div></div></div></div>
  <div><article class="surface form"><div class="cap">${review?'Bước 2 / 2':'Bước 1 / 2'}</div>${review?`<div class="review"><h2>Kiểm tra phiếu mẫu FL-07</h2><dl><dt>Thực phẩm</dt><dd>${foods[x.kind][0]}</dd><dt>Khối lượng</dt><dd>${x.weight} g</dd><dt>Bảo quản</dt><dd>Ngăn ${x.cold?'đông':'mát'}</dd><dt>Ngày mua</dt><dd>${date(x.start)}</dd><dt>Hạn trên bao bì</dt><dd>${date(x.end)}</dd></dl>${x.end<=0?safety(x.end):''}<div class="note">Phiếu này sẽ nằm trong tủ mẫu. Bạn có thể chọn màu sau.</div>${btn('activate','Thêm vào tủ mẫu')}${btn('edit','Sửa thông tin','textbtn')}</div>`:`
  <h2>Bạn muốn thử món nào?</h2><p class="muted">Đây là phiếu mẫu. Bạn có thể sửa thông tin điền sẵn rồi thử lưu vào tủ mẫu.</p>
  <form id="activateForm" novalidate><label>Thực phẩm<select id="kind">${opt(initial.map(f=>f[0]))}</select></label><div class="double"><label>Khối lượng (g)<input type="number" id="weight" min="1" max="99999" inputmode="numeric" value="${x.weight}"></label><label>Bảo quản<select id="cold">${opt(['Ngăn mát','Ngăn đông'])}</select></label></div>
@@ -230,7 +230,7 @@ document.addEventListener('click',e=>{
  }
  
  if(personal&&customerAction(a,e))return
- if(a==='help')return help()
+ if(a==='help')return help(b)
  if(a==='metadata')return editLabel()
  if(a==='applyMeta')return commitLabel()
  if(a==='cancel')return dismiss()

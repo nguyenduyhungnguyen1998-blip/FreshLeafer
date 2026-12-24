@@ -31,7 +31,7 @@ function stopCamera(){
 }
 function cameraFallback(qr,reason){
  stopCamera()
- const alternatives=qr?btn('typeSerial','Nhập mã trên giấy thử'):btn('uploadReal','Chọn ảnh có sẵn')+btn('captureReal','Dùng ứng dụng máy ảnh','outline')
+ const alternatives=qr?btn('typeSerial','Nhập mã in dưới mã QR'):btn('uploadReal','Chọn ảnh có sẵn')+btn('captureReal','Dùng ứng dụng máy ảnh','outline')
  pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="camFail"><h2 id="camFail">'+(qr?'Mở phiếu bằng mã trên giấy thử':'Chọn cách lấy ảnh')+'</h2><p class="muted">'+reason+'</p>'+alternatives+btn('cancel','Quay lại','textbtn')+'</div>')
 }
 function cameraError(s,e){
@@ -43,7 +43,7 @@ async function openCamera(qr=false){
  stopCamera()
  if(location.protocol==='file:')return cameraFallback(qr,'Bạn đang mở bản tải về. Để chụp trực tiếp, hãy mở Freshleaf trên trang web bảo mật.')
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return cameraFallback(qr,'Trang này chưa mở được camera. Hãy chọn cách khác bên dưới.')
- const alt=qr?btn('typeSerial','Nhập mã trên giấy thử','outline'):btn('uploadReal','Chọn ảnh có sẵn','outline')
+ const alt=qr?btn('typeSerial','Nhập mã in dưới mã QR','outline'):btn('uploadReal','Chọn ảnh có sẵn','outline')
  pop('<div role="dialog" aria-modal="true" aria-labelledby="liveTitle" class="popup live">'+
  '<h2 id="liveTitle">'+(qr?'Quét mã QR trên giấy thử':'Chụp ô đổi màu')+'</h2>'+
  '<div class="finder"><video muted autoplay playsinline aria-label="Hình trực tiếp từ camera"></video></div>'+
@@ -105,7 +105,7 @@ async function scanLabel(s){
   if(found.length){
    const code=found.length===1&&parseLabel(found[0].rawValue)
    if(code){stopCamera();go(code);return}
-   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':'Hãy kiểm tra lại mã QR trên giấy thử Freshleaf.'
+   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':'Chưa nhận ra mã. Thử quét lại hoặc nhập mã in dưới mã QR.'
   }
   s.loop=setTimeout(()=>scanLabel(s),300)
  }catch{

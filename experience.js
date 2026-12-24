@@ -34,20 +34,35 @@ function monitorFrames(){
  }
  requestAnimationFrame(tick)
 }
-function help(){
+// Keep the five short topics. Open the one relevant to the current task.
+function currentTip(){
+ if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm dãy bắt đầu bằng FL- dưới mã QR trên giấy thử. Nhập dãy đó hoặc quét mã bằng camera. Khi phiếu mở ra, bạn không cần quét thêm.']
+ if($('#paper')||$('.confirm52'))return ['Phiếu của bạn','Xem lại thông tin món trước khi lưu phiếu. Bạn sẽ đọc màu ở bước tiếp theo.']
+ if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Thêm giấy thử”. Nếu muốn làm quen trước, chọn “Trải nghiệm mẫu” để xem tủ mẫu.']
+ if(index<0&&$('.inventory')){
+  if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ vẫn tính cả tủ.']
+  return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Thêm giấy thử” nếu có giấy mới hoặc “Trải nghiệm mẫu” để xem tủ mẫu.']:
+   ['Bạn có giấy thử chưa?','Có giấy thử, chọn “Thêm giấy thử”. Chưa có giấy, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
+ }
+ if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu','Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
+ return ['Đọc giấy thử thật','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
+}
+function help(opener){
  const tips=[
- ['Quét mã QR xong, tôi làm gì tiếp?','Nếu phiếu đã mở, bạn chỉ cần điền thông tin rồi chọn “Lưu phiếu và đọc màu”. Không cần quét lại.'],
- ['Chụp ô đổi màu thế nào?','Chọn “Chụp ô đổi màu” hoặc chọn ảnh có sẵn. Tránh chỗ lóa và bóng đổ. Chạm vào giữa ô đổi màu trên ảnh. Phần “Trải nghiệm mẫu” dùng ảnh minh họa.'],
- ['Màu này nói lên điều gì?','Freshleaf ghi lại màu bạn chọn. Màu này chưa cho biết độ tươi hay mức độ an toàn. Hãy xem riêng hạn trên bao bì.'],
- ['Tôi tìm phiếu đã lưu ở đâu?','Mở “Tủ của tôi”, tìm theo tên món, mã hoặc nơi mua. Phiếu chỉ lưu trong trình duyệt này. Xóa dữ liệu trình duyệt có thể làm mất phiếu. Tủ mẫu được lưu riêng.'],
- ['Tôi có thể thử lại không?','Bạn có thể mở phiếu cũ để xem lại màu. Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, hãy chọn “Mã QR mẫu”.']
+ currentTip(),
+ ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
+ ['Màu này nói lên điều gì?','Màu ghi nhận chưa cho biết thực phẩm còn tươi hay an toàn để ăn. Hãy xem riêng hạn trên bao bì.'],
+ ['Phiếu đã lưu nằm ở đâu?','Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.'],
+ ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]
- pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 7A.1</div><h2>Hướng dẫn nhanh</h2>
+ pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">Hướng dẫn</h2>${btn('cancel','Đóng','dismissGuide')}</div>
  ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
+ <fieldset><legend>Cài đặt</legend>
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Đầy đủ</option></select></label>
- <label class="preference">Rung khi chọn xong màu<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small>${btn('cancel','Xong')}</div>`)
+ <label class="preference">Rung khi chọn màu từ ảnh<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>${btn('cancel','Xong')}</div>`)
+ returning=opener
  $('#motion').value=prefs.level
- const notify=()=>{$('#motionNote').textContent=systemMotion.matches?'Máy đang bật chế độ giảm chuyển động nên Freshleaf đã tắt hiệu ứng và rung.':lightMode()?'Đã giảm hiệu ứng. Bạn vẫn thấy dấu tích và thông báo, máy sẽ không rung.':'Máy sẽ rung nếu có hỗ trợ và bạn bật tùy chọn này. Chế độ tự động sẽ giảm hiệu ứng khi máy chạy chậm.'}
+ const notify=()=>{$('#motionNote').textContent=systemMotion.matches?'Máy đang bật chế độ giảm chuyển động nên Freshleaf đã tắt hiệu ứng và rung.':lightMode()?'Đã giảm hiệu ứng. Bạn vẫn thấy dấu tích và thông báo, máy sẽ không rung.':'Rung khi dùng màu từ ảnh hoặc chụp mẫu nếu máy hỗ trợ và bạn bật rung. Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'}
  notify()
  $('#motion').onchange=$('#buzz').onchange=()=>{
   prefs.level=$('#motion').value;prefs.buzz=$('#buzz').checked;applyMotion();notify()

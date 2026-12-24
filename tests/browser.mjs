@@ -10,7 +10,7 @@ import {createServer} from 'node:http'
 import {once} from 'node:events'
 
 const folder=mkdtempSync(join(tmpdir(),'freshleaf-ci-'))
-const offline='dist/Freshleaf-7A.1.html'
+const offline='dist/Freshleaf-7B.html'
 const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',woff:'font/woff'}
 const server=createServer((req,res)=>{
   const path=req.url==='/'?'index.html':req.url.slice(1)

@@ -139,12 +139,12 @@ function customerRoute(r,was){
 }
 function landing(){
  main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Tủ mẫu':'Tủ của tôi'),'back')}<span>Thêm giấy thử</span></div>
- <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Minh họa vị trí mã QR và ô đổi màu"><label>Minh họa</label></div><div class="pair"><div><h1>Mỗi giấy thử dùng một lần</h1><p>Dùng giấy mới và mã mới cho lần thử tiếp theo.</p></div></div></div>
- <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử thật</h2><p class="muted">Nhập mã in trên giấy thử hoặc quét mã QR để mở phiếu. Nếu điện thoại đã mở phiếu, bạn không cần quét lại.</p>
+ <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Khay cá hồi của bản mẫu"><label>Ảnh mẫu</label></div><div class="pair"><div><h1>Mỗi giấy thử dùng một lần</h1><p>Dùng giấy mới và mã mới cho lần thử tiếp theo.</p></div></div></div>
+ <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử thật</h2><p class="muted">Nhập dãy chữ và số in dưới mã QR trên giấy thử, hoặc dùng camera để quét. Nếu phiếu đã mở, bạn không cần quét lại.</p>
  <form id="codeInput"><label>Mã trên giấy thử<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
  ${btn('liveQR','Quét mã QR bằng camera','outline')}${btn('trytag','Tạo mã riêng trên máy này','outline')}<p class="note">Phiếu chỉ lưu trong trình duyệt này. Freshleaf chưa xác minh được mã có phải do nhà sản xuất cấp hay không.</p></article>
  ${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div>`
- $('#codeInput').onsubmit=e=>{e.preventDefault();const c=parseLabel($('#serial').value);if(tagPattern.test(c))go(c);else $('#problem').textContent='Mã bắt đầu bằng FL- và có 8 ký tự phía sau. Chỉ dùng chữ A đến F và số 0 đến 9.'}
+ $('#codeInput').onsubmit=e=>{e.preventDefault();const c=parseLabel($('#serial').value);if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã dưới QR. Sau FL- là 8 chữ hoặc số (A–F, 0–9). Bạn cũng có thể quét mã.'}
  window.scrollTo(0,0)
 }
 function gramHint(value){

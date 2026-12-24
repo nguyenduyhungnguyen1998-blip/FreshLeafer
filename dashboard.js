@@ -38,7 +38,7 @@ function dash(){
  const visible=types.map((_,i)=>i).filter(i=>i<3||sizes[i])
  index=-1
  main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'Minh họa · 23/12/2026'}</small></div><div class="dashActions">
- ${personal?btn('demoShelf','Tủ mẫu','miniAction'):btn('quickScan',scan+'Trải nghiệm mẫu','miniAction')}
+ ${personal?btn('demoShelf','Trải nghiệm mẫu','miniAction'):btn('quickScan',scan+'Trải nghiệm mẫu','miniAction')}
  ${btn('customer',icon('M12 5v14M5 12h14')+'Thêm giấy thử','primary')}</div></div>
  <div class="metrics">${metricLabels.map((n,k)=>`<button data-act="f${k}" style="--ink:${['#124e42','#08785c','#995107','#b43850'][k]};--wash:${['#e0f3ea','#e5f8ef','#fff2d8','#ffe9ed'][k]}"><span class="long">${n}</span><span class="compact">${["Tất cả","> 2 ngày","0–2 ngày","Quá hạn"][k]}</span><strong>${counts[k]}</strong><i>${icon(glyphs[k])}</i><small>${['Trong tủ','Theo hạn trên bao bì','Còn 0–2 ngày','Cần kiểm tra'][k]}</small></button>`).join('')}</div>
  <div class="graphs ${group>=0?'byGroup':''}"><article class="mix"><section><h2>Nhóm thực phẩm</h2><small>Toàn tủ</small>${btn('graphSwitch','Xem hạn ›','swapGraph')}</section>
