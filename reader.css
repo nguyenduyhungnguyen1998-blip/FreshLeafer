@@ -535,7 +535,13 @@ header>svg{width:166px}
 .firstCopy li+li:before{content:'›';padding-right:8px}
 .firstCopy button{justify-content:center;margin-top:14px;min-height:48px;width:100%;border-radius:14px;font-weight:700}
 .firstCopy svg{width:20px;margin-right:8px}
-.paperEntry .picture.wideFood{height:205px}
+@media(min-width:761px){
+ .paperEntry .pack{display:flex;align-items:center;padding:16px;gap:16px}
+ .paperEntry .pack .picture.wideFood{width:clamp(100px,11vw,150px);height:clamp(100px,11vw,150px);flex:none}
+ .paperEntry .pack .picture .product{width:100%;height:100%}
+ .paperEntry .pack .pair{padding:0}
+ .paperEntry .pack .pair h1{font-size:22px}
+}
 .paperEntry .form h2{font-size:23px}
 .paperEntry .form .cap{font-size:14px}
 .storage h2{font-size:21px;margin-bottom:12px}

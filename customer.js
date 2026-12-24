@@ -241,7 +241,7 @@ function packageCard(i){
 }
 function personalDetails(i){
  const p=packages[i]
- return (temporary.has(p.code)?'<p class="warnLocal">Trình duyệt chưa lưu được phiếu. Nếu đóng hoặc tải lại trang, bạn sẽ mất thay đổi vừa nhập.</p>':'')+'<div class="meta">'+(p.description?'<div><span>Mô tả</span><b>'+esc(p.description)+'</b></div>':'')+'<div><span>Nơi mua</span><b>'+esc(originLabel(p))+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div><div><span>Ngày mua</span><b>'+dayText(p.bought)+'</b></div></div>'+btn('metadata','Sửa tên, nơi mua và vị trí','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
+ return (temporary.has(p.code)?'<p class="warnLocal">Trình duyệt chưa lưu được phiếu. Nếu đóng hoặc tải lại trang, bạn sẽ mất thay đổi vừa nhập.</p>':'')+'<div class="meta">'+(p.description?'<div><span>Mô tả</span><b>'+esc(p.description)+'</b></div>':'')+'<div><span>Nơi mua</span><b>'+esc(originLabel(p))+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div></div>'+btn('metadata','Sửa tên, nơi mua và vị trí','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
 }
 function storageCard(i){
  const p=packages[i],d=foods[i][2],past=p.bought?-offset(p.bought):null,sea=p.groupId==='seafood'
@@ -353,7 +353,7 @@ function customerAction(a,e){
   loadPersonal()
   if(registry[tag]||usedCodes.has(tag)){render();return true}
   removeDraft(tag);registry[tag]=pending;pending=null;openPersonal()
-  const msg=writePackage(packages.findIndex(p=>p.code===tag));resetShelf();render();toast(durable?'Đã kích hoạt · Chưa đọc màu':'Phiếu chỉ lưu tạm · Chưa đọc màu');return true
+  const msg=writePackage(packages.findIndex(p=>p.code===tag));resetShelf();render();toast(!registry[tag]||registry[tag].result?msg:durable?'Đã kích hoạt · Chưa đọc màu':'Phiếu chỉ lưu tạm · Chưa đọc màu');return true
  }
  if(/^p\d+$/.test(a)){position=scrollY;go('my-'+short(+a.slice(1)));return true}
  if(a==='adjustPhoto'&&activePhoto&&mode==='result'){
