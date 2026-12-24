@@ -123,10 +123,13 @@ async function run(){
    for(const level of ['auto','lite','full']){
     await evaluate("prefs.level="+JSON.stringify(level)+";applyMotion()")
     const quiet=os==='reduce'||level==='lite'
+    // At mobile widths the donut is deliberately hidden until the user requests it.
+    await evaluate("if(!$('.mix').offsetWidth) $('.deadlines .swapGraph').click()")
+    assert(await evaluate("$('.mix').offsetWidth>0"),'chart is visible')
     const state=await evaluate(`(()=>{const path=$('header svg path[transform]'),m=new DOMMatrix(getComputedStyle(path).transform),wheel=new DOMMatrix(getComputedStyle($('.wheel svg')).transform);toast('Kiểm tra bố cục');const t=$('#tip').getBoundingClientRect();return {lite:lightMode(),logo:[m.a,m.d,m.e,m.f],wheel:[wheel.a,wheel.b,wheel.c,wheel.d],center:t.left+t.width/2,toastWidth:t.width,viewport:document.documentElement.clientWidth,animation:getComputedStyle($('.hist button i')).animationName}})()`)
     assert.equal(state.lite,quiet,'motion preference '+os+' '+level)
     assert(state.logo.every((v,i)=>Math.abs(v-[.044,-.044,117,81][i])<.001),'static logo transform '+w+' '+os+' '+level)
-    assert(state.wheel.every((v,i)=>Math.abs(v-[0,-1,1,0][i])<.001),'static chart rotation '+w+' '+os+' '+level)
+    assert(state.wheel.every((v,i)=>Math.abs(v-[0,-1,1,0][i])<.001),'static chart rotation '+w+' '+os+' '+level+' '+JSON.stringify(state.wheel))
     assert(Math.abs(state.center-state.viewport/2)<2,'toast center '+w+' '+os+' '+level)
     if(w>760)assert(state.toastWidth<500,'desktop toast must remain compact')
     if(quiet)assert.equal(state.animation,'none','no chart motion')
