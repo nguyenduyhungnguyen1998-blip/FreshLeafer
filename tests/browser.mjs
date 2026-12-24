@@ -104,6 +104,17 @@ async function run(){
  })
  await command('Page.enable')
  await command('Runtime.enable')
+ // Distinct loopback ports isolate cookies, records and session drafts.
+ const isolated=[]
+ try{
+  await viewport(320,568)
+  for(let n=0;n<3;n++){
+   const host=createServer(server.listeners('request')[0])
+   isolated.push(host);host.listen(0,'127.0.0.1');await once(host,'listening')
+   await open('http://127.0.0.1:'+host.address().port+'/#'+(n===0?'FL-8B100000':'tu'))
+   console.log('8B1a direct/QR/typed',await evaluate(readFileSync('tests/routes.js','utf8')+'\nroutes('+n+')'))
+  }
+ }finally{for(const host of isolated)host.close()}
  const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
  for(const [w,h] of sizes){
   await viewport(w,h)
@@ -167,6 +178,9 @@ async function run(){
   await evaluate('document.fonts.ready.then(()=>true)')
   const position=()=>evaluate("(()=>{const r=$('#codeInput .mainbutton').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY]})()")
   const before=await position()
+  const targets=await evaluate("['[data-act=liveQR]','#serial','#codeInput button'].map(s=>{const r=$(s).getBoundingClientRect();return [r.top,r.height,r.bottom]})")
+  console.log('8B1a QR targets',w,JSON.stringify(targets))
+  assert(targets.every(([y,height,end])=>y>=0&&height>=48&&end<=h),'QR targets visible '+w)
   for(const [value,word] of [['','chưa nhập'],['FL-01','mã mẫu'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã mẫu'],['bad','chưa đúng']]){
    await evaluate("$('#serial').value="+JSON.stringify(value)+";$('#codeInput').requestSubmit()")
    assert(await evaluate("$('#problem').textContent.includes("+JSON.stringify(word)+")&&$('#serial').getAttribute('aria-invalid')==='true'"),'QR error '+w+' '+value)

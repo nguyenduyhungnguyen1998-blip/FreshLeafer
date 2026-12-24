@@ -335,7 +335,7 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 /* 8B1a: existing navigation, sample menu and real paper entry. */
 header [data-act=settings]{gap:6px;justify-content:center}
 header [data-act=settings] svg{width:21px;height:21px;margin:0}
-.sampleMenu{display:inline-flex;color:#086351;min-height:44px;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.sampleMenu{display:inline-flex;margin-left:7px;font-size:13px;align-items:center;color:#086351;min-height:44px;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
 .heading .dashActions button,.wrap.addPaper .back,.addPaper #serial,.addPaper button{min-height:48px}
 .wrap.addPaper .pack .pair{padding:14px}
 .wrap.addPaper .pair p{font-size:15px;margin-top:10px}
@@ -347,7 +347,9 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
 #codeInput:focus-within .mainbutton{background:#096850;color:white}
 .addPaper .form:has(#codeInput:focus-within) [data-act=liveQR]{background:#e5f4e7;color:#07594b;box-shadow:none}
 #codeInput label{margin-top:6px}
-.addPaper .form,.paperAside{min-width:0}
+.paperMain,.paperAside{min-width:0}
+.addPaper .sampleEntry{padding:16px}
+.addPaper .sampleEntry .outline{margin-top:12px}
 @media(min-width:761px){.paperAside{margin:0}.addPaper .flow{align-items:start}}
 @media(max-width:710px){
  header [data-act=settings] span{display:none}

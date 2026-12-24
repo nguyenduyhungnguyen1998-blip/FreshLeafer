@@ -144,13 +144,13 @@ function customerRoute(r,was){
 function landing(){
  main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Xem tủ mẫu':'Quay lại'),'back')}<span>Đọc giấy thử</span></div>
  <div class="flow">
- <article class="surface form">
+ <div class="paperMain"><article class="surface form">
  <h2>Mở phiếu thử</h2>
  ${btn('liveQR',scan+'Quét mã QR')}
  <div class="orCode">hoặc</div>
  <form id="codeInput"><label>Nhập mã trên giấy<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Mã in dưới QR" aria-describedby="serialExample problem"></label>
  <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
- <p class="shortnote">Phiếu lưu trong trình duyệt này. Freshleaf chưa xác minh được nguồn cấp mã.</p></article>
+ <p class="shortnote">Phiếu lưu trong trình duyệt này. Freshleaf chưa xác minh được nguồn cấp mã.</p></article></div>
  <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy, một lần thử</h1><p>Quét mã để mở phiếu. Khi cần đọc màu, bạn sẽ chụp ô đổi màu trên giấy.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
  <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Tập với phiếu mẫu. Món mẫu nằm riêng trong tủ mẫu.</p>${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Tập điền phiếu mẫu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ mẫu','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')

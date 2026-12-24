@@ -1,10 +1,18 @@
-# Freshleaf · 8A, chờ nghiệm thu
+# Freshleaf · 8B1a, chờ nghiệm thu
 
-Giữ Pages ở bản 7B (commit `262e6b3`) trong khi 8A còn ở PR nháp #5. Chỉ phát hành sau khi chủ dự án duyệt và các kiểm tra bắt buộc đạt. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
+PR nháp #7 tách từ deploy `650287e209e6aa90ff13d543596c431147628061`. Giữ nguyên Pages. Chỉ phát hành sau khi chủ dự án duyệt và các kiểm tra bắt buộc đạt. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
 
-Chạy `python3 build.py` để tạo `dist/Freshleaf-8A.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
+Chạy `python3 build.py` để tạo `dist/Freshleaf-8B1a.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Đọc giấy thử là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
 
 Bộ kiểm thử dùng Node 24 và Google Chrome. Sau khi build, chạy `node tests/browser.mjs` từ gốc dự án trong môi trường thử độc lập. Dùng hồ sơ trình duyệt tạm, camera ảo, ảnh tổng hợp, đọc dữ liệu QR qua video, thử lỗi quyền, điều hướng, lưu trữ và giao diện. Chế độ LOCAL_QT_CDP chỉ phục vụ môi trường Qt cục bộ dùng một lần, bị cấm trong CI. Không kết nối vào hồ sơ khách hàng. Các tệp docs/verification-b5.txt và docs/receipt-check.csv ghi lại mốc B5. Kiểm thử 7A bổ sung tests/compat.js và các ca trong tests/regression.js, tests/browser.mjs.
+
+## Kiểm tra 8B1a
+
+Mở mới vẫn vào tủ. Chọn “Đọc giấy thử” cho cả mã mới và phiếu chưa đọc. “Thử với mẫu” tập quét, “Xem tủ mẫu” mở tủ. Mục Mã mẫu ở Tủ mẫu giữ các tình huống thử và đặt lại. Hướng dẫn và Cài đặt dùng chung cơ chế đóng, Back và trả focus.
+
+Dùng dạng `https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-<8HEX>` khi kiểm thử. Chưa duyệt in. Không thêm query. Không đưa mã QA vào kho thật.
+
+`tests/routes.js` chạy trên ba cổng localhost riêng. D là mở trực tiếp phần sau dấu # trên trang thử, Q là camera ảo đọc các điểm ảnh QR chứa URL đầy đủ, T là gõ mã. Mỗi thứ tự DQT, QTD, TDQ đi qua đăng ký, hủy đọc, lưu màu và mở lại cả ba cách. So sánh khóa, chuỗi lưu phiếu và nháp khi hủy, mở lại và đặt lại mẫu. Không thay cho thử mở liên kết từ camera của hệ điều hành trên điện thoại.
 
 ## Phiếu thử 7A
 
