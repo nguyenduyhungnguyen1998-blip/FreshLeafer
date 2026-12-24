@@ -1,0 +1,18 @@
+js: DONE 1024x768 total=97 fails=0 reduced=false
+js: DONE 1366x768 total=97 fails=0 reduced=false
+js: FAIL desktop right
+js: DONE 1920x1080 total=97 fails=1 reduced=false
+js: DONE 320x568 total=100 fails=0 reduced=false
+js: DONE 360x640 total=99 fails=0 reduced=true
+js: DONE 390x844 total=99 fails=0 reduced=false
+js: DONE 412x915 total=99 fails=0 reduced=false
+js: DONE 711x820 total=97 fails=0 reduced=false
+js: DONE 768x1024 total=97 fails=0 reduced=false
+js: DONE 834x1112 total=97 fails=0 reduced=false
+QtWebEngine offscreen. Không phải thiết bị thật. Bản nháp khôi phục nơi mua khi tải lại trong cùng thẻ. Đăng ký, chọn màu tay, xóa và tải lại mã đã chốt mở trạng thái đã dùng. Lần đầu nút quét tràn đáy ở 320, đã sửa. Hộp PC đo sau khi kết thúc animation.
+
+1920 px • Một số lần Qt trả khung trắng một màu, animation đứng ở translateX(520px). Chạy lại 1920 CSS px tại zoom 75%, chụp riêng và đo ở 100%.
+/tmp/zoomlog:js: DRAWER 1920 1920 none
+/tmp/zoomlog:js: DONE 1920x1080 total=97 fails=0 reduced=false
+/tmp/B1-desktopDrawer.log:js: RIGHT 1920
+/tmp/B1-desktopDrawer.log:js: OK 1920 1920 606

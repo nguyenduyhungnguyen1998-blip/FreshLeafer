@@ -1,0 +1,27 @@
+Các bản thử dựa trên 03e01ce. Không triển khai Pages.
+Sửa Back 730226c. Tái hiện mất nơi mua ở B2, thử Quay lại và Back ở bản sửa, giữ nháp khi ngày mua trống, tải lại, bỏ nháp và tải lại. Qua 320, 390, 834 và 1366.
+Bước 3 3219960. Qt getUserMedia với thiết bị video ảo, luồng tự dừng khi chụp, hủy, chuyển trang. Mẫu canvas 480 × 360 phát vào video, ô tím lệch tâm cho #AD69AB trên máy thử, mã QR độc lập FL-ACDC1001 được giải mã qua video. Thử thêm từ chối, bận, thiếu thiết bị và phản hồi muộn. Kiểm 320, 390, 834 và 1366.
+Bước 4 383be2b. Chạy lại camera, QR, các cỡ trên, bố cục ngang 640 × 360 và mô phỏng tăng chữ 1,5 lần. Ở 320, vùng nút trợ giúp từ 32 × 34 lên 44 × 44 và tìm kiếm từ 39 lên 44 px chiều cao. Có lượt Qt trả ảnh trắng một màu, ngăn phải đứng ở ma trận dịch 520 px. Đã chạy lại trên hồ sơ mới để kiểm tra ngăn thực sự đến cạnh phải. Lỗi tiến trình thử được giữ trong mô tả này.
+Bước 5. Node 24 kết nối Qt WebEngine qua CDP nội bộ. Kết quả bên dưới từ lần chạy liên tục trên 10 kích thước. Không thay cho thử máy thật hoặc trạng thái GitHub Actions.
+DRAWER 320 320 none
+DONE 320x568 total=145 fails=0 reduced=false
+DRAWER 360 360 none
+DONE 360x640 total=142 fails=0 reduced=true
+DRAWER 390 390 none
+DONE 390x844 total=144 fails=0 reduced=false
+DRAWER 412 412 none
+DONE 412x915 total=144 fails=0 reduced=false
+DRAWER 711 625.5 none
+DONE 711x820 total=142 fails=0 reduced=false
+DRAWER 768 644 none
+DONE 768x1024 total=142 fails=0 reduced=false
+DRAWER 834 677 none
+DONE 834x1112 total=142 fails=0 reduced=false
+DRAWER 1024 1024 none
+DONE 1024x768 total=142 fails=0 reduced=false
+DRAWER 1366 1366 none
+DONE 1366x768 total=142 fails=0 reduced=false
+DRAWER 1920 1920 none
+DONE 1920x1080 total=142 fails=0 reduced=false
+Camera, real QR pixels, rejection, delayed permission, Back and drafts OK
+Offline file, local fallback and receipt reload OK
