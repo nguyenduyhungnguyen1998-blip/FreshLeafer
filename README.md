@@ -1,6 +1,6 @@
 # Freshleaf · 8A, chờ nghiệm thu
 
-Giữ deploy tại R1 cho tới khi chủ dự án duyệt và bật kiểm tra bắt buộc. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
+Giữ Pages ở bản 7B (commit `262e6b3`) trong khi 8A còn ở PR nháp #5. Chỉ phát hành sau khi chủ dự án duyệt và các kiểm tra bắt buộc đạt. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
 
 Chạy `python3 build.py` để tạo `dist/Freshleaf-8A.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
 

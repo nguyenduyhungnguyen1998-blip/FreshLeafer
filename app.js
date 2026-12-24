@@ -89,7 +89,7 @@ function watchSampleFrame(){
  const set=state=>{
   if(!frame.isConnected)return
   frame.dataset.image=state;frame.setAttribute('aria-busy',String(state==='loading'))
-  msg.hidden=state==='ready';msg.textContent=state==='error'?'Chưa mở được ảnh mẫu. Quay lại hoặc thử lại.':'Đang mở ảnh mẫu…'
+  msg.hidden=state==='ready';msg.textContent=state==='error'?(capture?'Chưa mở được ảnh mẫu. Quay lại rồi mở ảnh mẫu lần nữa.':'Chưa mở được ảnh mẫu. Chọn Thử lại hoặc Quay lại.'):'Đang mở ảnh mẫu…'
   if(capture){
    const focused=document.activeElement===capture
    capture.disabled=state!=='ready'
