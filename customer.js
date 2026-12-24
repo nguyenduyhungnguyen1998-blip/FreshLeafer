@@ -55,6 +55,10 @@ try{
   if(p&&classify(p)&&(validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
  }
 }catch{}
+// A parked draft belongs to this tab, even if another tab registers its code.
+function flagDraft(code){
+ if(drafts[code]&&!drafts[code].conflict){drafts[code].conflict=true;syncDrafts()}
+}
 function loadPersonal(){
  try{
   const recordStore=window.localStorage
@@ -63,8 +67,8 @@ function loadPersonal(){
    const key=recordStore.key(i)
    if(!key.startsWith(prefix))continue
    try{const raw=recordStore.getItem(key),p=JSON.parse(raw);if(p&&tagPattern.test(p.code)&&prefix+p.code===key){
-    if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];if(!drafts[p.code]?.conflict)delete drafts[p.code]}
-    else if(classify(p)&&validPack(p)&&!temporary.has(p.code)){originals.set(p,raw);registry[p.code]=p;if(!drafts[p.code]?.conflict)delete drafts[p.code]}
+    if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];flagDraft(p.code)}
+    else if(classify(p)&&validPack(p)&&!temporary.has(p.code)){originals.set(p,raw);registry[p.code]=p;flagDraft(p.code)}
    }}catch{}
   }
  }catch{durable=false}
@@ -353,7 +357,7 @@ function deleteOne(){
 }
 // Snapshot before display normalization. Never persist a stale whole receipt.
 const originals=new WeakMap()
-let conflict=false,writeTask=null
+let conflict=false,writeTask=null,shelfRefreshPending=false
 function warnConflict(){
  conflict=true
  if(drafts[tag]&&($('#paper')||$('.confirm52'))){
@@ -400,8 +404,16 @@ window.addEventListener('storage',e=>{
  if(id!==null&&!tagPattern.test(id))return
  if(id===null){for(const key of Object.keys(registry))if(!temporary.has(key))delete registry[key]}
  else if(!temporary.has(id))delete registry[id]
+ // Keep parked drafts visible even while the user is on another screen.
+ if(id&&e.newValue&&drafts[id]){
+  try{const p=JSON.parse(e.newValue);if(p?.code===id&&(p.deleted===true||classify(p)&&validPack(p)))flagDraft(id)}catch{}
+ }
  if(!personal)return
- if(state()==='my'&&!overlay.firstChild){render();return}
+ if(state()==='my'){
+  if(overlay.firstChild)shelfRefreshPending=true
+  else render()
+  return
+ }
  if(tagPattern.test(tag)&&(id===null||tag===id)){
   if($('#paper')||$('.confirm52')||overlay.firstChild||mode==='result'||mode==='manual'||mode==='unclear')warnConflict()
   else{render();toast('Phiếu đã cập nhật ở thẻ khác')}

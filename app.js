@@ -57,6 +57,13 @@ function closePop(){
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
  if(returning&&returning.isConnected)returning.focus({preventScroll:true})
  returning=null
+ if(shelfRefreshPending){
+  shelfRefreshPending=false
+  if(personal&&state()==='my'){
+   const y=scrollY
+   openPersonal();dash();window.scrollTo(0,y)
+  }
+ }
  showConflict()
 }
 function pop(html){
@@ -183,6 +190,7 @@ function render(){
  endMotion()
  closePop()
  const route=state(),was=prev;prev=route
+ guideHistoryURL=history.state?.guide?location.href:''
  panel.innerHTML='';document.body.style.overflow='';main.removeAttribute('aria-hidden')
  mode='start';selected=0;index=-1
  if(customerRoute(route,was))return

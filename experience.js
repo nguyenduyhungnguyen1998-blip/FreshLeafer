@@ -71,7 +71,7 @@ function toggleHint(b){
  else releaseGuide()
 }
 // One same-URL entry while reading help. Back returns to the live DOM, even on a dirty form.
-let guideURL=''
+let guideURL='',guideHistoryURL=''
 function markGuide(){
  try{
   history.pushState({...history.state,guide:true},'',location.href)
@@ -84,9 +84,13 @@ function releaseGuide(){
  else guideURL=''
 }
 function guideBack(){
- if(!guideURL)return false
- const same=guideURL===location.href
+ // Forward can revisit a closed help entry. It is a same-screen history
+ // transition, not a request to rebuild the form, camera or result.
+ const current=location.href
+ const previous=guideURL||guideHistoryURL
+ const same=previous===current||(!previous&&history.state?.guide&&state()===prev)
  guideURL=''
+ guideHistoryURL=history.state?.guide?current:''
  if(!same)return false
  const hint=$('.assist[aria-expanded=true]')
  if(hint)toggleHint(hint)

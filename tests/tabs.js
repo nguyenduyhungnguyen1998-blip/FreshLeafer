@@ -56,6 +56,37 @@ async function checkTabs(){
   run("go('"+next+"')");await B('metadata')
   await A('removeOne');await A('deleteOne');await wait(conflict);await B('applyMeta')
   assert(!localStorage.getItem(prefix+next),'no resurrection before seal')
+  // A parked draft stays recoverable, even if the same code is registered elsewhere.
+  const parked='FL-AC710013',second='FL-AC710014'
+  run("go('"+parked+"');$('#description').value='Nháp buổi sáng';changedPaper()")
+  await B('draft')
+  go(parked);$('#description').value='Phiếu buổi chiều';changedPaper()
+  $('#paper').requestSubmit();await A('bind')
+  await wait(()=>run("!!$('.draftBox button')&&$('.draftBox').textContent.includes('Cần xem lại')"))
+  assert(run("drafts['"+parked+"'].conflict&&drafts['"+parked+"'].description==='Nháp buổi sáng'"),'parked draft survives')
+  run("go('"+second+"');$('#description').value='Món thứ hai';changedPaper()")
+  assert(run("JSON.parse(sessionStorage.getItem(draftKey))['"+parked+"'].description==='Nháp buổi sáng'"),'parked draft persisted')
+  await B('draft');await B('link:'+parked)
+  assert(run("$('#description').value==='Nháp buổi sáng'&&!!$('.tabConflict')"),'recover original note')
+  run("$('#paper').requestSubmit()")
+  assert(run("$('[data-act=bind]').disabled"),'parked draft cannot overwrite')
+  await B('discardLocal')
+  assert(JSON.parse(localStorage.getItem(prefix+parked)).description==='Phiếu buổi chiều','winning record intact')
+  // The shelf stays unchanged behind help, then refreshes and retains its filters.
+  go(next);$('#paper').requestSubmit();await A('bind')
+  run("go('my')")
+  const labels=run("all('#rows button').map(b=>b.getAttribute('aria-label'))")
+  assert(labels.some(n=>n.includes(parked)&&n.includes('Phiếu buổi chiều'))&&labels.some(n=>n.includes(next))&&new Set(labels).size===labels.length,'unique receipt names')
+  run("$('#q').value='buổi chiều';$('#q').dispatchEvent(new Event('input'))")
+  await B('help')
+  // An iframe shares the parent's joint browser history. Remove the unsealed
+  // record via storage, without navigating the parent after B opens help.
+  // Actual deletion via the UI is exercised above and in independent tabs.
+  localStorage.removeItem(prefix+parked)
+  await wait(()=>run('shelfRefreshPending'))
+  assert(run("!!$('.guide')&&$('#q').value==='buổi chiều'"),'help stays open')
+  await B('cancel');await wait(()=>!run('guideURL'))
+  assert(run("!shelfRefreshPending&&$('#q').value==='buổi chiều'&&$('#count').textContent.startsWith('0 /')"),'shelf refreshed with query')
   return 'tabs OK'
- }finally{frame.remove();localStorage.removeItem(key)}
+ }finally{frame.remove();for(const id of ['FL-AC710011','FL-AC710012','FL-AC710013','FL-AC710014'])localStorage.removeItem(prefix+id)}
 }

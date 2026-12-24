@@ -218,6 +218,11 @@ const positions=()=>[image,use,lens,$('#ring'),$('.assist')].map(b=>{
  ok(valid===locationKey()&&candidate==='#AB70AC'&&!use.disabled,'valid guide fixed')
  history.back();await sleep(180)
  ok(valid===locationKey()&&$('#aim .sourcePhoto')===image&&!guideURL&&candidate==='#AB70AC'&&!use.disabled,'image and lens survive Back')
+ history.forward();await sleep(180)
+ ok(valid===locationKey()&&$('#aim .sourcePhoto')===image&&!guideURL&&candidate==='#AB70AC'&&!use.disabled,'image and lens survive Forward')
+ history.back();await sleep(180)
+ ok(valid===locationKey()&&$('#aim .sourcePhoto')===image&&candidate==='#AB70AC'&&!use.disabled,'image and lens survive second Back')
+
  console.log('LAYOUT',innerWidth,JSON.stringify(positions()))
 }
 click('cancel')
@@ -252,6 +257,11 @@ if(!lightMode()){
 ok($('.chosenPhoto canvas')===node&&!$('.picture .product'),'original canvas')
 ok($('.resultcard').textContent.includes('Tím')&&$('.comparison').textContent.includes('Chưa hiệu chuẩn'),'photo label')
 await checkGuide('điểm đã chọn')
+ history.forward();await sleep(180)
+ ok(mode==='result'&&measurement==='#AB70AC'&&activePhoto===node&&$('.chosenPhoto canvas')===node,'unsaved photo result survives Forward')
+ history.back();await sleep(180)
+ ok(mode==='result'&&activePhoto===node&&measurement==='#AB70AC','unsaved photo result survives second Back')
+
 ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
 ok($('.pack strong').textContent==='Chưa lưu màu'&&!!$('.warnLocal'),'preview status and temporary warning')
 ok($('.resultcard b').textContent==='Màu ghi nhận: Tím'&&$('.resultcard small').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
