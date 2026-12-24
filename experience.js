@@ -106,6 +106,7 @@ function guideBack(){
  return true
 }
 function help(opener,settings=false){
+ const tourAllowed=!settings&&/^(tu|my)$/.test(state())&&!editing&&!conflict&&!writeTask&&!activePhoto&&!panel.firstChild&&!overlay.firstChild
  const tips=[
  currentTip(),
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Giữ bản nháp”. Mở phần “Đang nhập” trong Tủ của tôi trên tab này trước khi đóng tab. Nếu chưa lưu được bản nháp, tải lại trang có thể làm mất dữ liệu.']:
@@ -116,18 +117,114 @@ function help(opener,settings=false){
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]
  pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">${settings?'Cài đặt':'Hướng dẫn'}</h2>${btn('cancel','Đóng','dismissGuide')}</div>
- ${settings?'':tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
+ ${settings?'':`<div class="guideFaq">${tourAllowed?'<div class="tourIntro"><div><strong>Lần đầu dùng Freshleaf?</strong><p>Làm quen qua 5 bước, không dùng camera và không lưu phiếu.</p></div><button type="button" class="mainbutton" data-tour-open>Khám phá từng bước '+nextIcon+'</button></div>':''}${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}</div><div class="guidedPractice" hidden></div>`}
  ${settings?`<fieldset><legend>Chuyển động và rung</legend>
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Bật hiệu ứng</option></select></label>
  <label class="preference"><span>Rung khi đọc màu<small id="buzzState"></small></span><input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>` : ''}</div>`)
  returning=opener
  markGuide()
- if(!settings)return
+ if(!settings){if(tourAllowed)installPractice($('.guide'));return}
  $('#motion').value=prefs.level
  updateMotionNote()
  $('#motion').onchange=$('#buzz').onchange=()=>{
   prefs.level=$('#motion').value;prefs.buzz=$('#buzz').checked;applyMotion()
   try{localStorage.setItem(preferenceKey,JSON.stringify(prefs))}catch{$('#motionNote').textContent+=' Chỉ giữ đến khi đóng hoặc tải lại trang.'}
+ }
+}
+// Teaching only: a single help dialog, local closure state, no real actions,
+// camera, storage, route changes or snapshot restoration. FAQ remains intact.
+function installPractice(guide){
+ guide.parentElement.classList.add('practiceGuideTray')
+ const intro=guide.querySelector('.guideFaq'),host=guide.querySelector('.guidedPractice')
+ const launch=intro.querySelector('[data-tour-open]')
+ let step=0
+ const photoStage=(kind,label)=>'<div class="practicePhoto"><img src="'+photo+'" width="1254" height="1254" alt="Ảnh mẫu: mã QR cạnh ô màu tím trên khay cá hồi"><button type="button" class="practiceTarget '+kind+'" hidden data-practice="next" aria-label="'+label+'"></button><div class="practicePhotoLoad" role="status">Đang mở ảnh mẫu…</div><div class="practicePhotoFail" hidden><p>Chưa mở được ảnh mẫu. Bạn có thể đọc tiếp hướng dẫn.</p><button class="mainbutton" type="button" data-practice="next">Tiếp tục</button></div></div>'
+ const stages=[
+  {title:'Bắt đầu từ tủ',copy:'Tủ của tôi là nơi xem lại những món đã lưu. Có giấy thử? Chọn “Đọc giấy thử” để mở phiếu bằng mã QR hoặc nhập mã.',visual:'<div class="practiceDish"><img src="assets/dish-salmon.webp" alt="Cá hồi phi lê"><div><small>Ví dụ trong tủ</small><strong>Cá hồi phi lê</strong><span>Mở phiếu bằng mã trên giấy</span></div></div>',next:'Tiếp: mở đúng phiếu'},
+  {title:'Quét mã để mở đúng phiếu',copy:'Mỗi giấy thử có một mã QR. Quét mã để mở phiếu, chưa phải đọc màu. Chạm khung mã trong ảnh để tập.',visual:photoStage('practiceQR','Tập chạm vào mã QR trên ảnh mẫu')},
+  {title:'Đọc ô đổi màu',copy:'Khi đến lúc đọc theo hướng dẫn trên giấy, chụp rõ ô đổi màu. Tập chạm vào ô tím trên ảnh.',visual:photoStage('practiceColor','Tập chạm vào ô tím trên ảnh mẫu')},
+  {title:'Xem màu ghi nhận',copy:'Ví dụ màu tím, không phải phép đo của bạn. Màu chưa cho biết món còn tươi hay an toàn. Phiếu mẫu có thêm mục “Dữ liệu mô phỏng · Chưa hiệu chuẩn”.',visual:'<div class="practiceResult"><div class="practiceObservation"><i style="background:'+tones[1]+'"></i><div><small>Ví dụ từ ảnh mẫu</small><strong>'+names[1]+'</strong></div></div>'+palette(1).replace('Hiện tại','Màu ví dụ')+'</div>',next:'Tiếp: xem lại trong tủ'},
+  {title:'Xem lại món của bạn',copy:'Sau khi đọc màu, chọn “Lưu vào tủ mẫu” hay “Lưu vào tủ của tôi” tùy phiếu. Muốn tập lưu? Kết thúc, mở Tủ mẫu rồi chọn “Thử với mẫu”.',visual:'<div class="practiceDone"><span aria-hidden="true">'+checkmark+'</span><div><strong>Đã làm quen!</strong><small>Không có phiếu nào được lưu trong bài hướng dẫn này.</small></div></div>',next:'Kết thúc'}
+ ]
+ // On short/zoomed screens keep the next step's instructions in view.
+ // If its action is clipped, focus the heading; Tab reveals the action
+ // with a nearest scroll of this dialog only (never the page behind it).
+ const practiceActions=()=>Array.from(host.querySelectorAll('button')).filter(b=>!b.disabled&&b.offsetWidth>0)
+ const mainAction=()=>practiceActions().find(b=>['next','done'].includes(b.dataset.practice))
+ function guideBounds(){
+  const rect=guide.getBoundingClientRect(),scale=rect.height/guide.offsetHeight||1
+  const top=rect.top+guide.clientTop*scale
+  return {top:Math.max(0,top),bottom:Math.min(innerHeight,top+guide.clientHeight*scale),scale}
+ }
+ function inGuide(el){
+  const r=el.getBoundingClientRect(),g=guideBounds()
+  return r.top>=g.top&&r.bottom<=g.bottom
+ }
+ function revealHere(el){
+  const r=el.getBoundingClientRect(),g=guideBounds()
+  const dy=r.top<g.top?r.top-g.top-4:r.bottom>g.bottom?r.bottom-g.bottom+4:0
+  if(dy)guide.scrollTop+=dy/g.scale
+ }
+ function focusHere(el,reveal=false){
+  if(!el)return
+  el.focus({preventScroll:true})
+  if(reveal)revealHere(el)
+ }
+ let stopResize=null
+ function watchResize(){
+  if(stopResize)return
+  const resize=()=>{
+   if(!guide.isConnected||host.hidden){stopResize?.();return}
+   const focused=document.activeElement
+   if(guide.contains(focused)&&!inGuide(focused))revealHere(focused)
+  }
+  const removed=new MutationObserver(()=>{if(!guide.isConnected)stopResize?.()})
+  window.addEventListener('resize',resize)
+  removed.observe(overlay,{childList:true})
+  stopResize=()=>{window.removeEventListener('resize',resize);removed.disconnect();stopResize=null}
+ }
+ guide.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||host.hidden||document.activeElement!==host.querySelector('#practiceTitle'))return
+  e.preventDefault();e.stopPropagation()
+  focusHere(e.shiftKey?guide.querySelector('.guideTitle button'):mainAction()||practiceActions()[0],true)
+ })
+ function paintStage(){
+  const s=stages[step]
+  host.innerHTML='<div class="practiceProgress"><span>Tập làm quen</span><span>'+ (step+1) +' / '+stages.length+'</span><div aria-hidden="true">'+stages.map((_,k)=>'<b'+(k<=step?' class="reached"':'')+'></b>').join('')+'</div></div><section class="practiceStage" aria-labelledby="practiceTitle"><h3 id="practiceTitle" tabindex="-1">'+s.title+'</h3><p>'+s.copy+'</p>'+s.visual+(s.next?'<button type="button" class="mainbutton" data-practice="'+(step===stages.length-1?'done':'next')+'">'+s.next+(step===stages.length-1?'':nextIcon)+'</button>':'')+'</section><div class="practiceNav">'+(step?'<button type="button" class="textbtn" data-practice="back">'+backIcon+' Bước trước</button>':'<span></span>')+'<button type="button" class="textbtn" data-practice="faq">Về hướng dẫn</button></div>'
+  guide.scrollTop=0
+  const img=host.querySelector('.practicePhoto img')
+  const heading=host.querySelector('#practiceTitle')
+  const focusAction=()=>{
+   const action=mainAction()
+   if(action&&inGuide(action))focusHere(action)
+   else focusHere(heading,true)
+  }
+  if(img){
+   const target=host.querySelector('.practiceTarget'),loading=host.querySelector('.practicePhotoLoad'),fallback=host.querySelector('.practicePhotoFail')
+   focusHere(heading,true)
+   const ready=ok=>{
+    if(!img.isConnected)return
+    img.hidden=!ok;target.hidden=!ok;loading.hidden=true;fallback.hidden=ok
+    if(document.activeElement===heading)focusAction()
+   }
+   img.addEventListener('load',()=>ready(true),{once:true})
+   img.addEventListener('error',()=>ready(false),{once:true})
+   if(img.complete)ready(!!img.naturalWidth)
+  }else focusAction()
+ }
+ launch.onclick=()=>{
+  if(conflict||writeTask||editing||activePhoto)return
+  step=0;intro.hidden=true;host.hidden=false;guide.classList.add('practiceOpen');paintStage();watchResize()
+ }
+ host.onclick=e=>{
+  const action=e.target.closest('button[data-practice]')
+  if(!action||!host.contains(action))return
+  const key=action.dataset.practice
+  if(key==='faq'){
+   stopResize?.();host.hidden=true;host.innerHTML='';intro.hidden=false;guide.classList.remove('practiceOpen');guide.scrollTop=0;focusHere(launch,true)
+  }else if(key==='done'){closePop()}
+  else if(key==='next'&&step<stages.length-1){step++;paintStage()}
+  else if(key==='back'&&step>0){step--;paintStage()}
  }
 }
 function restoreLabels(data){

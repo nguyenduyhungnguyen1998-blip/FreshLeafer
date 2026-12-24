@@ -200,6 +200,40 @@ async function run(){
   }
   console.log('8B1a sample first, secondary real exit',w)
  }
+ // 8B2b optional practice is independent from live route, camera and storage.
+ const practice=readFileSync('tests/tour.js','utf8')
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768],[320,390],[390,320]]){
+  await viewport(w,h)
+  for(const os of ['no-preference','reduce']){
+   await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})
+   for(const route of ['tu','my']){
+    await open(base+'#'+route)
+    assert.equal(await evaluate(practice+'\ncheckPractice()'),'five practice stages OK')
+   }
+  }
+  console.log('8B2b optional 5-stage practice, storage/focus/Back/Forward/OS motion',w)
+ }
+ // Rotation after a button is already focused must retain and reveal it,
+ // not expose a hidden Enter action or move the page underneath the guide.
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
+ await viewport(390,844);await open(base+'#tu')
+ await evaluate(`(()=>{window.practiceResizeListeners=new Set();const initialAdd=window.addEventListener.bind(window),initialRemove=window.removeEventListener.bind(window);window.addEventListener=(type,fn,...opts)=>{if(type==='resize')practiceResizeListeners.add(fn);return initialAdd(type,fn,...opts)};window.removeEventListener=(type,fn,...opts)=>{if(type==='resize')practiceResizeListeners.delete(fn);return initialRemove(type,fn,...opts)};$('[data-act=help]').click();$('[data-tour-open]').click();return true})()`)
+ const focusedVisible=()=>evaluate(`(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),g=$('.guide')?.getBoundingClientRect();return !!g&&r.top>=Math.max(0,g.top)-.5&&r.bottom<=Math.min(innerHeight,g.bottom)+.5&&a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&scrollY===0})()`)
+ assert.equal(await evaluate('practiceResizeListeners.size'),1,'one rotation listener')
+ for(let step=1;step<=5;step++){
+  await until(()=>evaluate("document.activeElement.matches('.guidedPractice [data-practice=next],.guidedPractice [data-practice=done]')"),'practice CTA '+step)
+  await pause(step===1?330:230)
+  assert(await focusedVisible(),'initial practice focus '+step)
+  await evaluate('window.practiceFocus=document.activeElement')
+  for(const [w,h] of [[390,320],[320,390],[390,844]]){
+   await viewport(w,h);await pause(130)
+   assert(await focusedVisible()&&await evaluate('document.activeElement===practiceFocus'),'rotation loses focus '+step+' '+w+'×'+h)
+  }
+  await evaluate('document.activeElement.click()')
+ }
+ await until(()=>evaluate("!$('.guide')&&practiceResizeListeners.size===0"),'rotation listener cleanup')
+ console.log('8B2b rotation retained 5×3 focused buttons, listener cleanup')
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
  const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
  for(const [w,h] of sizes){
   await viewport(w,h)
