@@ -1,0 +1,138 @@
+// Node 24, no npm dependencies. Run from repository root after python3 build.py.
+import {spawn} from 'node:child_process'
+import {readFileSync,mkdtempSync,rmSync,existsSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {setTimeout as pause} from 'node:timers/promises'
+import {strict as assert} from 'node:assert'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+
+const folder=mkdtempSync(join(tmpdir(),'freshleaf-ci-'))
+const offline='dist/Freshleaf-R1-B5.html'
+const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',woff:'font/woff'}
+const server=createServer((req,res)=>{
+  const path=req.url==='/'?'index.html':req.url.slice(1)
+  const ext=path.split('.').pop()
+  if(!/^[a-zA-Z0-9._/-]+$/.test(path)||path.includes('..')||path.startsWith('/')||!Object.hasOwn(types,ext)||!existsSync(path)){
+    res.writeHead(404);res.end();return
+  }
+  res.setHeader('Content-Type',types[ext])
+  res.end(readFileSync(path))
+})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const base='http://127.0.0.1:'+server.address().port+'/'
+let chrome,ws,seq=0
+const pending=new Map(),errors=[]
+async function until(fn,label,timeout=16000){
+ const end=Date.now()+timeout
+ do{
+  if(errors.length)throw Error(errors.join('\n'))
+  const v=await fn()
+  if(v)return v
+  await pause(90)
+ }while(Date.now()<end)
+ throw Error('Timeout '+label)
+}
+function command(method,params={}){
+ const id=++seq
+ return new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>reject(Error('CDP timeout '+method)),20000)
+  pending.set(id,r=>{
+   clearTimeout(timeout)
+   if(r.error)reject(Error(JSON.stringify(r.error)))
+   else resolve(r.result)
+  })
+  ws.send(JSON.stringify({id,method,params}))
+ })
+}
+async function evaluate(expression){
+ const r=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true})
+ if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text)
+ return r.result.value
+}
+async function open(url){
+ await command('Page.navigate',{url:'about:blank'})
+ await until(()=>evaluate("location.href==='about:blank'"),'clear old document')
+ const r=await command('Page.navigate',{url})
+ assert(!r.errorText,r.errorText)
+ await until(()=>evaluate("document.readyState==='complete'&&typeof go==='function'&&!!document.querySelector('main>*')"),'load '+url)
+}
+async function viewport(width,height){
+ await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
+}
+const tap=a=>evaluate(`(overlay.firstChild||panel.firstChild||document).querySelector('[data-act="${a}"]').click()`)
+async function run(){
+ const prebuilt=readFileSync(offline,'utf8')
+ assert(!/<script src=|<link rel="stylesheet"/.test(prebuilt),'standalone assets')
+ assert(!prebuilt.includes('exerciseCamera()'),'test isolation')
+ let port=process.env.LOCAL_QT_CDP
+ if(process.env.CI)assert(!port,'CI must launch its own browser')
+ if(!port){
+  chrome=spawn('google-chrome',['--headless=new','--no-first-run','--no-default-browser-check',
+   '--remote-debugging-port=0','--user-data-dir='+folder,'--use-fake-device-for-media-stream',
+   '--use-fake-ui-for-media-stream','--disable-background-networking','--disable-dev-shm-usage','about:blank'],
+   {stdio:['ignore','ignore','inherit']})
+  chrome.on('error',e=>errors.push(e.message))
+  const p=join(folder,'DevToolsActivePort')
+  port=await until(()=>existsSync(p)&&readFileSync(p,'utf8').split('\n')[0],'Chrome startup')
+ }
+ const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json()
+ ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl)
+ await once(ws,'open')
+ ws.addEventListener('message',({data})=>{
+  const r=JSON.parse(data)
+  if(r.id){pending.get(r.id)?.(r);pending.delete(r.id)}
+  if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails.exception?.description||'page exception')
+  if(r.method==='Runtime.consoleAPICalled'){
+   const line=r.params.args.map(x=>x.value).join(' ')
+   if(/^(ERR |FAIL )/.test(line))errors.push(line)
+   if(/^(DONE |DRAWER )/.test(line))console.log(line)
+  }
+ })
+ await command('Page.enable')
+ await command('Runtime.enable')
+ const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
+ for(const [w,h] of sizes){
+  await viewport(w,h)
+  await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:w===360?'reduce':'no-preference'}]})
+  await open(base+'dist/qa.html')
+  assert.equal(await evaluate('innerWidth'),w)
+  assert.equal(await evaluate("systemMotion.matches"),w===360)
+  const result=await until(()=>evaluate("/^(PASS|FAIL)$/.test(document.title)&&document.title"),'regression '+w,35000)
+  assert.equal(result,'PASS')
+ }
+ await viewport(390,844)
+ await open(base+'#FL-A04FF101')
+ assert(await evaluate("!!$('#paper')&&!cameraSession"),'deep link')
+ await evaluate("$('#place').value='An';$('#place').dispatchEvent(new Event('input',{bubbles:true}));history.back()")
+ await until(()=>evaluate("!!$('[data-act=keepEntry]')"),'browser Back')
+ await tap('keepEntry')
+ await open(base+'#FL-A04FF101')
+ assert.equal(await evaluate("$('#place').value"),'An')
+ await evaluate("$('#paper').requestSubmit()")
+ await tap('bind');await tap('livePhoto')
+ await until(()=>evaluate('!!cameraSession?.ready'),'Chrome virtual camera')
+ await evaluate('window.probeStream=cameraSession.stream;void 0')
+ await tap('shutter')
+ assert(await evaluate("probeStream.getTracks().every(t=>t.readyState==='ended')&&!!$('#aim .sourcePhoto')"),'frame and release')
+ await tap('cancel')
+ assert.match(await evaluate(readFileSync('tests/camera.js','utf8')+'\nexerciseCamera()'),/^PASS #[0-9A-F]{6} FL-ACDC1001$/)
+ console.log('Camera, real QR pixels, rejection, delayed permission, Back and drafts OK')
+ await open(pathToFileURL(resolve(offline)).href+'#FL-F034AB01')
+ await evaluate("$('#paper').requestSubmit()");await tap('bind');await tap('livePhoto')
+ assert(await evaluate("!!$('#camFail')&&!!overlay.querySelector('[data-act=uploadReal]')&&!cameraSession"),'file fallback')
+ await tap('cancel');await tap('manual');await tap('pick1');await tap('confirm');await tap('seal')
+ await open(pathToFileURL(resolve(offline)).href+'#FL-F034AB01')
+ assert(await evaluate("mode==='saved'&&!$('#paper')"),'persisted offline receipt')
+ assert.deepEqual(errors,[])
+ console.log('Offline file, local fallback and receipt reload OK')
+}
+try{await run()}finally{
+ ws?.close()
+ server.close()
+ if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([once(chrome,'exit'),pause(1800)])}
+ rmSync(folder,{recursive:true,force:true,maxRetries:4})
+}

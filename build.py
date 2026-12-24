@@ -16,6 +16,6 @@ if __name__=='__main__':
     s=pack()
     out=root/'dist'
     out.mkdir(exist_ok=True)
-    (out/'Freshleaf-R1-B4.html').write_text(s,encoding='utf-8')
+    (out/'Freshleaf-R1-B5.html').write_text(s,encoding='utf-8')
     isolated=s.replace("freshleaf-drafts","freshleaf-test-drafts").replace("freshleaf-user52","freshleaf-qa52").replace("let durable=true","let durable=false").replace("const recordStore=window.localStorage","const recordStore=null").replace("freshleaf-demo-51","freshleaf-test-51").replace("freshleaf-preferences-v5","freshleaf-test-prefs").replace('let saveOK=true','let saveOK=false').replace('JSON.parse(localStorage.getItem(KEY))','null')
     (out/'qa.html').write_text(isolated.replace('</html>','<script>'+read('tests/regression.js')+'</script></html>'),encoding='utf-8')
