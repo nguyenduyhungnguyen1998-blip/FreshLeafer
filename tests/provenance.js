@@ -158,7 +158,11 @@ function checkSampleSignals(){
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
   box.querySelector('h3').textContent!=='Ví dụ phân tích độ tươi'||
   box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
-  box.querySelectorAll('li').length!==3||!box.textContent.includes('giả định')||
+  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Ba ví dụ giả định'||
+  box.querySelector('p').textContent!=='Ví dụ này không phải kết quả của món đang xem.'||
+  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='Ví dụ A|Ví dụ B|Ví dụ C'||
+  box.querySelector('.active,.on,[aria-current],[aria-selected]')||
+  new Set([...box.querySelectorAll('li')].map(el=>getComputedStyle(el,'::before').backgroundColor)).size!==1||
   box.querySelector('a,button,input,select,[data-act],[tabindex]')||!box.offsetHeight)
   throw Error('missing fixed sample disclosure or unexpected interaction')
  return box.outerHTML
@@ -191,4 +195,36 @@ function checkSampleIsolation(){
  if(real()!==snapshot||$('.sampleSignals')||Object.keys(JSON.parse(localStorage.getItem(KEY)).log).length)
   throw Error('sample reset crossed contexts')
  go('my');assertPersonalOnly()
+}
+// Observe the actual Enter transition without stopping animations or scrolling the result.
+function observeDecision(){
+ const frames=[]
+ let start,initial
+ const targets=['.meter .colorLimit','.meter .sealNotice','.meter [data-act=seal]']
+ window.decisionTrace=frames
+ window.decisionDone=false
+ function sample(t){
+  const els=targets.map(s=>document.querySelector(s))
+  if(!els.every(Boolean)){requestAnimationFrame(sample);return}
+  if(start===undefined)start=t
+  const flying=document.body.classList.contains('inflight')
+  const rects=els.map(el=>el.getBoundingClientRect())
+  if(!initial)initial=rects
+  const misses=[],visible=[]
+  let shift=0
+  els.forEach((el,i)=>{
+   const r=rects[i]
+   for(const key of ['left','top','width','height'])shift=Math.max(shift,Math.abs(r[key]-initial[i][key]))
+   if(!r.width||!r.height||r.top<0||r.bottom>innerHeight+.5||r.left<0||r.right>innerWidth+.5)return
+   visible.push(i)
+   for(const x of [.15,.5,.85])for(const y of [.15,.5,.85]){
+    const hit=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)
+    if(!el.contains(hit))misses.push([i,x,y,hit?.className])
+   }
+  })
+  frames.push({ms:Math.round(t-start),flying,visible,misses,shift})
+  if(t-start<680||flying)requestAnimationFrame(sample)
+  else window.decisionDone=true
+ }
+ requestAnimationFrame(sample)
 }

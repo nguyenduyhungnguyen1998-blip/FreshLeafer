@@ -288,8 +288,8 @@ function sampleSignals(){
  return `<aside class="sampleSignals" aria-label="Ví dụ phân tích độ tươi">
  <h3>Ví dụ phân tích độ tươi</h3>
  <strong>Dữ liệu mô phỏng · Chưa hiệu chuẩn</strong>
- <p>Ba tín hiệu giả định, độc lập với màu trên phiếu.</p>
- <ul><li>Đổi ít</li><li>Đổi vừa</li><li>Đổi rõ</li></ul>
+ <p>Ví dụ này không phải kết quả của món đang xem.</p>
+ <ul aria-label="Ba ví dụ giả định"><li>Ví dụ A</li><li>Ví dụ B</li><li>Ví dụ C</li></ul>
  </aside>`
 }
 function resultPanel(i,r,saved){

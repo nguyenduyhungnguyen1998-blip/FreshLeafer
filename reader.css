@@ -452,9 +452,9 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
 .sampleSignals ul{list-style:none;margin:14px 0 0;padding:0;display:flex;align-items:stretch}
 .sampleSignals li{flex:1;min-width:0;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
 .sampleSignals li+li{border-left:1px solid #d5d9cb}
-.sampleSignals li::before{content:"";display:block;margin:0 auto 6px;width:24px;height:24px;box-sizing:border-box;border:3px solid #fffdf7;border-radius:50%;outline:1px solid #789488;background:#c3d8cb}
-.sampleSignals li:nth-child(2)::before{background:#669c88}
-.sampleSignals li:last-child::before{background:#215d4b}
+.sampleSignals li::before{content:"";display:block;margin:2px auto 9px;width:20px;height:20px;box-sizing:border-box;border:2px solid #40695c;box-shadow:inset 0 0 0 3px #f6f4eb;background:#91b8a6;border-radius:50%}
+.sampleSignals li:nth-child(2)::before{border-radius:5px}
+.sampleSignals li:last-child::before{border-radius:5px;transform:rotate(45deg)}
 @media(max-width:360px){.sampleSignals{padding:12px}.sampleSignals h3{font-size:18px}}
 
 .sampleSignals strong{text-wrap:balance}
@@ -463,3 +463,9 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
  .wrap:has(.readStep) .pack .picture label,.measured .pack .wideFood label{inset:auto 0 0;text-align:center;font-size:12px;padding:3px 0;border-radius:0}
  .wrap.measured:has(.sampleSignals) .breadcrumb{margin-block:0}
 }
+
+/* Keep the two warnings and the decision above both the photo (2) and chip (3).
+   Cover the gaps between lines without changing positions or the flight paths. */
+.inflight .meter[data-source="photo"] :is(.colorLimit,.sealNotice,[data-act="seal"]){position:relative;z-index:4}
+.inflight .meter[data-source="photo"] :is(.colorLimit,.sealNotice){background:white;border-radius:0;box-shadow:0 0 0 5px white}
+.inflight .meter[data-source="photo"] .sealNotice{box-shadow:0 0 0 5px white,0 13px 0 5px white}

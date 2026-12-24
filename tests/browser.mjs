@@ -127,24 +127,41 @@ async function run(){
     assert.equal(count,1200)
     console.log('10A0 production decisions and HEX unchanged',count)
    }
-   console.log('10A0 replacement, retry, focus, scroll and CTA/tray bottom',w,await evaluate('retry10()'))
-   const enter10=async()=>{
-    for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13})
+   const originalLevel=await evaluate('prefs.level')
+   for(const os of ['no-preference','reduce']){
+    await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})
+    await evaluate("prefs.level='full';applyMotion()")
+    console.log('10A0 replacement, retry, focus, scroll and CTA/tray bottom',w,await evaluate('retry10()'))
+    const enter10=async()=>{
+     for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13})
+    }
+    assert(await evaluate("document.activeElement===$('#aim .sourcePhoto')"))
+    await enter10()
+    assert(await evaluate(`(()=>{
+     const b=$('[data-act=takeColor]')
+     b.focus();b.scrollIntoView({block:'nearest',behavior:'instant'})
+     return candidate==='#488ABA'&&!b.disabled&&document.activeElement===b
+    })()`))
+    await evaluate("observeDecision()")
+    await enter10()
+    await until(()=>evaluate("!!$('.sealNotice')"),'10A0 Enter preview')
+    await until(()=>evaluate("!document.body.classList.contains('inflight')&&!stopFlight"),'8B2a photo flight finished',1500)
+    assert(await evaluate("measurement==='#488ABA'&&!packages[index].result&&checkWarning()>0"))
+    await until(()=>evaluate('window.decisionDone'),'sampled photo decision frames',2500)
+    const frames=await evaluate('window.decisionTrace')
+    const moving=frames.filter(f=>f.flying).length
+    assert(frames.length>=2&&frames.some(f=>!f.flying),'missing settled decision')
+    assert.equal(moving>0,os==='no-preference','normal flight / OS override')
+    for(const f of frames){
+     assert.deepEqual(f.visible,[0,1,2],'warnings and CTA in viewport '+w+' '+JSON.stringify(f))
+     assert.deepEqual(f.misses,[],'decision occluded '+w+' '+JSON.stringify(f))
+     assert(f.shift<=.5,'decision moved '+w+' '+JSON.stringify(f))
+    }
+    console.log('8B2a decision hit tests',w,os,frames.length,'frames',moving,'in motion')
+    await tap('start')
    }
-   assert(await evaluate("document.activeElement===$('#aim .sourcePhoto')"))
-   await enter10()
-   assert(await evaluate(`(()=>{
-    const b=$('[data-act=takeColor]')
-    b.focus();b.scrollIntoView({block:'nearest',behavior:'instant'})
-    return candidate==='#488ABA'&&!b.disabled&&document.activeElement===b
-   })()`))
-   await enter10()
-   await until(()=>evaluate("!!$('.sealNotice')"),'10A0 Enter preview')
-   // The moving source canvas can cross the warning for the first frames.
-   // Wait for the same endMotion signal as the UI, including reduced motion.
-   await until(()=>evaluate("!document.body.classList.contains('inflight')&&!stopFlight"),'8B2a photo flight finished',1500)
-   assert(await evaluate("measurement==='#488ABA'&&!packages[index].result&&checkWarning()>0"))
-   await tap('start')
+   await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
+   await evaluate('prefs.level='+JSON.stringify(originalLevel)+';applyMotion()')
    await tap('manual');await tap('pick2');await tap('confirm')
    console.log('8B1b visible warning manual',w,await evaluate('checkWarning()'))
    await tap('start')
