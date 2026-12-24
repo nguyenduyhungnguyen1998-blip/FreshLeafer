@@ -127,8 +127,21 @@ async function run(){
     assert.equal(count,1200)
     console.log('10A0 production decisions and HEX unchanged',count)
    }
-   assert(await evaluate('retry10()'))
-   console.log('10A0 replacement, retry, focus and geometry OK',w)
+   console.log('10A0 replacement, retry, focus, scroll and CTA/tray bottom',w,await evaluate('retry10()'))
+   const enter10=async()=>{
+    for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13})
+   }
+   assert(await evaluate("document.activeElement===$('#aim .sourcePhoto')"))
+   await enter10()
+   assert(await evaluate(`(()=>{
+    const b=$('[data-act=takeColor]')
+    b.focus();b.scrollIntoView({block:'nearest',behavior:'instant'})
+    return candidate==='#488ABA'&&!b.disabled&&document.activeElement===b
+   })()`))
+   await enter10()
+   await until(()=>evaluate("!!$('.sealNotice')"),'10A0 Enter preview')
+   assert(await evaluate("measurement==='#488ABA'&&!packages[index].result&&checkWarning()>0"))
+   await tap('start')
    await tap('manual');await tap('pick2');await tap('confirm')
    console.log('8B1b visible warning manual',w,await evaluate('checkWarning()'))
    await tap('start')

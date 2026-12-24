@@ -46,27 +46,42 @@ async function retry10(){
     ok(r.width&&r.height,'visible element')
     return [r.x,r.y,r.width,r.height]
   })
-  const orig=bounds()
-  function visible(){
-    const r=cta.getBoundingClientRect(),tray=cta.closest('.popup').getBoundingClientRect()
-    ok(cta.offsetHeight>=48&&r.bottom<=Math.min(innerHeight,tray.bottom)+.5&&
-      cta.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-4)),
-      'CTA visible '+[r.y,r.height,r.bottom,tray.bottom])
+  const modal=cta.closest('.popup'),limit=modal.querySelector('.colorLimit')
+  const startScroll=modal.scrollTop,orig=bounds()
+  const sameGeometry=msg=>{
+    modal.scrollTop=startScroll
+    ok(Math.abs(modal.scrollTop-startScroll)<1,'same scroll '+msg)
+    ok(bounds().every((v,i)=>Math.abs(v-orig[i])<=2),'geometry '+msg)
   }
-  visible()
+  function reachable(){
+    cta.focus()
+    cta.scrollIntoView({block:'nearest',behavior:'instant'})
+    ok(document.activeElement===cta&&!cta.disabled&&cta.offsetHeight>=48,'CTA focus and size')
+    ok(limit.textContent.includes('an toàn'),'warning text')
+    const tray=modal.getBoundingClientRect()
+    for(const el of [limit,cta]){
+      const r=el.getBoundingClientRect(),x=r.left+r.width/2
+      ok(r.top>=Math.max(tray.top,0)-.5&&r.bottom<=Math.min(innerHeight,tray.bottom)+.5&&
+        [r.top+r.height/2,r.bottom-3].every(y=>el.contains(document.elementFromPoint(x,y))),
+        'unreachable '+el.className+' '+[r.y,r.height,r.bottom,tray.bottom,modal.scrollTop])
+    }
+    return [startScroll,modal.scrollTop,cta.getBoundingClientRect().bottom,tray.bottom]
+  }
+  const position=reachable()
   for(const [file,msg] of [
     [{size:0},'không có dữ liệu'],[{size:16777217},'16 MB'],[{size:3,type:'text/plain'},'loại ảnh'],
     [new File(['invalid'],'bad.jpg',{type:'image/jpeg'}),'chưa mở được'],
     [await png('#777777',47),'quá nhỏ']
   ]){
+    modal.querySelector('[data-act=uploadReal]').focus()
     readImage(file)
     await waitFor(()=>$('#observed.invalid')?.textContent.includes(msg))
     ok(!candidate&&cta.disabled&&$('#aim .sourcePhoto')===img,'stale result')
-    ok(bounds().every((v,i)=>Math.abs(v-orig[i])<=2),'geometry '+msg)
-    visible()
+    sameGeometry(msg)
     cta.click()
     ok(!measurement&&!packages[index].result&&before===state(),'no write')
-    key();ok(candidate==='#488ABA'&&!cta.disabled,'retry')
+    img.focus();key();ok(candidate==='#488ABA'&&!cta.disabled,'retry')
+    sameGeometry('retry');reachable()
   }
   readImage(await png('#A871AB',320))
   await waitFor(()=>$('#aim .sourcePhoto')!==img)
@@ -75,5 +90,8 @@ async function retry10(){
   ok(candidate==='#A871AB','new color')
   overlay.querySelector('[data-act=cancel]').click()
   ok(!candidate&&!measurement&&state()===before&&document.activeElement===opener,'cancel without save')
-  return true
+  // Leave the focused CTA for a trusted Enter through CDP.
+  readImage(await png('#488ABA',320))
+  await waitFor(()=>$('#aim .sourcePhoto'))
+  return position
 }

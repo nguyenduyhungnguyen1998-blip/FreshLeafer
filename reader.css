@@ -300,13 +300,7 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 .assist>span{grid-area:1/1}
 .assist[aria-expanded=false]>:last-child,.assist[aria-expanded=true]>:first-child{visibility:hidden}
 .assist b{color:#086351;text-decoration:underline;text-underline-offset:2px}
-@media(max-height:660px){.read52 .assist{font-size:13px;line-height:1.35;margin-block:3px 4px}.read52 .mainbutton{margin-top:5px}}
-@media(max-height:600px){
- .read52.popup{padding-top:8px}
- .read52 .readHead .cap{margin-bottom:2px}
- .read52 #observed{padding-block:4px;min-height:calc(4.5em + 8px)}
- .read52.popup .colorLimit{padding-block:5px}
-}
+@media(max-height:660px){.read52 .assist{font-size:13px;line-height:1.35;margin-block:5px 8px}}
 
 /* 8A: distinguish the QR example from an entered code and keep the warning by the action. */
 .serialExample{display:block;font-size:13px;line-height:1.4;margin-top:5px;color:#516961}
