@@ -153,6 +153,7 @@ function activation(review=false){
  if(!review){
  $('#kind').value=x.kind;$('#cold').value=x.cold
  $('#kind').onchange=e=>{let k=+e.target.value;$('#preview').innerHTML=thumb(k).replace('thumb','product')+'<label>FL-07</label>';$('#picked').textContent=foods[k][0]}
+ $('#activateForm').oninput=()=>{$('#problem').textContent=''}
  $('#activateForm').onsubmit=e=>{
  e.preventDefault()
  const fail=(id,t)=>{$('#problem').textContent=t;$(id).focus()}
