@@ -114,6 +114,53 @@ async function run(){
   const result=await until(()=>evaluate("/^(PASS|FAIL)$/.test(document.title)&&document.title"),'regression '+w,35000)
   assert.equal(result,'PASS')
  }
+ // 8A hotfix: reduced motion must not remove transforms that define static geometry.
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768]]){
+  await viewport(w,h)
+  for(const os of ['no-preference','reduce']){
+   await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})
+   await open(base+'#tu')
+   for(const level of ['auto','lite','full']){
+    await evaluate("prefs.level="+JSON.stringify(level)+";applyMotion()")
+    const quiet=os==='reduce'||level==='lite'
+    // At mobile widths the donut is deliberately hidden until the user requests it.
+    await evaluate("if(!$('.mix').offsetWidth) $('.deadlines .swapGraph').click()")
+    assert(await evaluate("$('.mix').offsetWidth>0"),'chart is visible')
+    const state=await evaluate(`(()=>{const path=$('header svg path[transform]'),m=new DOMMatrix(getComputedStyle(path).transform),wheel=new DOMMatrix(getComputedStyle($('.wheel svg')).transform);toast('Kiểm tra bố cục');const t=$('#tip').getBoundingClientRect();return {lite:lightMode(),logo:[m.a,m.d,m.e,m.f],wheel:[wheel.a,wheel.b,wheel.c,wheel.d],center:t.left+t.width/2,toastWidth:t.width,viewport:document.documentElement.clientWidth,animation:getComputedStyle($('.hist button i')).animationName}})()`)
+    assert.equal(state.lite,quiet,'motion preference '+os+' '+level)
+    assert(state.logo.every((v,i)=>Math.abs(v-[.044,-.044,117,81][i])<.001),'static logo transform '+w+' '+os+' '+level)
+    assert(state.wheel.every((v,i)=>Math.abs(v-[0,-1,1,0][i])<.001),'static chart rotation '+w+' '+os+' '+level+' '+JSON.stringify(state.wheel))
+    assert(Math.abs(state.center-state.viewport/2)<2,'toast center '+w+' '+os+' '+level)
+    if(w>760)assert(state.toastWidth<500,'desktop toast must remain compact')
+    if(quiet)assert.equal(state.animation,'none','no chart motion')
+    if(quiet&&w===1366){
+     const center=await evaluate("(()=>{const r=$('.hist button').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()")
+     await command('Input.dispatchMouseEvent',{type:'mouseMoved',...center})
+     assert.equal(await evaluate("getComputedStyle($('.hist button:hover i')).transform"),'none','no histogram hover scaling')
+     const [x,y]=await evaluate("(()=>{const r=$('.metrics button').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+     await command('Input.dispatchMouseEvent',{type:'mouseMoved',x,y})
+     await command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1})
+     assert.equal(await evaluate("getComputedStyle($('.metrics button:active')).transform"),'none','no metric press scaling')
+     await command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1})
+     await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1})
+    }
+    await tap('help')
+    assert(await evaluate("$('#motionNote').textContent.includes("+JSON.stringify(os==='reduce'?'Máy đang bật giảm chuyển động':level==='lite'?'Đã giảm hiệu ứng':level==='full'?'Đã bật hiệu ứng':'Chế độ tự động')+")"),'motion note '+os+' '+level)
+    await tap('cancel')
+    await tap('quickScan')
+    await until(()=>evaluate("$('.frame')?.dataset.image==='ready'"),'sample decoded')
+    const scan=await evaluate("({beam:getComputedStyle($('.beam')).display,scale:new DOMMatrix(getComputedStyle($('.frame img')).transform).a,anim:getComputedStyle($('.sheet')).animationName})")
+    assert(Math.abs(scan.scale-1.55)<.001,'same static sample zoom '+w+' '+os+' '+level)
+    if(quiet){assert.equal(scan.beam,'none','no scan beam');assert.equal(scan.anim,'none','no modal animation')}
+    else if(level==='full')assert.notEqual(scan.beam,'none','full scan beam')
+    await tap('cancel')
+   }
+   await evaluate("prefs.level='full';applyMotion();go('FL-01')")
+   assert(await evaluate("Math.abs(new DOMMatrix(getComputedStyle($('.crop img')).transform).a-2.45)<.001"),'static QR image crop '+w+' '+os)
+  }
+  console.log('8A hotfix static geometry / OS × 3 motion modes',w)
+ }
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
  // 8A: the error reservation protects the QR action at every supported viewport.
  for(const [w,h] of sizes){
   await viewport(w,h);await open(base+'#home')

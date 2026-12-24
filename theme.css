@@ -305,7 +305,7 @@ section{margin-bottom:13px}.ring{background:conic-gradient(#0b8066 50%,#9764b0 5
 @media(max-width:800px){.grid{grid-template-columns:1fr 1.24fr;gap:10px}.ring{margin:0 12px 0 0;width:94px;height:94px}.ring b{width:69px;height:69px}.stats{gap:8px}.stats button{padding:12px}article{padding:13px}.stats button:before{display:none}body{font-size:14px}.sample{padding:6px}.sample span:first-child{margin-right:7px}.badge{padding:6px 9px}}
 @media(max-width:710px){main{padding:12px}.grid{grid-template-columns:1fr}.groups{display:none}header{padding:12px 14px}header svg{width:130px;height:28px}h1{font-size:25px}.stats{margin:12px 0;gap:5px}.stats button{padding:11px 5px;border-radius:14px;font-size:clamp(10px,3vw,13px);text-align:center}.stats b{font-size:24px}.hero{padding:14px}.hero img,.big{width:30vw;height:30vw;max-width:130px;max-height:130px}.hero strong{font-size:17px;margin-top:10px}.hero h1{font-size:22px}.notice{font-size:13px;padding:11px}.primary{padding:0 14px;border-radius:15px}.days{margin-top:10px}.day i{height:35px}.top{margin-bottom:8px}.row{min-height:60px;padding:8px 0}.row .name{margin:0 6px}.thumb{width:40px;height:40px}.sample{padding:9px}.day{font-size:12px}.info p{padding:8px 0}.sheet{padding:16px}}
 @media(max-width:365px){.row svg:not(.thumb){display:none}.badge{font-size:11px;padding:5px 7px}.hero h1{font-size:19px}.sample small{font-size:11px}article{padding:11px}.hero{padding:11px}.sample{padding:6px}.primary{padding:0 10px}}
-@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important;transform:none!important}.beam{display:none}}
+
 body{background:#f4f6f1;--d:#093f36;--l:#dbfa99;--e:#e2e8e1;color:#113b33}
 header{background:#fffefa}header small{background:#e7f2e6;color:#235747}
 .primary{background:#076653;box-shadow:0 4px 10px #114b381c;border-radius:16px}
@@ -368,7 +368,7 @@ h2 svg{width:20px;height:20px;margin-right:8px;color:#138161}
 @media(max-width:365px){.row .name{font-size:13px;margin:0 6px}.thumb{width:37px;height:37px}.stats button{padding:9px 1px;font-size:10px}.hero strong{font-size:13px}.hero .dot{height:11px;width:11px}.sample span:first-child{width:32px;height:34px}.sample .badge{font-size:10px}.sample{font-size:13px}.notice{font-size:11px}.row small{font-size:11px}}
 @media(hover:hover){.primary:hover{background:#095242}.stats button:hover,.row:hover{transform:translateY(-2px)}.row:hover{background:#f6faf6}}
 button:active,.row:active,.stats button:active{transform:scale(.974)}
-@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;transform:none!important}}
+
 body{background:#f4f7f6;color:#183c36;font-size:14px}
 header{padding:12px max(3%, (100% - 1160px)/2);background:white}
 main{max-width:1200px;padding:18px 20px 32px}
@@ -561,7 +561,12 @@ button.mainbutton:hover{background:#064b3c}.mainbutton svg,.outline svg{margin-r
  header svg{width:110px}header nav button{font-size:12px;padding:0 9px}.wrap h2{font-size:20px}.surface,.detail16 .surface{padding:13px}
  .pack .pair strong{font-size:11px}.pack h1{font-size:21px}.form .double{display:block}.swatches button{font-size:11px}.choice{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;transform:none!important}.toast16{left:12px;right:12px}}
+/* Respect reduced motion without removing static SVG, chart, crop or centering transforms. */
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ .beam{display:none}
+ button:active,.row:hover,.row:active,.stats button:hover,.stats button:active,.hist button:hover i{transform:none!important}
+}
 h2[tabindex="-1"]:focus{outline:none}.action16:focus{outline:none}
 @media(max-width:365px){tbody button small{font-size:10px}.thumb{width:31px;height:31px}}
 @media(max-height:740px) and (max-width:760px){.picture{height:142px}.picture .food{width:142px}.pack h1{font-size:21px}.wrap h2{font-size:20px}.wrap .muted{margin:4px 0 7px}.wrap .surface{padding:13px}.breadcrumb{margin-bottom:7px}}
