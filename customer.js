@@ -1,21 +1,48 @@
 // Test records are keyed by the printed code, never by a food name.
+// Keep B5's numeric slots 0–8 unchanged. New storage also carries explicit IDs.
+// [label, existing sprite, chart group, min days, max days, stable food id]
 const catalog=[
- ['Thịt heo miếng',1,0,3,5],['Thịt bò miếng',3,0,3,5],
- ['Thịt heo xay',1,0,1,2],['Thịt bò xay',3,0,1,2],['Thịt gà',2,2,1,2],
- ['Cá hồi',0,1,1,2],['Cá tươi khác',0,1,1,2],['Tôm',4,1,1,2],['Mực',4,1,1,2]
+ ['Thịt heo miếng',1,0,3,5,'pork.cut'],['Thịt bò miếng',3,0,3,5,'beef.cut'],
+ ['Thịt heo xay',1,0,1,2,'pork.ground'],['Thịt bò xay',3,0,1,2,'beef.ground'],['Thịt gà',2,2,1,2,'chicken'],
+ ['Cá hồi',0,1,1,2,'salmon'],['Cá tươi khác',0,1,1,2,'fish.other'],['Tôm',4,1,1,2,'shrimp'],['Mực',4,1,1,2,'squid'],
+ ['Thịt heo',1,0,null,null,'pork'],['Thịt bò',3,0,null,null,'beef'],['Thịt khác',null,0,null,null,'meat.other'],
+ ['Hải sản khác',null,1,null,null,'seafood.other'],['Gia cầm khác',null,2,null,null,'poultry.other'],
+ ['Trứng gà',null,3,null,null,'egg.chicken'],['Trứng vịt',null,3,null,null,'egg.duck'],['Trứng khác',null,3,null,null,'egg.other'],
+ ['Bánh mì',null,4,null,null,'bread'],['Bánh ngọt',null,4,null,null,'pastry'],['Bánh khác',null,4,null,null,'bakery.other'],
+ ['Loại khác',null,5,null,null,'other'],['Chưa rõ loại',null,5,null,null,'unknown']
 ]
+const groupIds=['meat','seafood','poultry','eggs','bakery','other']
+const groupNames=['Thịt','Hải sản','Gia cầm','Trứng','Bánh','Khác']
+const places={unknown:'Không rõ',market:'Chợ',supermarket:'Siêu thị',shop:'Cửa hàng',online:'Online',other:'Khác'}
+const unknownFood=catalog.findIndex(r=>r[5]==='unknown')
+const namedOptions=items=>items.map(([id,text])=>'<option value="'+id+'">'+text+'</option>').join('')
+const placeOptions=()=>namedOptions(Object.entries(places))
+function classify(p){
+ const id=p.foodId===undefined?p.type:catalog.findIndex(r=>r[5]===p.foodId)
+ if(!Number.isInteger(id)||!catalog[id])return false
+ p.type=id
+ p.foodId=catalog[id][5]
+ p.groupId=groupIds[catalog[id][2]]
+ p.placeKind=Object.prototype.hasOwnProperty.call(places,p.placeKind)?p.placeKind:'unknown'
+ p.description=typeof p.description==='string'?p.description.slice(0,60):''
+ return true
+}
+function originLabel(p){
+ const kind=p.placeKind==='unknown'?'':places[p.placeKind]
+ return [kind,p.fields?.source].filter(Boolean).join(' · ')||'Chưa ghi'
+}
 const conditions=['Ngăn mát ≤ 4°C','Đông liên tục ≤ −18°C','Nhiệt độ phòng','Đã rã đông','Không rõ / gián đoạn']
 const tagPattern=/^FL-[A-F0-9]{8}$/, prefix='freshleaf-user52:'
 let personal=false,packages=[],demoSnapshot,registry={},pending=null,tag=''
 let durable=true
 const dayNow=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
 const iso=n=>new Date(n).toISOString().slice(0,10)
-const dayText=s=>s.split('-').reverse().join('/')
+const dayText=s=>s?s.split('-').reverse().join('/'):'Chưa ghi'
 const validDay=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&iso(Date.parse(v))===v
 const isHex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x)
 function validPack(p){
  return p&&typeof p.code==="string"&&tagPattern.test(p.code)&&Number.isInteger(p.type)&&catalog[p.type]&&
- Number.isInteger(p.storage)&&conditions[p.storage]&&validDay(p.bought)&&
+ Number.isInteger(p.storage)&&conditions[p.storage]&&(validDay(p.bought)||(p.version===2&&p.bought===null))&&
  (!p.exp||validDay(p.exp))&&(!p.weight||Number.isInteger(p.weight))&&
  (!p.result||isHex(p.result.hex)&&Number.isFinite(p.result.time))
 }
@@ -25,7 +52,7 @@ let drafts={}
 try{
  const items=JSON.parse(sessionStorage.getItem(draftKey)||'{}')
  for(const [id,p] of Object.entries(items)){
-  if((validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
+  if(p&&classify(p)&&(validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
  }
 }catch{}
 function loadPersonal(){
@@ -37,7 +64,7 @@ function loadPersonal(){
    if(!key.startsWith(prefix))continue
    try{const p=JSON.parse(recordStore.getItem(key));if(p&&tagPattern.test(p.code)&&prefix+p.code===key){
     if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];delete drafts[p.code]}
-    else if(validPack(p)&&!temporary.has(p.code)){registry[p.code]=p;delete drafts[p.code]}
+    else if(classify(p)&&validPack(p)&&!temporary.has(p.code)){registry[p.code]=p;delete drafts[p.code]}
    }}catch{}
   }
  }catch{durable=false}
@@ -47,7 +74,7 @@ function writePackage(i){
  if(durable)try{
   const existing=JSON.parse(localStorage.getItem(prefix+p.code))
   if(existing?.deleted){render();return 'Phiếu đã xóa ở cửa sổ khác'}
-  if(validPack(existing)&&existing.code===p.code&&existing.result)p.result=existing.result
+  if(existing&&classify(existing)&&validPack(existing)&&existing.code===p.code&&existing.result)p.result=existing.result
   localStorage.setItem(prefix+p.code,JSON.stringify(p))
  }catch{durable=false}
  if(!durable)temporary.add(p.code)
@@ -55,22 +82,22 @@ function writePackage(i){
 }
 function openPersonal(){
  if(!personal)demoSnapshot={foods:foods.slice(),cats:cats.slice(),labels,readings}
- personal=true;loadPersonal()
+ personal=true;types=groupNames;loadPersonal()
  base=dayNow();labels={};readings={}
  packages=Object.values(registry)
  foods.length=cats.length=0
  packages.forEach((p,i)=>{
-  const [name,kind,cat]=catalog[p.type]
+  const [name,kind]=catalog[p.type]
   p.kind=kind
   const clean={}
   for(const k of ['source','title','slot'])clean[k]=String(p.fields?.[k]||'').slice(0,32)
-  labels[i]=p.fields=clean
-  foods.push([name,p.weight||null,p.exp?offset(p.exp):null,0]);cats.push(cat)
+  labels[i]=clean;p.fields={...p.fields,...clean}
+  foods.push([name,p.weight||null,p.exp?offset(p.exp):null,0]);cats.push(groupIds.indexOf(p.groupId))
  })
 }
 function leavePersonal(){
  if(!personal)return
- personal=false;resetShelf();base=Date.UTC(2026,11,23)
+ personal=false;types=demoTypes;resetShelf();base=Date.UTC(2026,11,23)
  foods.splice(0,foods.length,...demoSnapshot.foods);cats.splice(0,cats.length,...demoSnapshot.cats)
  labels=demoSnapshot.labels;readings=demoSnapshot.readings
 }
@@ -116,19 +143,41 @@ function landing(){
  window.scrollTo(0,0)
 }
 function register(){
- const x=pending||{type:0,storage:4,bought:iso(base),weight:'',exp:'',fields:{source:''}}
+ const x=pending||{type:unknownFood,storage:4,bought:'',weight:'',exp:'',placeKind:'unknown',description:'',fields:{source:''}}
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Một lần</span></div><div class="flow">
  <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp trong thẻ này':'Tủ cá nhân · Chưa đăng ký'}</p></div></div></div>
- <article class="surface form"><div class="cap">Bước 1 / 2 · Thực phẩm sống</div><h2>Hôm nay bạn thử gì?</h2>
- <form id="paper" novalidate><label>Loại thực phẩm<select id="which">${opt(catalog.map(a=>a[0]))}</select></label>
- <div class="double"><label class="dateField">Ngày mua<input id="buy" type="date" max="${iso(base)}" required value="${esc(x.bought)}"></label><label>Nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ chợ gần nhà"></label></div>
- <label>Bảo quản từ khi mua<select id="condition">${opt(conditions)}</select></label>
- <details class="extra" ${x.weight||x.exp?'open':''}><summary>Khối lượng, hạn nhãn (nếu có)</summary><div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên nhãn<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
+ <article class="surface form"><div class="cap">Giấy thử · Bước 1 / 2</div><h2>Bạn muốn thử món gì?</h2>
+ <form id="paper" novalidate>
+ <div class="double foodPair"><label>Nhóm thực phẩm<select id="foodGroup">${namedOptions(groupIds.map((id,k)=>[id,groupNames[k]]))}</select></label>
+ <label>Loại thực phẩm<select id="which"></select></label></div>
+ <label class="descField">Mô tả thêm (nếu muốn)<input id="description" maxlength="60" value="${esc(x.description)}" placeholder="Ví dụ: thịt heo xay"></label>
+ <div class="double"><label class="dateField">Ngày mua (nếu nhớ)<input id="buy" type="date" max="${iso(base)}" value="${esc(x.bought||'')}"></label>
+ <label>Bạn mua ở đâu?<select id="placeKind">${placeOptions()}</select></label></div>
+ <label>Bảo quản thế nào?<select id="condition">${opt(conditions)}</select></label>
+ <details class="extra" ${x.weight||x.exp||x.fields.source?'open':''}><summary>Tên nơi mua, khối lượng và hạn (nếu có)</summary>
+ <label>Tên nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ: Chợ Bến Thành"></label>
+ <div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên bao bì<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
  <div class="error" role="alert" id="problem"></div><button type="submit" class="mainbutton"><span>Kiểm tra thông tin</span></button>
  <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
- const change=()=>{const [n,k]=catalog[+$('#which').value];$('#cover').style.backgroundPosition=(k%3)*50+'% '+(k>2?100:0)+'%';$('#meat').textContent=n}
- $('#which').value=x.type;$('#condition').value=x.storage;$('#which').onchange=change;change()
+ const group=$('#foodGroup'),which=$('#which')
+ const preview=()=>{
+  const [name,kind]=catalog[+which.value],cover=$('#cover')
+  cover.classList.toggle('genericFood',kind===null)
+  cover.style.backgroundPosition=kind===null?'':(kind%3)*50+'% '+(kind>2?100:0)+'%'
+  cover.innerHTML=kind===null?foodSymbol(group.value):''
+  $('#meat').textContent=name
+  $('#description').placeholder=({meat:'Ví dụ: thịt heo xay',seafood:'Ví dụ: tôm sú bóc vỏ',poultry:'Ví dụ: đùi gà',eggs:'Ví dụ: trứng gà ta',bakery:'Ví dụ: bánh mì nguyên cám'})[group.value]||'Ghi tên món hoặc đặc điểm dễ nhớ'
+ }
+ const populate=()=>{
+  const options=catalog.map(([name],k)=>[k,name]).filter(([k])=>groupIds[catalog[k][2]]===group.value)
+  if(group.value==='meat')options.unshift(...options.splice(4,2))
+  which.innerHTML=namedOptions(options)
+ }
+ group.value=groupIds[catalog[x.type][2]];populate();which.value=x.type
+ $('#condition').value=x.storage;$('#placeKind').value=x.placeKind
+ group.oninput=group.onchange=()=>{if(groupIds[catalog[+which.value][2]]!==group.value){populate();preview()}}
+ which.onchange=preview;preview()
  $('#paper').oninput=changedPaper;$('#paper').onchange=changedPaper
  $('#paper').onsubmit=e=>{
   e.preventDefault()
@@ -138,8 +187,11 @@ function register(){
    $('#problem').textContent=bad.id==='grams'?'Nhập số gam nguyên từ 1 đến 99.999.':bad.id==='buy'?'Chọn ngày mua hợp lệ, không sau hôm nay.':'Kiểm tra lại ngày trên nhãn.'
    bad.focus();return
   }
-  const p={type:+$('#which').value,bought:$('#buy').value,storage:+$('#condition').value,weight:+$('#grams').value,fields:{source:$('#place').value.trim()},exp:$('#expire').value,code:tag}
-  if(!validPack(p)||offset(p.bought)>0||p.exp&&p.exp<p.bought){
+  const p=copyForm()
+  delete p.partial
+  p.bought=p.bought||null;p.weight=p.weight?Number(p.weight):null
+  p.description=p.description.trim();p.fields.source=p.fields.source.trim()
+  if(!validPack(p)||p.bought&&(offset(p.bought)>0||p.exp&&p.exp<p.bought)){
    $('.extra').open=true;$('#problem').textContent='Hạn trên nhãn không thể trước ngày mua.';$('#expire').focus();return
   }
   editing=false;pending=p;saveDraftValues(p);review(p)
@@ -147,7 +199,7 @@ function register(){
  window.scrollTo(0,0)
 }
 function review(p){
- const entries=[['Thực phẩm',catalog[p.type][0]],['Ngày mua',dayText(p.bought)],['Nơi mua',p.fields.source||'Chưa ghi'],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn ghi trên nhãn',p.exp?dayText(p.exp):'Không có']]
+ const entries=[['Thực phẩm',groupNames[catalog[p.type][2]]+' · '+catalog[p.type][0]],...(p.description?[['Mô tả',p.description]]:[]),['Ngày mua',dayText(p.bought)],['Nơi mua',originLabel(p)],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn trên bao bì',dayText(p.exp)]]
  main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Bước 2 / 2</div><h2>Kiểm tra trước khi thử</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Một giấy chỉ thử một lần. Bạn có thể chụp lại cùng giấy trước khi lưu, trong thời gian đọc do nhà sản xuất quy định.</p>${btn('bind','Đăng ký và đọc giấy thử')}${btn('change','Quay lại sửa','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
  window.scrollTo(0,0)
 }
@@ -157,27 +209,31 @@ function packageCard(i){
 }
 function personalDetails(i){
  const p=packages[i]
- return (temporary.has(p.code)?'<p class="warnLocal">Không ghi được vào trình duyệt. Tải lại hoặc đóng trang sẽ mất thay đổi.</p>':'')+'<div class="meta"><div><span>Nơi mua</span><b>'+esc(field(i,'source')||'Chưa ghi')+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div><div><span>Ngày mua</span><b>'+dayText(p.bought)+'</b></div></div>'+btn('metadata','Sửa tên riêng, nơi mua và kệ','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
+ return (temporary.has(p.code)?'<p class="warnLocal">Không ghi được vào trình duyệt. Tải lại hoặc đóng trang sẽ mất thay đổi.</p>':'')+'<div class="meta">'+(p.description?'<div><span>Mô tả</span><b>'+esc(p.description)+'</b></div>':'')+'<div><span>Nơi mua</span><b>'+esc(originLabel(p))+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div><div><span>Ngày mua</span><b>'+dayText(p.bought)+'</b></div></div>'+btn('metadata','Sửa tên riêng, nơi mua và kệ','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
 }
 function storageCard(i){
- const p=packages[i],d=foods[i][2],past=-offset(p.bought),sea=[5,6,7,8].includes(p.type)
+ const p=packages[i],d=foods[i][2],past=p.bought?-offset(p.bought):null,sea=p.groupId==='seafood'
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  let note=p.storage===1?'Đông liên tục. Không dùng mốc ngăn mát để tính hạn cho gói này.':'Không đủ thông tin để áp dụng mốc ngăn mát. Không suy ra độ tươi từ ngày mua.'
- if(p.storage===0){
+ if(!to)note='Freshleaf chưa có mốc bảo quản tham khảo cho loại này.'
+ else if(p.storage===0&&past===null)note='Chưa ghi ngày mua nên chưa thể so với mốc bảo quản.'
+ else if(p.storage===0){
   const span=sea?'FDA hướng dẫn chỉ giữ lạnh nếu dự định dùng trong vòng 2 ngày sau mua.':'Mốc tham khảo tại ≤ 4°C cho '+foods[i][0].toLowerCase()+' sống là '+from+'–'+to+' ngày.'
   note=span+' '+(past>to?'Đã vượt mốc tham khảo.':past>=to?'Đã chạm mốc theo ngày lịch. Cần xét cả giờ mua.':'Đây không phải hạn sử dụng.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
  }
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên nhãn</strong>${status(d)}</div>
- ${d===null?'':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
- <div class="note"><b>${past===0?'Mua hôm nay':'Mua cách đây '+past+' ngày'} · ${cold(i)}</b><br>${note}</div>${personalDetails(i)}</article>`
+ ${d===null?'':past===null?'<small>Hạn '+date(d)+'</small>':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
+ <div class="note"><b>${past===null?'Chưa ghi ngày mua':past===0?'Mua hôm nay':'Mua cách đây '+past+' ngày'} · ${cold(i)}</b><br>${note}</div>${personalDetails(i)}</article>`
 }
 function colorBadge(i){
  const r=packages[i].result
  return r?dot(r.hex)+r.hex+'<small>'+(r.manual?'Tự chọn':'Ảnh')+' · '+hueFamily(r.hex)+'</small>':'Chưa đo'
 }
 function timing(p){
- const age=-offset(p.bought),limit=catalog[p.type][4]
+ const limit=catalog[p.type][4]
+ if(!limit||!p.bought)return ''
+ const age=-offset(p.bought)
  if(p.storage!==0)return 'Không áp dụng mốc ngăn mát'
  return (age>limit?'Đã vượt mốc tham khảo':age===limit?'Đã chạm mốc theo ngày mua':'Chưa vượt mốc tham khảo')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
 }
@@ -295,8 +351,10 @@ function incomplete(p){
   typeof p.exp==='string'&&typeof p.bought==='string'
 }
 function copyForm(){
- return {code:tag,partial:true,type:+$('#which').value,storage:+$('#condition').value,
+ const p={version:2,code:tag,partial:true,type:+$('#which').value,storage:+$('#condition').value,
+  description:$('#description').value,placeKind:$('#placeKind').value,
   bought:$('#buy').value,exp:$('#expire').value,weight:$('#grams').value,fields:{source:$('#place').value}}
+ classify(p);return p
 }
 function protectEdit(){
  if(!editing||history.state?.editing===tag)return

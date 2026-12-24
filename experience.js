@@ -71,14 +71,16 @@ function details(i){
 }
 function editLabel(){
  pop(`<div class="popup enter form" role="dialog" aria-modal="true" aria-label="Sửa thông tin"><div class="cap">${short(index)} · ${esc(foods[index][0])}</div><h2>Ghi chú cho gói này</h2>
+ ${personal?'<label>Bạn mua ở đâu?<select id="meta-kind">'+placeOptions()+'</select></label>':''}
  ${[['title','Tên riêng','Cá hồi cho bữa tối'],['source','Nơi mua','Cửa hàng gần nhà'],['slot','Vị trí trong ngăn','Kệ trên, bên trái']].map(([key,label,hint])=>'<label>'+label+'<input id="meta-'+key+'" maxlength="32" placeholder="'+hint+'" value="'+esc(field(index,key))+'"></label>').join('')}
  <p class="note">Tên gốc và mã tem vẫn được giữ để bạn đối chiếu.</p>${btn('applyMeta','Lưu thông tin')}${btn('cancel','Hủy','textbtn')}</div>`)
+ if(personal)$('#meta-kind').value=packages[index].placeKind
  $('#meta-title').focus()
 }
 function commitLabel(){
  labels[index]={}
  for(const k of ['title','source','slot'])labels[index][k]=$('#meta-'+k).value.trim().slice(0,32)
- if(personal)packages[index].fields=labels[index]
+ if(personal){packages[index].fields={...packages[index].fields,...labels[index]};packages[index].placeKind=$('#meta-kind').value}
  const msg=save()
  closePop();if(panel.firstChild)rows()
  const chosen=selected

@@ -200,3 +200,52 @@ header nav{flex-shrink:0}
 #paper .mainbutton span,#activateForm .mainbutton span{display:block;pointer-events:none;transition:transform .14s}
 html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .mainbutton:active span{transform:scale(.974)}
 #paper #problem,#activateForm #problem{margin:0;min-height:1.4em;font-size:13px;line-height:1.2;display:flex;align-items:center}
+/* Personal label entry and categories without a matching food photo. */
+.food.genericFood,.picture .food.genericFood{display:grid;place-items:center;background:linear-gradient(135deg,#f4f1de,#cce4cb);color:#28674f}
+.genericFood svg,.wrap .genericFood svg{width:43%;height:43%;max-height:104px}
+.paperEntry .picture .genericFood{height:100%}
+#paper .foodPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:8px}
+#paper .foodPair select{padding-inline:6px}
+#paper .extra summary{line-height:1.4}
+.meta b,.review dd,.nickname{overflow-wrap:anywhere}
+.distribution.extended{height:auto;min-height:140px}
+.distribution.extended .keys button{min-height:40px}
+@media(max-width:710px){
+ .distribution.extended .wheel{flex-shrink:0;margin-left:0}
+ .distribution.extended .keys button{min-height:44px}
+ #paper .dateField{min-width:0}
+ #paper .double label{font-size:12px}
+ #paper .double select{padding-inline:3px}
+}
+@media(max-width:400px) and (max-height:660px){
+ .paperEntry .cap{display:none}
+ .paperEntry .form h2{font-size:17px}
+ .paperEntry .form label{margin-top:4px}
+ .paperEntry .form .extra{margin-top:0}
+ #paper .extra summary{font-size:12px;padding-block:4px}
+ .paperEntry .form{padding:8px 10px}
+ .paperEntry .pack .pair h1{font-size:17px}
+ .paperEntry .picture,.paperEntry .picture .food{height:50px;width:50px}
+ .paperEntry .picture label{font-size:8px;left:0;bottom:0;padding:2px}
+ .paperEntry .form input,.paperEntry .form select{margin-top:0}
+}
+#paper input{padding-inline:9px}
+#paper input[type=date]{padding-inline:4px;font-size:14px}
+@media(max-width:710px){
+ #paper .double:not(.foodPair){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ #paper .extra .double{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ #paper .dateField input{font-size:13px;padding-inline:2px}
+}
+@media(max-width:400px) and (max-height:660px){
+ .wrap.paperEntry{margin-top:-10px}
+ .paperEntry .breadcrumb{margin-block:0}
+ #paper label{margin-top:2px}
+ #paper .extra summary{padding-block:3px}
+ #paper .mainbutton{min-height:44px}
+}
+@media(min-width:711px){
+ .ownShelf tbody th,.ownShelf tbody td:nth-child(4),.ownShelf tbody td:nth-child(6){white-space:normal;overflow-wrap:anywhere}
+ .ownShelf tbody td:nth-child(4){max-width:145px}
+ .ownShelf tbody th .thumb{flex-shrink:0}
+ .ownShelf tbody button>span:last-child{min-width:0}
+}

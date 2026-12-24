@@ -151,6 +151,12 @@ async function run(){
  await tap('cancel');await tap('manual');await tap('pick1');await tap('confirm');await tap('seal')
  await open(pathToFileURL(resolve(offline)).href+'#FL-F034AB01')
  assert(await evaluate("mode==='saved'&&!$('#paper')"),'persisted offline receipt')
+ const compatibility=readFileSync('tests/compat.js','utf8')
+ await open(base+'#tu')
+ assert.equal(await evaluate(compatibility+'\ncheckLegacy()'),'seeded')
+ await open(base+'#my')
+ assert.equal(await evaluate(compatibility+'\nverifyLegacy()'),'legacy OK')
+ console.log('B5: nine types, saved colors, deleted code, draft and sample independence OK')
  assert.deepEqual(errors,[])
  console.log('Offline file, local fallback and receipt reload OK')
 }
