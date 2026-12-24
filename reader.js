@@ -96,9 +96,9 @@ function readImage(file){
 function editPhoto(canvas){
  candidate=null
  pop(`<div class="popup read52" role="dialog" aria-modal="true" aria-label="Chọn vùng đo">
-  <div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
-  <p class="muted">Chạm hoặc kéo vòng tròn vào giữa ô đổi màu. Tránh viền, chữ và chỗ lóa.</p>
-  <div id="aim"><span id="ring"></span><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div></div>
+  <div class="readHead"><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div><div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
+  <p class="muted">Chạm hoặc kéo vòng tròn vào giữa ô đổi màu. Tránh viền, chữ và chỗ lóa.</p></div>
+  <div id="aim"><span id="ring"></span></div>
   <div id="observed" role="status" class="note">Chạm vào ảnh để xem kính lúp.</div>
   <button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>
   <div class="photoActions">${btn('uploadReal','Đổi ảnh','outline')}${btn('cancel','Quay lại','textbtn')}</div></div>`)
@@ -128,8 +128,6 @@ function editPhoto(canvas){
   const fx=(x+.5)/w,fy=(y+.5)/h
   ring.style.cssText='display:block;left:'+100*fx+'%;top:'+100*fy+'%;width:'+100*d/w+'%;height:'+100*d/h+'%'
   lens.hidden=false
-  lens.style.left=fx>.5?'4px':'auto';lens.style.right=fx>.5?'auto':'4px'
-  lens.style.top=fy>.5?'4px':'auto';lens.style.bottom=fy>.5?'auto':'4px'
   const span=d*2.5
   zoom.fillStyle='#15382f';zoom.fillRect(0,0,168,168)
   zoom.drawImage(canvas,x+.5-span/2,y+.5-span/2,span,span,0,0,168,168)

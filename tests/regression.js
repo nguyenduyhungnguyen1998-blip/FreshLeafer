@@ -146,6 +146,31 @@ ctx.fillStyle='#fff';ctx.fillRect(0,0,120,120)
 readImage(await asFile('image/png'));await sleep(175)
 $('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
 ok(!candidate&&$('#observed.invalid')&&$('[data-act=takeColor]').disabled,'white blocked')
+// Move quickly through both halves of a lossless PNG, including its boundary.
+chart.width=chart.height=320
+ctx.fillStyle='#AB70AC';ctx.fillRect(0,0,160,320)
+ctx.fillStyle='#FFFFFF';ctx.fillRect(160,0,160,320)
+readImage(await asFile('image/png'));await sleep(220)
+{
+ const image=$('#aim .sourcePhoto'),use=$('[data-act=takeColor]'),lens=$('#lens')
+ const rect=image.getBoundingClientRect(),top=use.getBoundingClientRect().top
+ const send=(type,x)=>image.dispatchEvent(new PointerEvent(type,{isPrimary:true,pointerId:25,button:0,clientX:rect.left+x*rect.width,clientY:rect.top+.44*rect.height,bubbles:true}))
+ send('pointerdown',.35)
+ const home=lens.getBoundingClientRect()
+ ok(home.bottom<=rect.top&&home.width>0,'lens above image')
+ for(const x of [.505,.72,.495,.25,.99,.01,.5,.75,.35]){
+  send('pointermove',.51);send('pointermove',x)
+  await new Promise(requestAnimationFrame)
+  const color=x<.46
+  ok(color?candidate==='#AB70AC'&&!use.disabled:!candidate&&use.disabled,'boundary sample '+x)
+  ok(Math.abs(image.getBoundingClientRect().top-rect.top)<.5&&Math.abs(use.getBoundingClientRect().top-top)<.5,'stable photo and action '+x)
+  const pos=lens.getBoundingClientRect()
+  ok(Math.abs(pos.left-home.left)<.5&&Math.abs(pos.top-home.top)<.5,'steady lens '+x)
+ }
+ send('pointerup',.7)
+ ok(use.disabled&&!candidate,'end on white')
+}
+click('cancel')
 readImage(photoBlob);await sleep(250);let node=$('#aim canvas'),rect=node.getBoundingClientRect()
 ok(!$('#aim .beam')&&$('#lens').hidden,'no static scan')
 ok(hueFamily('#AB70AC')==='Tím'&&hueFamily('#808080')==='Xám'&&hueFamily('#00FF00')==='Xanh lá','descriptive hues')
