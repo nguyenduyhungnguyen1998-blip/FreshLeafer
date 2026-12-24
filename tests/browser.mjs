@@ -10,13 +10,23 @@ import {createServer} from 'node:http'
 import {once} from 'node:events'
 
 const folder=mkdtempSync(join(tmpdir(),'freshleaf-ci-'))
-const offline='dist/Freshleaf-7B.html'
+const offline='dist/Freshleaf-8A.html'
 const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',woff:'font/woff'}
+let sampleResponse='normal'
 const server=createServer((req,res)=>{
   const path=req.url==='/'?'index.html':req.url.slice(1)
   const ext=path.split('.').pop()
   if(!/^[a-zA-Z0-9._/-]+$/.test(path)||path.includes('..')||path.startsWith('/')||!Object.hasOwn(types,ext)||!existsSync(path)){
     res.writeHead(404);res.end();return
+  }
+  if(path==='assets/salmon.webp'&&sampleResponse!=='normal'){
+    const failed=sampleResponse==='error'
+    res.setHeader('Cache-Control','no-store')
+    setTimeout(()=>{
+      if(failed){res.writeHead(404);res.end();return}
+      res.setHeader('Content-Type',types[ext]);res.end(readFileSync(path))
+    },2000)
+    return
   }
   res.setHeader('Content-Type',types[ext])
   res.end(readFileSync(path))
@@ -104,6 +114,48 @@ async function run(){
   const result=await until(()=>evaluate("/^(PASS|FAIL)$/.test(document.title)&&document.title"),'regression '+w,35000)
   assert.equal(result,'PASS')
  }
+ // 8A: the error reservation protects the QR action at every supported viewport.
+ for(const [w,h] of sizes){
+  await viewport(w,h);await open(base+'#home')
+  await evaluate('document.fonts.ready.then(()=>true)')
+  const position=()=>evaluate("(()=>{const r=$('#codeInput .mainbutton').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY]})()")
+  const before=await position()
+  for(const [value,word] of [['','chưa nhập'],['FL-01','mã mẫu'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã mẫu'],['bad','chưa đúng']]){
+   await evaluate("$('#serial').value="+JSON.stringify(value)+";$('#codeInput').requestSubmit()")
+   assert(await evaluate("$('#problem').textContent.includes("+JSON.stringify(word)+")&&$('#serial').getAttribute('aria-invalid')==='true'"),'QR error '+w+' '+value)
+   const after=await position()
+   assert(after.every((v,i)=>Math.abs(v-before[i])<=2),'QR CTA moved '+w+' '+value+' '+before+' → '+after)
+  }
+  await evaluate("$('#serial').value='';$('#serial').dispatchEvent(new Event('input',{bubbles:true}))")
+  assert(await evaluate("!$('#problem').textContent&&!$('#serial').hasAttribute('aria-invalid')"),'QR error cleared')
+ }
+ console.log('8A QR empty, malformed, sample and stable CTA at 10 viewports')
+ // 8A: delay the actual image on a cold cache, then cause an error. Disable motion to isolate layout.
+ await command('Network.enable')
+ await command('Network.setCacheDisabled',{cacheDisabled:true})
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+ for(const [w,h] of [[320,568],[390,844],[1366,768]]){
+  await viewport(w,h)
+  for(const [response,target] of [['delay','ready'],['error','error']]){
+   sampleResponse=response
+   await open(base+'#tu')
+   await tap('quickScan')
+   const geometry=()=>evaluate("(()=>{const f=$('.frame').getBoundingClientRect(),b=$('[data-act=match]').getBoundingClientRect();return {state:$('.frame').dataset.image,disabled:$('[data-act=match]').disabled,rect:[f.width,f.height,b.left,b.top]}})()")
+   const before=await geometry()
+   assert.equal(before.state,'loading','sample not actually delayed')
+   assert(before.disabled&&before.rect[0]>0&&Math.abs(before.rect[0]-before.rect[1])<=2,'reserved square while waiting')
+   await until(()=>evaluate("$('.frame')?.dataset.image==="+JSON.stringify(target)),'sample '+target)
+   const after=await geometry()
+   assert(after.rect.every((v,i)=>Math.abs(v-before.rect[i])<=2),'sample layout moved '+w+' '+response+' '+before.rect+' → '+after.rect)
+   assert.equal(after.disabled,target==='error')
+   if(target==='error')assert(await evaluate("$('.sampleLoad').textContent.includes('Chưa mở được ảnh')&&mode==='start'"),'no fabricated result on missing image')
+   await tap('cancel')
+   console.log('8A sample stable',w,response,before.rect,after.rect)
+  }
+ }
+ sampleResponse='normal'
+ await command('Network.setCacheDisabled',{cacheDisabled:false})
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
  // A synthetic .click() cannot catch the lost pointer-up at the edges of a scaled button.
  for(const [w,h] of [[834,1112],[1366,768]]){
   await viewport(w,h)

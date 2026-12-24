@@ -13,7 +13,7 @@ const catalog=[
 ]
 const groupIds=['meat','seafood','poultry','eggs','bakery','other']
 const groupNames=['Thịt','Hải sản','Gia cầm','Trứng','Bánh','Khác']
-const places={unknown:'Không rõ',market:'Chợ',supermarket:'Siêu thị',shop:'Cửa hàng',online:'Online',other:'Khác'}
+const places={unknown:'Không rõ',market:'Chợ',supermarket:'Siêu thị',shop:'Cửa hàng',online:'Mua qua mạng',other:'Khác'}
 const unknownFood=catalog.findIndex(r=>r[5]==='unknown')
 const namedOptions=items=>items.map(([id,text])=>'<option value="'+id+'">'+text+'</option>').join('')
 const placeOptions=()=>namedOptions(Object.entries(places))
@@ -31,7 +31,7 @@ function originLabel(p){
  const kind=p.placeKind==='unknown'?'':places[p.placeKind]
  return [kind,p.fields?.source].filter(Boolean).join(' · ')||'Chưa ghi'
 }
-const conditions=['Ngăn mát ≤ 4°C','Đông liên tục ≤ −18°C','Nhiệt độ phòng','Đã rã đông','Không rõ']
+const conditions=['Ngăn mát ≤ 4°C','Đông liên tục (−18°C hoặc lạnh hơn)','Nhiệt độ phòng','Đã rã đông','Không rõ']
 const tagPattern=/^FL-[A-F0-9]{8}$/, prefix='freshleaf-user52:'
 let personal=false,packages=[],demoSnapshot,registry={},pending=null,tag=''
 let durable=true
@@ -147,14 +147,14 @@ function landing(){
  <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử của bạn</h2><p class="muted">Nhập mã in dưới QR trên giấy thử hoặc quét bằng camera. Nếu phiếu đã mở, bạn không cần quét lại.</p>
  <form id="codeInput"><label>Mã trên giấy thử<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Nhập mã giấy thử" aria-describedby="serialExample problem"></label><small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
  ${btn('liveQR','Quét mã QR bằng camera','outline')}<p class="note">Freshleaf chưa xác minh được mã do nhà sản xuất cấp. Phiếu chỉ lưu trong trình duyệt này.</p></article>
- <div class="sampleEntry"><p class="muted">Chưa có giấy thử? Bạn có thể tập với phiếu mẫu; không lưu vào tủ của tôi.</p>${btn('link:FL-07',added?'Xem phiếu mẫu đã điền':'Tập điền phiếu mẫu','outline')}${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div></div>`
+ <div class="sampleEntry"><p class="muted">Chưa có giấy thử? Bạn có thể tập với phiếu mẫu; không lưu vào tủ của tôi.</p>${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Tập điền phiếu mẫu','outline')}${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
  serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
  $('#codeInput').onsubmit=e=>{
   e.preventDefault()
   const raw=serial.value.trim(),c=parseLabel(raw)
   if(tagPattern.test(c)){go(c);return}
-  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':/^FL-?0[1-7]$/i.test(raw)?'Đây là mã mẫu. Hãy mở tủ mẫu.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
+  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':sampleLabel(raw)?'Đây là mã mẫu. Hãy mở tủ mẫu.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
   serial.setAttribute('aria-invalid','true');serial.focus({preventScroll:true})
  }
  window.scrollTo(0,0)
@@ -171,21 +171,21 @@ function register(){
  <form id="paper" novalidate>
  <div class="double foodPair"><label>Nhóm thực phẩm<select id="foodGroup">${namedOptions(groupIds.map((id,k)=>[id,groupNames[k]]))}</select></label>
  <label>Loại thực phẩm<select id="which"></select></label></div>
- <label class="descField"><span>Mô tả thêm (nếu muốn)</span><input id="description" maxlength="60" value="${esc(x.description)}" placeholder="Ghi đặc điểm để dễ nhớ"></label>
+ <label class="descField"><span>Mô tả thêm (nếu muốn)</span><input id="description" maxlength="60" value="${esc(x.description)}" placeholder="Ghi thêm để dễ tìm lại"></label>
  <div class="double"><label class="dateField">Ngày mua (nếu nhớ)<input id="buy" type="date" max="${iso(base)}" value="${esc(x.bought||'')}"></label>
  <label>Bạn mua ở đâu?<select id="placeKind">${placeOptions()}</select></label></div>
  <label>Bảo quản thế nào?<select id="condition">${opt(conditions)}</select></label>
- <details class="extra" ${x.weight||x.exp||x.fields.source?'open':''}><summary>Tên nơi mua, khối lượng và hạn (nếu có)</summary>
+ <details class="extra" ${x.weight||x.exp||x.fields.source?'open':''}><summary>Ghi thêm nơi mua, cân nặng, hạn sử dụng</summary>
  <label>Tên nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ: Chợ Bến Thành"></label>
  <div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên bao bì (có thể bỏ trống)<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
  <div class="error" role="alert" id="problem"></div><button type="submit" class="mainbutton"><span>Xem lại thông tin</span></button>
- <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
+ <div class="paperTools">${btn('draft','Giữ bản nháp','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const group=$('#foodGroup'),which=$('#which')
  const preview=()=>{
   const [name,,,,,foodId]=catalog[+which.value]
   $('#cover').dataset.dish=dishArt[foodId]
   $('#meat').textContent=name
-  $('#description').placeholder=({pork:'Ví dụ: thịt heo xay',shrimp:'Ví dụ: tôm sú bóc vỏ',squid:'Ví dụ: mực ống',chicken:'Ví dụ: đùi gà','egg.chicken':'Ví dụ: trứng gà ta',bread:'Ví dụ: bánh mì nguyên cám'})[foodId]||'Ghi đặc điểm để dễ nhớ'
+  $('#description').placeholder=({pork:'Ví dụ: thịt heo xay',shrimp:'Ví dụ: tôm sú bóc vỏ',squid:'Ví dụ: mực ống',chicken:'Ví dụ: đùi gà','egg.chicken':'Ví dụ: trứng gà ta',bread:'Ví dụ: bánh mì nguyên cám'})[foodId]||'Ghi thêm để dễ tìm lại'
  }
  const populate=()=>{
   const options=catalog.map(([name],k)=>[k,name]).filter(([k])=>groupIds[catalog[k][2]]===group.value)
@@ -227,7 +227,7 @@ function register(){
 }
 function review(p){
  const entries=[['Thực phẩm',groupNames[catalog[p.type][2]]+' · '+catalog[p.type][0]],...(p.description?[['Mô tả',p.description]]:[]),['Ngày mua',dayText(p.bought)],['Nơi mua',originLabel(p)],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn trên bao bì',dayText(p.exp)]]
- main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Kiểm tra món và ngày trước khi lưu. Bước này lưu thông tin món vào tủ. Bạn sẽ đọc và lưu màu sau.</p>${btn('bind','Lưu phiếu và đọc màu')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
+ main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Kiểm tra món và ngày trước khi lưu. Bước này lưu thông tin món vào tủ. Bạn sẽ đọc và lưu màu sau.</p>${btn('bind','Lưu thông tin, rồi đọc màu')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
  window.scrollTo(0,0)
 }
 function packageCard(i){
@@ -247,7 +247,7 @@ function storageCard(i){
  else if(p.storage===0&&past===null)note='Chưa ghi ngày mua nên chưa thể so với mốc bảo quản.'
  else if(p.storage===0){
   const span=sea?'FDA hướng dẫn chỉ giữ lạnh nếu dự định dùng trong vòng 2 ngày sau mua.':'Mốc tham khảo tại ≤ 4°C cho '+foods[i][0].toLowerCase()+' sống là '+from+'–'+to+' ngày.'
-  note=span+' '+(past>to?'Đã vượt mốc tham khảo.':past>=to?'Đã đến mốc tham khảo nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Đây không phải hạn sử dụng.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
+  note=span+' '+(past>to?'Đã vượt mốc bảo quản tham khảo. Đây không phải kết luận món bị hỏng.':past>=to?'Đã đến mốc bảo quản tham khảo nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Đây không phải hạn sử dụng.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
  }
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
  ${d===null?'':past===null?'<small>Hạn '+date(d)+'</small>':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
@@ -266,7 +266,7 @@ function timing(p){
  if(!limit||!p.bought)return ''
  const age=-offset(p.bought)
  if(p.storage!==0)return 'Không áp dụng mốc ngăn mát'
- return (age>limit?'Đã vượt mốc tham khảo':age===limit?'Đã đến mốc tham khảo':'Chưa vượt mốc tham khảo')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
+ return (age>limit?'Đã vượt mốc bảo quản tham khảo':age===limit?'Đã đến mốc bảo quản tham khảo':'Chưa vượt mốc tham khảo')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
 }
 function readingCard(i){
  const p=packages[i],saved=p.result
@@ -331,7 +331,7 @@ function showDrafts(){
  const list=Object.values(drafts).filter(p=>p.conflict||!registry[p.code]&&!usedCodes.has(p.code))
  if(!list.length)return
  const host=$('.heading')||$('#codeInput').closest('article')
- host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' bản nháp trong thẻ này</summary>'+
+ host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' phiếu</summary><p class="draftScope">Bản nháp chỉ mở lại trong tab này, trước khi đóng tab.</p>'+
  list.map(p=>btn('link:'+p.code,(p.conflict?'Cần xem lại · ':'')+esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
 }
 function cancelDraft(){
@@ -368,7 +368,7 @@ function warnConflict(){
   drafts[tag].conflict=true;syncDrafts()
  }
  showConflict()
- toast('Phiếu đã thay đổi ở thẻ khác. Hãy kiểm tra lại.')
+ toast('Phiếu đã thay đổi ở tab khác. Hãy kiểm tra lại.')
 }
 function showConflict(){
  if(!conflict)return
@@ -378,7 +378,7 @@ function showConflict(){
  if(action)action.disabled=true
  const warning=document.createElement('div')
  warning.className='tabConflict note';warning.setAttribute('role','alert')
- warning.innerHTML='Phiếu đã đổi hoặc bị xóa ở thẻ khác. Phần đang nhập chưa được lưu vào tủ. '+(host.matches('form,.form')?'Chọn và sao chép chữ cần giữ trước khi bỏ.':'Hãy xem lại phiếu trong tủ trước khi tiếp tục.')+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
+ warning.innerHTML='Phiếu đã được sửa hoặc xóa ở tab khác. Thông tin bạn đang nhập chưa được lưu vào tủ. '+(host.matches('form,.form')?'Sao chép phần vừa nhập nếu bạn muốn giữ lại.':'Hãy xem lại phiếu trong tủ trước khi tiếp tục.')+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
  if(action)action.before(warning)
  else host.prepend(warning)
 }
@@ -420,7 +420,7 @@ window.addEventListener('storage',e=>{
  }
  if(tagPattern.test(tag)&&(id===null||tag===id)){
   if($('#paper')||$('.confirm52')||overlay.firstChild||mode==='result'||mode==='manual'||mode==='unclear')warnConflict()
-  else{render();toast('Phiếu đã cập nhật ở thẻ khác')}
+  else{render();toast('Phiếu đã cập nhật ở tab khác')}
  }
 })
 // Keep incomplete fields separate from valid registered receipts.
@@ -450,7 +450,7 @@ function changedPaper(){
 }
 function leaveQuestion(destination){
  exitTo=destination
- pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="leaveTitle"><h2 id="leaveTitle">Bạn muốn giữ bản nháp?</h2><p class="muted">Phiếu '+tag+' chưa lưu vào tủ. Nếu giữ bản nháp, bạn có thể mở lại trước khi đóng thẻ này.</p>'+btn('keepEntry','Giữ bản nháp')+btn('cancel','Tiếp tục nhập','outline')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
+ pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="leaveTitle"><h2 id="leaveTitle">Bạn muốn giữ bản nháp?</h2><p class="muted">Phiếu '+tag+' chưa lưu vào tủ. Nếu giữ bản nháp, bạn có thể mở lại trước khi đóng tab này.</p>'+btn('keepEntry','Giữ bản nháp')+btn('cancel','Tiếp tục nhập','outline')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
 }
 function finishEntry(keep){
  const dest=exitTo||'my'
@@ -458,7 +458,7 @@ function finishEntry(keep){
  if(!keep)removeDraft(tag)
  editing=false;exitTo=null;pending=null
  go(dest)
- if(keep)toast(saved?'Đã giữ bản nháp trong thẻ này':'Chỉ giữ đến khi tải lại trang')
+ if(keep)toast(saved?'Đã giữ bản nháp trong tab này':'Chỉ giữ đến khi tải lại trang')
 }
 function browserRoute(){
  if(guideBack())return

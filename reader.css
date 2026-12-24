@@ -309,4 +309,25 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 .sampleEntry{padding:12px 0 0}
 .sampleEntry p{margin:0;font-size:14px}
 .colorLimit{margin-block:10px;background:#f1f5ec;color:#25473f;font-weight:600}
-.read52 .colorLimit{min-height:0;padding:7px 9px;font-size:12px;line-height:1.4;margin:6px 0 0}
+.read52 .colorLimit{min-height:0;padding:7px 9px;font-size:14px;line-height:1.4;margin:6px 0 0}
+
+/* 8A: scope and unknown-date indicator alongside summary, without changing the counts. */
+.expiryScope{font-size:13px;line-height:1.45;margin:-4px 0 12px;color:#456158}
+.expiryScope strong{background:#edf1e6;color:#244a3d;border-radius:6px;padding:2px 6px;display:inline-block}
+.deadlines section{flex-wrap:wrap;gap:4px 8px}
+.deadlines .deadlineScope{white-space:normal}
+#inventoryTitle:focus-visible{outline:2px solid #086351;outline-offset:3px}
+.draftScope{margin:6px 0;font-size:13px;color:#456158}
+#buzzState{display:block;font-weight:400;color:#456158;margin-top:3px}
+@media(max-width:710px){
+ .graphs .deadlines .deadlineScope{display:block;flex-basis:100%;order:3}
+ .expiryScope{font-size:12px}
+}
+
+/* The source sample WebP is square (1254×1254). Reserve its full box before decoding. */
+.sheet .frame{aspect-ratio:1;background:#143f38}
+.sheet .frame img{height:100%;object-fit:cover}
+.frame[data-image]:not([data-image="ready"]) img{visibility:hidden}
+.frame[data-image]:not([data-image="ready"]):before,.frame[data-image]:not([data-image="ready"]):after,.frame[data-image]:not([data-image="ready"]) .beam{display:none}
+.sampleLoad{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-size:14px;line-height:1.4;color:#ecf6ee}
+.sampleLoad[hidden]{display:none}

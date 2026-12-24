@@ -11,8 +11,15 @@ function lightMode(){return systemMotion.matches||prefs.level==='lite'||(prefs.l
 function applyMotion(){
  document.documentElement.classList.toggle('lite',lightMode())
  if(lightMode())endMotion()
+ updateMotionNote()
 }
 function endMotion(){if(stopFlight)stopFlight()}
+function updateMotionNote(){
+ const note=$('#motionNote'),state=$('#buzzState')
+ if(!note||!state)return
+ state.textContent=!prefs.buzz?'Đang tắt':lightMode()?'Tạm tắt khi giảm hiệu ứng':'Đã bật (nếu máy hỗ trợ)'
+ note.textContent=systemMotion.matches?'Máy đang bật giảm chuyển động. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':lightMode()?'Đã giảm hiệu ứng. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':'Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'
+}
 applyMotion()
 if(systemMotion.addEventListener)systemMotion.addEventListener('change',applyMotion)
 else if(systemMotion.addListener)systemMotion.addListener(applyMotion)
@@ -37,19 +44,19 @@ function monitorFrames(){
 // Keep the five short topics. Open the one relevant to the current task.
 function currentTip(){
  if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm mã bắt đầu bằng FL- dưới QR trên giấy thử. Sau FL- là 8 ký tự gồm chữ A–F và số 0–9. Nhập mã hoặc dùng camera. Mã đúng dạng chưa có nghĩa là đã được xác minh.']
- if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở thẻ khác. Đóng hướng dẫn, chọn phần chữ cần giữ và sao chép trước khi bỏ phần đang nhập.']
+ if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở tab khác. Đóng hướng dẫn và sao chép phần vừa nhập nếu muốn giữ lại.']
  if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Có thể ghi thêm “thịt heo xay” để dễ tìm lại.']
  if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
  if($('#activateForm')||$('[data-act=activate]'))return ['Đây là phiếu mẫu','Bạn có thể dùng thông tin điền sẵn để thử. Món này chỉ nằm trong Tủ mẫu.']
  if($('article.empty'))return ['Không còn phiếu này?','Về Tủ của tôi để xem các phiếu còn lại. Nếu đã dùng giấy, hãy lấy giấy mới có mã khác cho lần thử sau.']
  if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Thêm giấy thử”. Nếu muốn làm quen trước, chọn “Trải nghiệm mẫu” để xem tủ mẫu.']
  if(index<0&&$('.inventory')){
-  if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ vẫn tính cả tủ.']
+  if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ tính cả tủ; số giữa vòng tròn đổi khi xem một nhóm.']
   return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Thêm giấy thử” nếu có giấy mới hoặc “Trải nghiệm mẫu” để xem tủ mẫu.']:
    ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Thêm giấy thử”. Nếu chưa có, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
  }
  if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. Freshleaf sẽ không ghi màu khi bạn chưa chọn được.']
- if(mode==='manual')return ['Tự chọn màu','Đối chiếu bằng mắt rồi chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
+ if(mode==='manual')return ['Tự chọn màu','Nhìn ô đổi màu trên giấy thử và chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
  if(personal&&mode==='result')return ['Màu này chưa lưu', (measurement?'Bạn đang xem màu từ điểm đã chọn trên ảnh. Có thể chọn lại vùng đo. ':'Đây là màu bạn tự chọn. Bạn có thể chọn lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
  if(personal&&mode==='saved'){
   const p=packages[index]
@@ -100,26 +107,25 @@ function guideBack(){
 function help(opener){
  const tips=[
  currentTip(),
- $('#paper')?['Có thể điền tiếp sau không?','Chọn “Lưu tạm”. Mở phần “Đang nhập” trong Tủ của tôi ở thẻ này trước khi đóng thẻ.']:
- $('.inventory')&&index<0?['Tìm bằng cách nào?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên dễ nhớ, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
+ $('#paper')?['Có thể điền tiếp sau không?','Chọn “Giữ bản nháp”. Mở phần “Đang nhập” trong Tủ của tôi trên tab này trước khi đóng tab. Nếu chưa lưu được bản nháp, tải lại trang có thể làm mất dữ liệu.']:
+ $('.inventory')&&index<0?['Tìm lại món đã lưu ở đâu?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên bạn đặt, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
  ['Màu này nói lên điều gì?','Freshleaf đang kiểm chứng bảng màu. Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không. Hãy xem riêng hạn trên bao bì.'],
- ['Phiếu đã lưu nằm ở đâu?','Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.'],
+ ['Phiếu đã lưu nằm ở đâu?',personal?'Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.':'Phiếu mẫu nằm riêng tại “Tủ mẫu”. Mở tủ mẫu, tìm món hoặc mã mẫu để xem lại. Dữ liệu mẫu không vào Tủ của tôi.'],
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]
  pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">Hướng dẫn</h2>${btn('cancel','Đóng','dismissGuide')}</div>
  ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
  <fieldset><legend>Cài đặt</legend>
- <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Đầy đủ</option></select></label>
- <label class="preference">Rung khi chọn màu từ ảnh<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>${btn('cancel','Xong')}</div>`)
+ <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Bật hiệu ứng</option></select></label>
+ <label class="preference"><span>Rung khi đọc màu<small id="buzzState"></small></span><input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>${btn('cancel','Xong')}</div>`)
  returning=opener
  markGuide()
  $('#motion').value=prefs.level
- const notify=()=>{$('#motionNote').textContent=systemMotion.matches?'Máy đang bật chế độ giảm chuyển động nên Freshleaf đã tắt hiệu ứng và rung.':lightMode()?'Đã giảm hiệu ứng. Bạn vẫn thấy dấu tích và thông báo, máy sẽ không rung.':'Rung khi dùng màu từ ảnh hoặc chụp mẫu nếu máy hỗ trợ và bạn bật rung. Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'}
- notify()
+ updateMotionNote()
  $('#motion').onchange=$('#buzz').onchange=()=>{
-  prefs.level=$('#motion').value;prefs.buzz=$('#buzz').checked;applyMotion();notify()
-  try{localStorage.setItem(preferenceKey,JSON.stringify(prefs))}catch{$('#motionNote').textContent+=' Chỉ áp dụng trong phiên này.'}
+  prefs.level=$('#motion').value;prefs.buzz=$('#buzz').checked;applyMotion()
+  try{localStorage.setItem(preferenceKey,JSON.stringify(prefs))}catch{$('#motionNote').textContent+=' Chỉ giữ đến khi đóng hoặc tải lại trang.'}
  }
 }
 function restoreLabels(data){
@@ -140,7 +146,7 @@ function details(i){
 function editLabel(){
  pop(`<div class="popup enter form" role="dialog" aria-modal="true" aria-label="Sửa thông tin"><div class="cap">${short(index)} · ${esc(foods[index][0])}</div><h2>Ghi chú cho phiếu thử</h2>
  ${personal?'<label>Bạn mua ở đâu?<select id="meta-kind">'+placeOptions()+'</select></label>':''}
- ${[['title','Tên dễ nhớ','Món cho bữa tối'],['source','Tên nơi mua','Cửa hàng gần nhà'],['slot','Vị trí trong ngăn','Kệ trên, bên trái']].map(([key,label,hint])=>'<label>'+label+'<input id="meta-'+key+'" maxlength="32" placeholder="'+hint+'" value="'+esc(field(index,key))+'"></label>').join('')}
+ ${[['title','Tên bạn đặt cho món','Món cho bữa tối'],['source','Tên nơi mua','Cửa hàng gần nhà'],['slot','Vị trí trong ngăn','Kệ trên, bên trái']].map(([key,label,hint])=>'<label>'+label+'<input id="meta-'+key+'" maxlength="32" placeholder="'+hint+'" value="'+esc(field(index,key))+'"></label>').join('')}
  <p class="note">Bạn vẫn có thể tìm phiếu theo tên thực phẩm ban đầu và mã QR.</p>${btn('applyMeta','Lưu thông tin')}${btn('cancel','Hủy','textbtn')}</div>`)
  if(personal)$('#meta-kind').value=packages[index].placeKind
  $('#meta-title').focus()
@@ -156,7 +162,7 @@ function commitLabel(){
  toast(msg)
 }
 function palette(h){
- return '<div class="comparison" aria-label="Màu đối chiếu">'+[1,2,3].map(k=>
+ return '<div class="comparison" aria-label="Bảng màu để so sánh">'+[1,2,3].map(k=>
  '<div class="sample flex '+(h===k?'on':'')+'"><i style="background:'+tones[k]+'"></i>'+names[k]+(k===h?'<b>Hiện tại</b>':'')+'</div>').join('')+'</div>'
 }
 function animateReading(rect){

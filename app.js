@@ -80,15 +80,36 @@ function examples(){
  const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Phiếu mẫu vừa thêm':'Thêm giấy thử mẫu',added?'Mở lại đúng gói FL-07':'Tập điền phiếu cho mã FL-07'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
  pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Trải nghiệm mã QR mẫu</h2><p class="muted">Chọn một tình huống để thử. Dữ liệu mẫu được lưu riêng với tủ của bạn.</p>${btn('customer','Đọc giấy thử của bạn','outline')}${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}</div>`)
 }
+// Reserve the actual square image before it loads. A missing image never gives a simulated reading.
+function sampleFrame(failed=false){
+ return '<div class="frame'+(failed?' fail':'')+'" data-image="loading" aria-busy="true"><img src="'+photo+'" width="1254" height="1254" alt="'+(failed?'Mô phỏng vùng màu bị lóa':'Giấy thử mẫu có ô tím cạnh mã QR')+'">'+(failed?'':'<i class="beam"></i>')+'<span class="sampleLoad" role="status">Đang mở ảnh mẫu…</span></div>'
+}
+function watchSampleFrame(){
+ const frame=$('.sheet .frame'),img=frame.querySelector('img'),msg=frame.querySelector('.sampleLoad'),capture=$('.sheet [data-act=match]')
+ const set=state=>{
+  if(!frame.isConnected)return
+  frame.dataset.image=state;frame.setAttribute('aria-busy',String(state==='loading'))
+  msg.hidden=state==='ready';msg.textContent=state==='error'?'Chưa mở được ảnh mẫu. Quay lại hoặc thử lại.':'Đang mở ảnh mẫu…'
+  if(capture){
+   const focused=document.activeElement===capture
+   capture.disabled=state!=='ready'
+   if(focused&&capture.disabled)$('[data-act=cancel]').focus({preventScroll:true})
+  }
+ }
+ img.addEventListener('load',()=>set('ready'),{once:true})
+ img.addEventListener('error',()=>set('error'),{once:true})
+ set(img.complete?(img.naturalWidth?'ready':'error'):'loading')
+}
 function openScan(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp giấy thử mẫu"><h2 aria-live="polite">Đưa ô đổi màu vào khung</h2><div class="frame"><img src="${photo}" alt="Giấy thử mẫu có ô tím cạnh mã QR"><i class="beam"></i></div><p>Mô phỏng · Không mở camera</p>${btn('match','Chụp giấy thử mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
- monitorFrames()
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp giấy thử mẫu"><h2 aria-live="polite">Đưa ô đổi màu vào khung</h2>${sampleFrame()}<p>Mô phỏng · Không mở camera</p>${btn('match','Chụp giấy thử mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ watchSampleFrame();monitorFrames()
 }
 function glare(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Ảnh bị lóa"><h2>Chưa đọc được màu</h2><div class="frame fail"><img src="${photo}" alt="Mô phỏng vùng màu bị lóa"></div><p>Ô đổi màu bị lóa. Hãy nghiêng máy một chút rồi thử lại.</p>${btn('scan','Thử lại','capture')}${btn('manual','Tự chọn màu','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Ảnh bị lóa"><h2>Chưa đọc được màu</h2>${sampleFrame(true)}<p>Ô đổi màu bị lóa. Hãy nghiêng máy một chút rồi thử lại.</p>${btn('scan','Thử lại','capture')}${btn('manual','Tự chọn màu','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ watchSampleFrame()
 }
 function match(e){
- if(locked)return
+ if(locked||$('.sheet .frame')?.dataset.image!=='ready')return
  locked=true
  const sheet=$('.sheet'),reduced=lightMode()
  sheet.classList.add('match');sheet.querySelector('h2').textContent='Đã chọn ô màu mẫu'

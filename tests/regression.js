@@ -2,6 +2,10 @@ const click=a=>{let b=(overlay.firstChild||panel.firstChild||document).querySele
 let assertions=0,failures=0
 function ok(x,t){assertions++;if(!x){console.error('FAIL '+t);failures++}}
 function fit(t){ok(document.body.scrollWidth<=innerWidth&&(!$('.detail16')||$('.detail16').clientWidth>=$('.detail16').scrollWidth)&&(!$('table')||$('table').offsetWidth<=$('.inventory').clientWidth+1),t+' width')}
+async function sampleReady(){
+ for(let i=0;i<120&&$('.sheet .frame')?.dataset.image==='loading';i++)await sleep(25)
+ ok($('.sheet .frame')?.dataset.image==='ready'&&!$('[data-act=match]')?.disabled,'sample image decoded before capture')
+}
 function checkform(){ $('#activateForm').dispatchEvent(new Event('submit',{cancelable:true})) }
 async function checkGuide(text,close='cancel'){
  const opener=$('.drawerGuide')||$('header .help')
@@ -30,7 +34,7 @@ for(const id of ['header .help','#q','#type','#expiry','[data-act=customer]','[d
  const b=$(id)
  ok(b.offsetWidth>=44&&b.offsetHeight>=44,id+' target size')
 }
-click('f2');ok(all('[data-item]').length===2,'cold filter');click('reset')
+click('f2');ok(all('[data-item]').length===2,'cold filter');click('reset');ok(document.activeElement===$('#inventoryTitle'),'reset focus to results')
 click('d1');ok(all('[data-item]').length===1,'cold bar');click('reset')
 if(innerWidth<=710){
  click('graphSwitch');ok($('.mix').offsetWidth>0&&$('.deadlines').offsetWidth===0,'mobile donut');fit('mobile mix')
@@ -47,15 +51,17 @@ click('shelf');ok(!!$('.emptyShelf')&&!$('#serial'),'shelf exits landing')
 click('demoShelf');ok(!!$('.inventory')&&foods.length===6,'restore demo')
 click('quickScan');ok($('.frame .beam')&&index===0,'quick scan starts');click('cancel');ok(state()==='tu'&&!!$('.inventory'),'quick cancel returns');go('FL-01')
 click('help');ok(all('.guide details').length===5,'guide')
+const savedHelp=all('.guide details').find(d=>d.querySelector('summary').textContent==='Phiếu đã lưu nằm ở đâu?')
+ok(savedHelp.textContent.includes('Tủ mẫu')&&savedHelp.textContent.includes('không vào Tủ của tôi'),'sample guide destination')
 $('#buzz').click();ok(prefs.buzz===false,'buzz off');$('#buzz').click()
-$('#motion').value='lite';$('#motion').onchange();ok(lightMode(),'lite')
+$('#motion').value='lite';$('#motion').onchange();ok(lightMode()&&prefs.buzz&&$('#buzzState').textContent.includes('Tạm tắt'),'lite preserves vibration preference')
 $('#motion').value='full';$('#motion').onchange();click('cancel')
 fit('start')
 ok(index===0&&foods[0][3]===0,'QR');ok($('.active16 button').getBoundingClientRect().bottom<=innerHeight,'CTA')
 click('manual');fit('manual');click('pick2');click('unclear');ok(foods[0][3]===0,'unclear');click('start')
-click('scan');click('glare');ok(!!$('.fail'),'glare');click('scan');click('match');click('match');click('cancel')
+click('scan');click('glare');ok(!!$('.fail'),'glare');click('scan');await sampleReady();click('match');click('match');click('cancel')
 await sleep(600);ok(mode==='start','cancel')
-calls.length=0;const quiet=lightMode();click('scan');click('match');await sleep(1200)
+calls.length=0;const quiet=lightMode();click('scan');await sampleReady();click('match');await sleep(1200)
 const has=(sel,d)=>calls.some(([node,o])=>node.matches(sel)&&o.duration===d)
 ok(has('.picture img',320)!==quiet,'tray motion')
 ok(has('.comparison .on',250)!==quiet,'highlight motion')
@@ -97,7 +103,10 @@ click('examples');click('askreset');click('resetdemo');ok(foods.length===6&&!add
 go('home');fit('home')
 ok($('#serial').value===''&&$('#serialExample').textContent.includes('Ví dụ:'),'real placeholder distinct from example')
 $('#codeInput').requestSubmit();ok($('#problem').textContent.includes('chưa nhập')&&$('#serial').getAttribute('aria-invalid')==='true','empty code separate')
-$('#serial').value='FL-01';$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('mã mẫu')&&state()==='home'&&!$('#paper'),'sample code cannot register real')
+for(const sample of ['FL-01','https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07']){
+ $('#serial').value=sample;$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('mã mẫu')&&state()==='home'&&!$('#paper')&&!parseLabel(sample),'sample code cannot register real')
+}
+ok(!sampleLabel('https://invalid.example/#FL-07')&&!sampleLabel('https://nguyenduyhungnguyen1998-blip.github.io/other/#FL-07'),'foreign sample link rejected')
 $('#serial').value='bad';$('#codeInput').requestSubmit()
 await checkGuide('Mã nằm ở đâu')
 ok($('#serial').value==='bad'&&$('#problem').textContent.includes('dưới QR'),'manual retry')
@@ -285,6 +294,7 @@ foodChoice('meat',3);$('#condition').value=1;$('#buy').value=iso(dayNow()-dayms*
 ok(!!$('.over')&&$('.storage').textContent.includes('Đông liên tục'),'date separate')
 click('manual');click('pick3');click('confirm');click('seal');click('shelf');fit('my')
 ok(foods.length===2&&counts[3]===1&&counts[2]===0&&packages[0].result.hex==='#AB70AC'&&packages[1].result.manual,'distinct')
+ok($('.expiryScope').textContent.includes('1 gói chưa ghi hạn')&&counts[0]===2&&counts.slice(1).reduce((a,b)=>a+b,0)===1,'unknown date visible outside dated buckets')
 click('p0');fit('my drawer');ok($('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
 await checkGuide('Phiếu tạm','escape')
 click('back');await sleep(220);ok(document.activeElement.dataset.act==='p0','FL35 personal focus');click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
@@ -368,7 +378,7 @@ for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[
 }
 click('seal')
 ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
-go('tu');click('g1');click('d1')
+go('tu');ok($('.deadlineScope').textContent==='Hôm nay và 6 ngày tiếp theo'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
 $('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
 await checkGuide('Xóa bộ lọc','back')
