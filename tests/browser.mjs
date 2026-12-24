@@ -115,6 +115,20 @@ async function run(){
    console.log('8B1a direct/QR/typed',await evaluate(readFileSync('tests/routes.js','utf8')+'\nroutes('+n+')'))
   }
  }finally{for(const host of isolated)host.close()}
+ // Open the actual menu from a cold shelf and direct sample links.
+ for(const w of [320,390,768,1366]){
+  await viewport(w,w===320?568:768)
+  for(const page of ['tu','FL-01','FL-07']){
+   await open(base+'#'+page)
+   await tap('examples')
+   assert(await evaluate(`document.activeElement===overlay.querySelector('button')&&
+    document.activeElement.dataset.act==='link:FL-01'&&
+    [...overlay.querySelectorAll('button')].pop().dataset.act==='customer'`),'sample menu order '+w+' '+page)
+   await tap('customer')
+   assert(await evaluate("state()==='home'&&!!$('#serial')&&!overlay.firstChild"),'secondary real entry '+page)
+  }
+  console.log('8B1a sample first, secondary real exit',w)
+ }
  const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
  for(const [w,h] of sizes){
   await viewport(w,h)
