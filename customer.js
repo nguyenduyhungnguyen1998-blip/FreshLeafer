@@ -144,11 +144,19 @@ function customerRoute(r,was){
 function landing(){
  main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Tủ mẫu':'Tủ của tôi'),'back')}<span>Thêm giấy thử</span></div>
  <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Khay cá hồi của bản mẫu"><label>Ảnh mẫu</label></div><div class="pair"><div><h1>Mỗi giấy thử dùng một lần</h1><p>Dùng giấy mới và mã mới cho lần thử tiếp theo.</p></div></div></div>
- <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử thật</h2><p class="muted">Nhập dãy chữ và số in dưới mã QR trên giấy thử, hoặc dùng camera để quét. Nếu phiếu đã mở, bạn không cần quét lại.</p>
- <form id="codeInput"><label>Mã trên giấy thử<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="FL-7B30A192"></label><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
- ${btn('liveQR','Quét mã QR bằng camera','outline')}${btn('trytag','Tạo mã riêng trên máy này','outline')}<p class="note">Phiếu chỉ lưu trong trình duyệt này. Freshleaf chưa xác minh được mã có phải do nhà sản xuất cấp hay không.</p></article>
- ${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div>`
- $('#codeInput').onsubmit=e=>{e.preventDefault();const c=parseLabel($('#serial').value);if(tagPattern.test(c))go(c);else $('#problem').textContent='Kiểm tra mã dưới QR. Sau FL- là 8 chữ hoặc số (A–F, 0–9). Bạn cũng có thể quét mã.'}
+ <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử của bạn</h2><p class="muted">Nhập mã in dưới QR trên giấy thử hoặc quét bằng camera. Nếu phiếu đã mở, bạn không cần quét lại.</p>
+ <form id="codeInput"><label>Mã trên giấy thử<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Nhập mã giấy thử" aria-describedby="serialExample problem"></label><small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
+ ${btn('liveQR','Quét mã QR bằng camera','outline')}<p class="note">Freshleaf chưa xác minh được mã do nhà sản xuất cấp. Phiếu chỉ lưu trong trình duyệt này.</p></article>
+ <div class="sampleEntry"><p class="muted">Chưa có giấy thử? Bạn có thể tập với phiếu mẫu; không lưu vào tủ của tôi.</p>${btn('link:FL-07',added?'Xem phiếu mẫu đã điền':'Tập điền phiếu mẫu','outline')}${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div></div>`
+ const serial=$('#serial'),problem=$('#problem')
+ serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
+ $('#codeInput').onsubmit=e=>{
+  e.preventDefault()
+  const raw=serial.value.trim(),c=parseLabel(raw)
+  if(tagPattern.test(c)){go(c);return}
+  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':/^FL-?0[1-7]$/i.test(raw)?'Đây là mã mẫu. Hãy mở tủ mẫu.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
+  serial.setAttribute('aria-invalid','true');serial.focus({preventScroll:true})
+ }
  window.scrollTo(0,0)
 }
 function gramHint(value){
@@ -158,7 +166,7 @@ function register(){
  const x=pending||{type:unknownFood,storage:4,bought:'',weight:'',exp:'',placeKind:'unknown',description:'',fields:{source:''}}
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Một lần</span></div><div class="flow">
- <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp · Tủ của tôi':'Giấy thử thật · Tủ của tôi'}</p></div></div></div>
+ <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp · Mã chưa xác thực':'Mã chưa xác thực · Tủ của tôi'}</p></div></div></div>
  <article class="surface form"><div class="cap">Thông tin món · Tạo phiếu</div><h2>Bạn muốn thử món gì?</h2>
  <form id="paper" novalidate>
  <div class="double foodPair"><label>Nhóm thực phẩm<select id="foodGroup">${namedOptions(groupIds.map((id,k)=>[id,groupNames[k]]))}</select></label>
@@ -251,7 +259,7 @@ function recordedColor(r){
 }
 function colorBadge(i){
  const r=packages[i].result
- return r?dot(r.hex)+recordedColor(r)+'<small>'+(r.manual?'Bạn tự chọn':'Từ ảnh')+' · '+r.hex.toUpperCase()+'</small>':'Chưa đọc màu'
+ return r?dot(r.hex)+recordedColor(r)+'<small>'+(r.manual?'Bạn tự chọn':'Ước tính từ ảnh')+' · '+r.hex.toUpperCase()+'</small>':'Chưa đọc màu'
 }
 function timing(p){
  const limit=catalog[p.type][4]
@@ -266,23 +274,19 @@ function readingCard(i){
   const reference=timing(p)
   const r=saved||{hex:measurement||tones[selected],manual:!measurement}
   const time=saved?new Date(r.time).toLocaleString('vi-VN'):'Chưa lưu'
-  return '<div class="cap">'+(saved?'Giấy thử đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm trên máy này':'Phiếu thử đã lưu'):'Kết quả đọc màu')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>Màu ghi nhận: '+recordedColor(r)+'</b><small>HEX '+r.hex.toUpperCase()+' · '+(r.manual?'Bạn tự chọn':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
-  (r.manual?palette(tones.indexOf(r.hex.toLowerCase()))+'<div class="shortnote">Bảng màu chưa được hiệu chuẩn.</div>':'<div class="comparison"><div class="sample on">Màu ước tính từ ảnh · Chưa hiệu chuẩn</div></div>')+
-  (reference?'<div class="reference52">'+reference+'</div>':'')+'<p class="muted">Freshleaf đang kiểm chứng mối liên hệ giữa màu giấy thử và độ tươi của thực phẩm. Màu này chưa cho biết món còn tươi hay an toàn để ăn.</p>'+
-  (saved?'<div class="note">'+(temporary.has(p.code)?'Phiếu chỉ còn trên trang này.':'Mở “Tủ của tôi” trên trình duyệt này để xem lại màu đã lưu.')+' Mã chưa được khóa trên các máy khác. Lần sau, hãy dùng giấy thử mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
-  '<p class="note">'+(r.manual?'':'Ảnh không được lưu cùng phiếu. ')+'Mỗi mã chỉ lưu một kết quả trong trình duyệt này. Mã chưa được khóa trên các máy khác.</p>'+btn('seal','Lưu vào tủ của tôi')+(measurement?btn('adjustPhoto','Chọn lại vùng trên ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại màu','outline')))
+  return '<div class="cap">'+'Mã chưa xác thực · '+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm trên máy này':'Phiếu thử đã lưu'):'Kết quả đọc màu')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+(r.manual?'Màu bạn chọn: ':'Màu ước tính từ ảnh: ')+recordedColor(r)+'</b><small>Mã màu '+r.hex.toUpperCase()+' · '+(r.manual?'Bạn tự chọn':'Từ ảnh')+' · '+time+'</small></div></div>'+
+  colorLimit()+(r.manual?palette(tones.indexOf(r.hex.toLowerCase())):'<div class="comparison"><div class="sample on">Màu của phần ô bạn chọn trên ảnh</div></div>')+
+  (reference?'<div class="reference52">'+reference+'</div>':'')+
+  (saved?'<div class="note">'+(temporary.has(p.code)?'Phiếu chỉ còn trên trang này.':'Mở “Tủ của tôi” trên trình duyệt này để xem lại màu đã lưu.')+' Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa. Lần sau, hãy dùng giấy thử mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
+  '<p class="note">'+(r.manual?'':'Ảnh không được lưu cùng phiếu. ')+'Mỗi mã chỉ lưu một kết quả trong trình duyệt này. Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'+btn('seal','Lưu vào tủ của tôi')+(measurement?btn('adjustPhoto','Chọn lại vùng trên ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại màu','outline')))
  }
- return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${btn('livePhoto',scan+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
+ return `<div class="cap">Mã chưa xác thực · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${colorLimit()}${btn('livePhoto',scan+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
  if(a.startsWith('link:')){go(a.slice(5));return true}
  if(a==='shelf'||a==='view'){resetShelf();go('my');return true}
  if(a==='another'||a==='newtag'){addOrigin='my';go('home');return true}
- if(a==='trytag'){
-  const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
-  go('FL-'+code);return true
- }
  if(a==='change'){register();if(conflict)warnConflict();return true}
  if(a==='bind'&&pending&&pending.code===tag){
   loadPersonal()

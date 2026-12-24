@@ -36,7 +36,7 @@ function monitorFrames(){
 }
 // Keep the five short topics. Open the one relevant to the current task.
 function currentTip(){
- if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm dãy bắt đầu bằng FL- dưới mã QR trên giấy thử. Nhập dãy đó hoặc quét mã bằng camera. Khi phiếu mở ra, bạn không cần quét thêm.']
+ if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm mã bắt đầu bằng FL- dưới QR trên giấy thử. Sau FL- là 8 ký tự gồm chữ A–F và số 0–9. Nhập mã hoặc dùng camera. Mã đúng dạng chưa có nghĩa là đã được xác minh.']
  if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở thẻ khác. Đóng hướng dẫn, chọn phần chữ cần giữ và sao chép trước khi bỏ phần đang nhập.']
  if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Có thể ghi thêm “thịt heo xay” để dễ tìm lại.']
  if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
@@ -57,7 +57,7 @@ function currentTip(){
    ['Xem lại màu đã lưu',(p.result.manual?'Đây là màu bạn tự chọn. ':'Màu được lấy từ ảnh. Ảnh không lưu cùng phiếu. ')+'Bạn có thể tìm lại phiếu bằng mã trong Tủ của tôi trên trình duyệt này.']
  }
  if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu','Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
- return ['Đọc giấy thử thật','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
+ return ['Đọc giấy thử của bạn','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
 }
 // These hints share a fixed grid cell. Never rebuild the preview to show help.
 function inlineGuide(brief,more){
@@ -103,7 +103,7 @@ function help(opener){
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Lưu tạm”. Mở phần “Đang nhập” trong Tủ của tôi ở thẻ này trước khi đóng thẻ.']:
  $('.inventory')&&index<0?['Tìm bằng cách nào?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên dễ nhớ, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
- ['Màu này nói lên điều gì?','Màu ghi nhận chưa cho biết thực phẩm còn tươi hay an toàn để ăn. Hãy xem riêng hạn trên bao bì.'],
+ ['Màu này nói lên điều gì?','Freshleaf đang kiểm chứng bảng màu. Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không. Hãy xem riêng hạn trên bao bì.'],
  ['Phiếu đã lưu nằm ở đâu?','Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.'],
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]

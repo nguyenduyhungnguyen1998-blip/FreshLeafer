@@ -301,3 +301,12 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 .assist[aria-expanded=false]>:last-child,.assist[aria-expanded=true]>:first-child{visibility:hidden}
 .assist b{color:#086351;text-decoration:underline;text-underline-offset:2px}
 @media(max-height:660px){.read52 .assist{font-size:13px;line-height:1.35;margin-block:5px 8px}}
+
+/* 8A: distinguish the QR example from an entered code and keep the warning by the action. */
+.serialExample{display:block;font-size:13px;line-height:1.4;margin-top:5px;color:#516961}
+#codeInput #problem{margin:0;font-size:13px;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
+#codeInput .mainbutton{margin-top:0}
+.sampleEntry{padding:12px 0 0}
+.sampleEntry p{margin:0;font-size:14px}
+.colorLimit{margin-block:10px;background:#f1f5ec;color:#25473f;font-weight:600}
+.read52 .colorLimit{min-height:0;padding:7px 9px;font-size:12px;line-height:1.4;margin:6px 0 0}
