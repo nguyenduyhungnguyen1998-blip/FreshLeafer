@@ -125,7 +125,7 @@ function register(){
  <div class="double"><label class="dateField">Ngày mua<input id="buy" type="date" max="${iso(base)}" required value="${esc(x.bought)}"></label><label>Nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ chợ gần nhà"></label></div>
  <label>Bảo quản từ khi mua<select id="condition">${opt(conditions)}</select></label>
  <details class="extra" ${x.weight||x.exp?'open':''}><summary>Khối lượng, hạn nhãn (nếu có)</summary><div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên nhãn<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
- <div class="error" role="alert" id="problem"></div><button class="mainbutton">Kiểm tra thông tin</button>
+ <div class="error" role="alert" id="problem"></div><button type="submit" class="mainbutton"><span>Kiểm tra thông tin</span></button>
  <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const change=()=>{const [n,k]=catalog[+$('#which').value];$('#cover').style.backgroundPosition=(k%3)*50+'% '+(k>2?100:0)+'%';$('#meat').textContent=n}
  $('#which').value=x.type;$('#condition').value=x.storage;$('#which').onchange=change;change()

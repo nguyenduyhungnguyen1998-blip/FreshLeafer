@@ -194,3 +194,9 @@ header nav{flex-shrink:0}
  #paper label.dateField{flex:1.6 0 10.4em}
  .form select,.form input{height:auto;min-height:44px}
 }
+/* The press feedback must not shrink the submit hit area. */
+#paper .mainbutton,#activateForm .mainbutton{margin-top:0}
+#paper .mainbutton:active,#activateForm .mainbutton:active{transform:none}
+#paper .mainbutton span,#activateForm .mainbutton span{display:block;pointer-events:none;transition:transform .14s}
+html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .mainbutton:active span{transform:scale(.974)}
+#paper #problem,#activateForm #problem{margin:0;min-height:1.4em;font-size:13px;line-height:1.2;display:flex;align-items:center}

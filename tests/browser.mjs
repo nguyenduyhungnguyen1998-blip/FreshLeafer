@@ -104,6 +104,30 @@ async function run(){
   const result=await until(()=>evaluate("/^(PASS|FAIL)$/.test(document.title)&&document.title"),'regression '+w,35000)
   assert.equal(result,'PASS')
  }
+ // A synthetic .click() cannot catch the lost pointer-up at the edges of a scaled button.
+ for(const [w,h] of [[834,1112],[1366,768]]){
+  await viewport(w,h)
+  await open(base+'#FL-A6046431')
+  await evaluate('document.fonts.ready.then(()=>true)')
+  const top=()=>evaluate("$('#paper .mainbutton').getBoundingClientRect().top+scrollY")
+  await evaluate("$('.extra').open=true;$('#grams').value='0'")
+  const y0=await top()
+  await evaluate("$('#paper').requestSubmit()")
+  assert(await evaluate("!!$('#problem').textContent"))
+  assert(Math.abs(await top()-y0)<1,'error moved CTA')
+  await evaluate("$('#grams').value='350';$('#grams').dispatchEvent(new Event('input',{bubbles:true}))")
+  assert(Math.abs(await top()-y0)<1,'clearing error moved CTA')
+  for(const touch of [false,true]){
+   const [x,y]=await evaluate("(()=>{const b=$('#paper .mainbutton');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.left+2,r.top+r.height/2]})()")
+   const pointer=down=>touch?command('Input.dispatchTouchEvent',{type:down?'touchStart':'touchEnd',touchPoints:down?[{x,y,radiusX:1,radiusY:1}]:[]}):command('Input.dispatchMouseEvent',{type:down?'mousePressed':'mouseReleased',x,y,button:'left',buttons:down?1:0,clickCount:1})
+   await pointer(true);await pause(240)
+   assert(await evaluate("document.elementFromPoint("+x+","+y+")===$('#paper .mainbutton')"),'hit area changed')
+   await pointer(false)
+   await until(()=>evaluate("!!$('.review')"),'submit edge '+w+' touch='+touch)
+   await tap('change')
+  }
+  console.log('Stable submit, mouse and touch',w)
+ }
  await viewport(390,844)
  await open(base+'#FL-A04FF101')
  assert(await evaluate("!!$('#paper')&&!cameraSession"),'deep link')
