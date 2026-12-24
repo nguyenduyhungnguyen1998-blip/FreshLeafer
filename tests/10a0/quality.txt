@@ -1,0 +1,426 @@
+max vector error 4.9498977271467126e-05
+min separation 22.574921125074844
+Chromium 143.0.7499.0 manifest 98b72cfee8f150717a4fc478f9a7fa02d7f7fe367dab9d650f82173ec93b9530 unique RGBA 898
+G paired JPEG True 0.95 rejected [] flips 14 / 112 ['G35', 'G36', 'G44', 'G50', 'G51', 'G59', 'G96', 'G97', 'G104', 'G109', 'G110', 'G111', 'G112', 'G119'] diagnostic
+G paired JPEG True 0.85 rejected [] flips 14 / 112 ['G35', 'G36', 'G44', 'G50', 'G51', 'G59', 'G96', 'G97', 'G104', 'G109', 'G110', 'G111', 'G112', 'G119'] diagnostic
+G paired JPEG True 0.65 rejected [] flips 21 / 112 ['G35', 'G36', 'G44', 'G50', 'G51', 'G59', 'G63', 'G73', 'G96', 'G97', 'G104', 'G109', 'G110', 'G111', 'G112', 'G113', 'G119', 'G122', 'G130', 'G134', 'G142'] diagnostic
+G paired JPEG True 0.4 rejected [] flips 31 / 112 ['G4', 'G5', 'G6', 'G18', 'G28', 'G35', 'G36', 'G37', 'G38', 'G44', 'G50', 'G51', 'G52', 'G53', 'G59', 'G64', 'G65', 'G66', 'G96', 'G97', 'G104', 'G122', 'G124', 'G127', 'G128', 'G131', 'G134', 'G136', 'G139', 'G140', 'G143'] diagnostic
+G paired JPEG False 0.95 rejected [] flips 0 / 32 [] diagnostic
+G paired JPEG False 0.85 rejected [] flips 0 / 32 [] diagnostic
+G paired JPEG False 0.65 rejected [] flips 0 / 32 [] diagnostic
+G paired JPEG False 0.4 rejected [] flips 0 / 32 [] diagnostic
+Family | model | FRR V [Wilson %] | FAR R [Wilson %] | U accepted | DE00 p95 ref / origin | max E∞ ref | exact mismatch incl refusal | hue flips accepted vs raw
+A | 0 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+A | 1 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+A | 2 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+A | 3 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+A | 4 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+B | 0 | 0/144 [0.0,2.6] | — | 0/0 | 1.1533 | 1.1533 | 3 | 42 | 0/144
+B | 1 | 0/144 [0.0,2.6] | — | 0/0 | 1.1533 | 1.1533 | 3 | 60 | 0/144
+B | 2 | 0/144 [0.0,2.6] | — | 0/0 | 1.1633 | 1.1633 | 3 | 70 | 0/144
+B | 3 | 38/144 [19.9,34.1] | — | 0/0 | 1.1633 | 1.1633 | 3 | 96 | 0/106
+B | 4 | 0/144 [0.0,2.6] | — | 0/0 | 1.1533 | 1.1533 | 3 | 42 | 0/144
+C | 0 | 0/48 [0.0,7.4] | 48/48 [92.6,100.0] | 48/48 | 0.0 | 0.0 | 0 | 0 | 0/48
+C | 1 | 0/48 [0.0,7.4] | 48/48 [92.6,100.0] | 48/48 | 0.0 | 0.0 | 0 | 0 | 0/48
+C | 2 | 0/48 [0.0,7.4] | 48/48 [92.6,100.0] | 48/48 | 0.0 | 0.0 | 0 | 0 | 0/48
+C | 3 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 24/48 | 0.0 | 0.0 | 0 | 0 | 0/48
+C | 4 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 48/48 | 0.0 | 0.0 | 0 | 0 | 0/48
+D | 0 | 0/24 [0.0,13.8] | 72/72 [94.9,100.0] | 24/24 | 0.0 | 0.0 | 0 | 0 | 0/24
+D | 1 | 0/24 [0.0,13.8] | 72/72 [94.9,100.0] | 24/24 | 0.0 | 0.0 | 0 | 0 | 0/24
+D | 2 | 0/24 [0.0,13.8] | 72/72 [94.9,100.0] | 24/24 | 0.0 | 0.0 | 0 | 0 | 0/24
+D | 3 | 0/24 [0.0,13.8] | 0/72 [0.0,5.1] | 0/24 | 0.0 | 0.0 | 0 | 0 | 0/24
+D | 4 | 0/24 [0.0,13.8] | 0/72 [0.0,5.1] | 24/24 | 0.0 | 0.0 | 0 | 0 | 0/24
+E | 0 | 0/40 [0.0,8.8] | 0/80 [0.0,4.6] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/40
+E | 1 | 0/40 [0.0,8.8] | 0/80 [0.0,4.6] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/40
+E | 2 | 0/40 [0.0,8.8] | 0/80 [0.0,4.6] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/40
+E | 3 | 0/40 [0.0,8.8] | 0/80 [0.0,4.6] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/40
+E | 4 | 0/40 [0.0,8.8] | 0/80 [0.0,4.6] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/40
+F | 0 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/48
+F | 1 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/48
+F | 2 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/48
+F | 3 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/48
+F | 4 | 0/48 [0.0,7.4] | 0/48 [0.0,7.4] | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/48
+G | 0 | 0/144 [0.0,2.6] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/144
+G | 1 | 0/144 [0.0,2.6] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/144
+G | 2 | 0/144 [0.0,2.6] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/144
+G | 3 | 0/144 [0.0,2.6] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/144
+G | 4 | 0/144 [0.0,2.6] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/144
+G-edge | 0 | 0/112 [0.0,3.3] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/112
+G-edge | 1 | 0/112 [0.0,3.3] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/112
+G-edge | 2 | 0/112 [0.0,3.3] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/112
+G-edge | 3 | 0/112 [0.0,3.3] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/112
+G-edge | 4 | 0/112 [0.0,3.3] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/112
+G-stable | 0 | 0/32 [0.0,10.7] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/32
+G-stable | 1 | 0/32 [0.0,10.7] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/32
+G-stable | 2 | 0/32 [0.0,10.7] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/32
+G-stable | 3 | 0/32 [0.0,10.7] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/32
+G-stable | 4 | 0/32 [0.0,10.7] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/32
+H | 0 | 0/120 [-0.0,3.1] | — | 0/0 | 0.0 | 1.0213 | 0 | 81 | 0/120
+H | 1 | 0/120 [-0.0,3.1] | — | 0/0 | 0.0 | 1.0213 | 0 | 81 | 0/120
+H | 2 | 0/120 [-0.0,3.1] | — | 0/0 | 0.0 | 1.0213 | 0 | 81 | 0/120
+H | 3 | 0/120 [-0.0,3.1] | — | 0/0 | 0.0 | 1.0213 | 0 | 81 | 0/120
+H | 4 | 0/120 [-0.0,3.1] | — | 0/0 | 0.0 | 1.0213 | 0 | 81 | 0/120
+H-png | 0 | 0/20 [0.0,16.1] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/20
+H-png | 1 | 0/20 [0.0,16.1] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/20
+H-png | 2 | 0/20 [0.0,16.1] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/20
+H-png | 3 | 0/20 [0.0,16.1] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/20
+H-png | 4 | 0/20 [0.0,16.1] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/20
+H-jpeg85+ | 0 | 0/40 [0.0,8.8] | — | 0/0 | 0.0 | 0.5361 | 0 | 26 | 0/40
+H-jpeg85+ | 1 | 0/40 [0.0,8.8] | — | 0/0 | 0.0 | 0.5361 | 0 | 26 | 0/40
+H-jpeg85+ | 2 | 0/40 [0.0,8.8] | — | 0/0 | 0.0 | 0.5361 | 0 | 26 | 0/40
+H-jpeg85+ | 3 | 0/40 [0.0,8.8] | — | 0/0 | 0.0 | 0.5361 | 0 | 26 | 0/40
+H-jpeg85+ | 4 | 0/40 [0.0,8.8] | — | 0/0 | 0.0 | 0.5361 | 0 | 26 | 0/40
+I | 0 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+I | 1 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+I | 2 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+I | 3 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+I | 4 | 0/96 [0.0,3.8] | — | 0/0 | 0.0 | 0.0 | 0 | 0 | 0/96
+J | 0 | 0/40 [0.0,8.8] | 40/40 [91.2,100.0] | 40/40 | 1.4401 | 0.8724 | 2 | 27 | 0/40
+J | 1 | 0/40 [0.0,8.8] | 40/40 [91.2,100.0] | 40/40 | 1.9122 | 1.2675 | 3 | 27 | 0/40
+J | 2 | 0/40 [0.0,8.8] | 40/40 [91.2,100.0] | 40/40 | 1.802 | 1.255 | 3 | 27 | 0/40
+J | 3 | 0/40 [0.0,8.8] | 0/40 [0.0,8.8] | 0/40 | 1.9091 | 1.2484 | 3 | 27 | 0/40
+J | 4 | 0/40 [0.0,8.8] | 0/40 [0.0,8.8] | 40/40 | 1.4401 | 0.8724 | 2 | 27 | 0/40
+ALL | 0 | 0/800 [0.0,0.5] | 160/288 [49.8,61.2] | 112/112 | 0.9072 | 0.9072 | 3 | 150 | 0/800
+ALL | 1 | 0/800 [0.0,0.5] | 160/288 [49.8,61.2] | 112/112 | 0.9072 | 1.0703 | 3 | 168 | 0/800
+ALL | 2 | 0/800 [0.0,0.5] | 160/288 [49.8,61.2] | 112/112 | 0.9072 | 1.0703 | 3 | 178 | 0/800
+ALL | 3 | 38/800 [3.5,6.5] | 0/288 [0.0,1.3] | 24/112 | 1.0703 | 1.0703 | 3 | 204 | 0/762
+ALL | 4 | 0/800 [0.0,0.5] | 0/288 [0.0,1.3] | 112/112 | 0.9072 | 0.9072 | 3 | 150 | 0/800
+Failed goals [('B', 3, ['FRR']), ('C', 0, ['FAR']), ('C', 1, ['FAR']), ('C', 2, ['FAR']), ('D', 0, ['FAR']), ('D', 1, ['FAR']), ('D', 2, ['FAR']), ('J', 0, ['FAR']), ('J', 1, ['FAR']), ('J', 2, ['FAR']), ('ALL', 3, ['FRR+2pp'])]
+Per-ID losses and exploratory differences vs B0. V higher DE, new refusal, raw E∞/hue loss or R newly accepted. U has no correctness oracle.
+B0 2 #323335 #323235 DE-ref,Einf-ref,DE-raw,Einf-raw
+B0 3 #323335 None refused
+B2 3 #7CC140 None refused
+B4 2 #C6B24B #C6B24D DE-ref,Einf-ref,DE-raw,Einf-raw
+B6 3 #70A356 None refused
+B8 2 #BA9461 #BB9562 DE-ref,Einf-ref,DE-raw,Einf-raw
+B10 3 #64856C None refused
+B12 1 #AE7677 #AE7678 DE-ref,Einf-ref,DE-raw,Einf-raw
+B12 2 #AE7677 #AD7678 DE-ref,Einf-ref,DE-raw,Einf-raw
+B12 3 #AE7677 #AD7678 DE-ref,Einf-ref,DE-raw,Einf-raw
+B14 3 #586782 None refused
+B16 3 #A2588D #A3588D DE-ref,Einf-ref,DE-raw,Einf-raw
+B18 3 #4C4998 None refused
+B20 1 #963AA3 #963BA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B20 2 #963AA3 #953BA2 DE-ref,Einf-ref,DE-raw,Einf-raw
+B20 3 #963AA3 #963BA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B22 3 #40C8AE None refused
+B24 1 #333335 #333435 DE-ref,DE-raw
+B24 2 #333335 #333238 DE-ref,Einf-ref,DE-raw,Einf-raw
+B24 3 #333335 None refused
+B26 3 #7CC140 None refused
+B28 1 #C6B24B #C6B24A DE-ref,Einf-ref,DE-raw,Einf-raw
+B28 2 #C6B24B #C6B34B DE-ref,Einf-ref,DE-raw,Einf-raw
+B28 3 #C6B24B #C6B24C DE-ref,Einf-ref,DE-raw,Einf-raw
+B30 3 #70A356 None refused
+B32 1 #BA9461 #BA9460 DE-ref,Einf-ref,DE-raw,Einf-raw
+B32 2 #BA9461 #BB9362 DE-ref,Einf-ref,DE-raw,Einf-raw
+B32 3 #BA9461 #BA9460 DE-ref,Einf-ref,DE-raw,Einf-raw
+B34 3 #64856C None refused
+B36 1 #AE7677 #AE7577 DE-ref,Einf-ref,DE-raw,Einf-raw
+B36 2 #AE7677 #AD7777 DE-ref,Einf-ref,DE-raw,Einf-raw
+B36 3 #AE7677 #AE7577 DE-ref,Einf-ref,DE-raw,Einf-raw
+B38 3 #586782 None refused
+B40 2 #A2588C #A1598C DE-ref,DE-raw
+B42 3 #4C4998 None refused
+B44 2 #963AA3 #963BA4 DE-ref,Einf-ref,DE-raw,Einf-raw
+B46 3 #40C8AE None refused
+B48 1 #323335 #323336 DE-ref,Einf-ref,DE-raw,Einf-raw
+B48 2 #323335 #333337 DE-ref,Einf-ref,DE-raw,Einf-raw
+B48 3 #323335 #323336 DE-ref,Einf-ref,DE-raw,Einf-raw
+B50 3 #7CC140 None refused
+B52 1 #C6B24B #C6B14B DE-ref,Einf-ref,DE-raw,Einf-raw
+B52 2 #C6B24B #C6B14B DE-ref,Einf-ref,DE-raw,Einf-raw
+B52 3 #C6B24B #C6B34B DE-ref,Einf-ref,DE-raw,Einf-raw
+B54 3 #70A356 None refused
+B56 1 #BA9461 #B99461 DE-ref,Einf-ref,DE-raw,Einf-raw
+B56 2 #BA9461 #BB9462 DE-ref,Einf-ref,DE-raw,Einf-raw
+B56 3 #BA9461 #BB9461 DE-ref,Einf-ref,DE-raw,Einf-raw
+B58 3 #64856C None refused
+B60 2 #AE7677 #AC7576 DE-ref,Einf-ref,DE-raw,Einf-raw
+B62 3 #586782 None refused
+B64 1 #A2578D #A2578C DE-ref,DE-raw
+B64 2 #A2578D #A2578C DE-ref,DE-raw
+B66 3 #4C4998 None refused
+B68 1 #963AA3 #963BA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B68 2 #963AA3 #963BA4 DE-ref,Einf-ref,DE-raw,Einf-raw
+B68 3 #963AA3 #963BA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B70 3 #40C8AE None refused
+B72 1 #323334 #323333 DE-ref,Einf-ref,DE-raw,Einf-raw
+B72 2 #323334 #323333 DE-ref,Einf-ref,DE-raw,Einf-raw
+B72 3 #323334 #323333 DE-ref,Einf-ref,DE-raw,Einf-raw
+B74 3 #7CC140 None refused
+B76 2 #C6B24B #C6B24A DE-ref,Einf-ref,DE-raw,Einf-raw
+B78 3 #70A356 None refused
+B80 1 #BA9461 #BA9460 DE-ref,Einf-ref,DE-raw,Einf-raw
+B80 2 #BA9461 #B99262 DE-ref,Einf-ref,DE-raw,Einf-raw
+B80 3 #BA9461 #B99461 DE-ref,Einf-ref,DE-raw,Einf-raw
+B82 3 #64856C None refused
+B84 1 #AE7677 #AE7777 DE-ref,Einf-ref,DE-raw,Einf-raw
+B84 2 #AE7677 #AD7778 DE-ref,Einf-ref,DE-raw,Einf-raw
+B84 3 #AE7677 #AE7676 DE-ref,Einf-ref,DE-raw,Einf-raw
+B86 3 #586782 None refused
+B88 2 #A2588D #A2588C DE-ref,Einf-ref,DE-raw,Einf-raw
+B90 3 #4C4998 None refused
+B92 2 #963AA3 #953AA2 DE-ref,Einf-ref,DE-raw,Einf-raw
+B94 3 #40C8AE None refused
+B96 1 #323335 #323336 DE-ref,Einf-ref,DE-raw,Einf-raw
+B96 2 #323335 #313336 DE-ref,Einf-ref,DE-raw,Einf-raw
+B96 3 #323335 #323334 DE-ref,Einf-ref,DE-raw,Einf-raw
+B98 3 #7CC140 None refused
+B100 1 #C6B24B #C6B34B DE-ref,Einf-ref,DE-raw,Einf-raw
+B100 2 #C6B24B #C5B349 DE-ref,Einf-ref,DE-raw,Einf-raw
+B100 3 #C6B24B #C6B34B DE-ref,Einf-ref,DE-raw,Einf-raw
+B102 3 #70A356 None refused
+B104 1 #BA9460 #BA9560 DE-ref,DE-raw
+B104 2 #BA9460 #B8935E DE-ref,Einf-ref,DE-raw,Einf-raw
+B104 3 #BA9460 #BB9461 DE-ref,DE-raw
+B106 3 #64856C None refused
+B108 1 #AE7677 #AE7676 DE-ref,Einf-ref,DE-raw,Einf-raw
+B108 2 #AE7677 #B07678 DE-ref,Einf-ref,DE-raw,Einf-raw
+B108 3 #AE7677 #AF7677 DE-ref,Einf-ref,DE-raw,Einf-raw
+B110 3 #586782 None refused
+B112 1 #A2588D #A3588D DE-ref,Einf-ref,DE-raw,Einf-raw
+B112 2 #A2588D #A2578C DE-ref,Einf-ref,DE-raw,Einf-raw
+B112 3 #A2588D #A3588D DE-ref,Einf-ref,DE-raw,Einf-raw
+B114 3 #4C4998 None refused
+B116 1 #963AA3 #963BA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B116 2 #963AA3 #983CA4 DE-ref,Einf-ref,DE-raw,Einf-raw
+B116 3 #963AA3 #9639A3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B118 3 #40C8AE None refused
+B120 2 #323335 #343234 DE-ref,Einf-ref,DE-raw,Einf-raw
+B122 3 #7CC140 None refused
+B126 3 #70A356 None refused
+B128 1 #BA9461 #BA9462 DE-ref,Einf-ref,DE-raw,Einf-raw
+B128 2 #BA9461 #BA9361 DE-ref,Einf-ref,DE-raw,Einf-raw
+B128 3 #BA9461 #BA9361 DE-ref,Einf-ref,DE-raw,Einf-raw
+B130 3 #64856C None refused
+B132 1 #AE7677 #AE7777 DE-ref,Einf-ref,DE-raw,Einf-raw
+B132 2 #AE7677 #AD7775 DE-ref,Einf-ref,DE-raw,Einf-raw
+B132 3 #AE7677 #AD7678 DE-ref,Einf-ref,DE-raw,Einf-raw
+B134 3 #586782 None refused
+B136 1 #A1588D #A1588E DE-ref,DE-raw
+B136 2 #A1588D #A1588E DE-ref,DE-raw
+B136 3 #A1588D #A1578D DE-ref,DE-raw
+B138 3 #4C4998 None refused
+B140 2 #963AA3 #973AA3 DE-ref,Einf-ref,DE-raw,Einf-raw
+B142 3 #40C8AE None refused
+C3 3 #AE7C7C None U-change
+C9 3 #AF7D7D None U-change
+C15 3 #B07E7E None U-change
+C21 3 #B17F7F None U-change
+C27 3 #B28080 None U-change
+C33 3 #B38181 None U-change
+C39 3 #B48282 None U-change
+C45 3 #B58383 None U-change
+C51 3 #AE7C7C None U-change
+C57 3 #AF7D7D None U-change
+C63 3 #B07E7E None U-change
+C69 3 #B17F7F None U-change
+C75 3 #B28080 None U-change
+C81 3 #B38181 None U-change
+C87 3 #B48282 None U-change
+C93 3 #B58383 None U-change
+C99 3 #AE7C7C None U-change
+C105 3 #AF7D7D None U-change
+C111 3 #B07E7E None U-change
+C117 3 #B17F7F None U-change
+C123 3 #B28080 None U-change
+C129 3 #B38181 None U-change
+C135 3 #B48282 None U-change
+C141 3 #B58383 None U-change
+D1 3 #7CAE7C None U-change
+D6 3 #AF7D7D None U-change
+D11 3 #7E7EB0 None U-change
+D16 3 #7FB17F None U-change
+D21 3 #B28080 None U-change
+D26 3 #8181B3 None U-change
+D31 3 #82B482 None U-change
+D36 3 #B58383 None U-change
+D41 3 #7C7CAE None U-change
+D46 3 #7DAF7D None U-change
+D51 3 #B07E7E None U-change
+D56 3 #7F7FB1 None U-change
+D61 3 #80B280 None U-change
+D66 3 #B38181 None U-change
+D71 3 #8282B4 None U-change
+D76 3 #83B583 None U-change
+D81 3 #AE7C7C None U-change
+D86 3 #7D7DAF None U-change
+D91 3 #7EB07E None U-change
+D96 3 #B17F7F None U-change
+D101 3 #8080B2 None U-change
+D106 3 #81B381 None U-change
+D111 3 #B48282 None U-change
+D116 3 #8383B5 None U-change
+J0 1 #AB7A7C #AB7A7D DE-ref,Einf-ref,DE-raw,Einf-raw
+J0 3 #AB7A7C #AB797C DE-ref,DE-raw
+J2 1 #A97B7B #AA797C U-change
+J2 2 #A97B7B #AA797C U-change
+J2 3 #A97B7B None U-change
+J3 1 #7AAB79 #7AAC79 DE-ref
+J3 2 #7AAB79 #7AAC79 DE-ref
+J3 3 #7AAB79 #7AAC79 DE-ref
+J5 1 #79AA7B #7AAA7A U-change
+J5 2 #79AA7B #7AAA7A U-change
+J5 3 #79AA7B None U-change
+J8 1 #7A7AAA #797AAA U-change
+J8 2 #7A7AAA #7A7AAC U-change
+J8 3 #7A7AAA None U-change
+J9 1 #AC7B7D #AC7B7E DE-ref,Einf-ref,DE-raw,Einf-raw
+J9 3 #AC7B7D #AD7B7E DE-ref,Einf-ref,DE-raw,Einf-raw
+J11 1 #AB7C7C #AB7A7D U-change
+J11 2 #AB7C7C #AB7A7D U-change
+J11 3 #AB7C7C None U-change
+J14 1 #7BAB7C #7BAB7B U-change
+J14 2 #7BAB7C #7BAB7B U-change
+J14 3 #7BAB7C None U-change
+J17 1 #7B7BAB #7A7BAB U-change
+J17 2 #7B7BAB #7B7BAD U-change
+J17 3 #7B7BAB None U-change
+J18 1 #AD7C7E #AD7C7F DE-ref,Einf-ref,DE-raw,Einf-raw
+J18 2 #AD7C7E #AD7B7E DE-ref,DE-raw
+J18 3 #AD7C7E #AE7C7F DE-ref,Einf-ref,DE-raw,Einf-raw
+J20 1 #AB7C7C #AB7A7D U-change
+J20 2 #AB7C7C #AC7B7E U-change
+J20 3 #AB7C7C None U-change
+J23 1 #7BAC7D #7CAC7C U-change
+J23 2 #7BAC7D #7CAC7C U-change
+J23 3 #7BAC7D None U-change
+J26 1 #7C7CAB #7C7DAB U-change
+J26 2 #7C7CAB #7C7CAE U-change
+J26 3 #7C7CAB None U-change
+J27 1 #AE7D7F #AE7C7F DE-ref,DE-raw
+J27 2 #AE7D7F #AD7C7F DE-ref,DE-raw
+J27 3 #AE7D7F #AE7C7F DE-ref,DE-raw
+J29 1 #AC7D7E #AD7C7F U-change
+J29 2 #AC7D7E #AD7C7F U-change
+J29 3 #AC7D7E None U-change
+J32 1 #7CAD7D #7DAD7D U-change
+J32 2 #7CAD7D #7DAD7D U-change
+J32 3 #7CAD7D None U-change
+J35 1 #7D7DAD #7C7DAD U-change
+J35 2 #7D7DAD #7D7DAF U-change
+J35 3 #7D7DAD None U-change
+J36 1 #AF7E80 #AF7D80 DE-ref,DE-raw
+J36 3 #AF7E80 #B07E81 DE-ref,Einf-ref,DE-raw,Einf-raw
+J38 1 #AE7F7F #AE7D80 U-change
+J38 2 #AE7F7F #AE7D80 U-change
+J38 3 #AE7F7F None U-change
+J41 1 #7DAE7F #7EAE7E U-change
+J41 2 #7DAE7F #7DAF7E U-change
+J41 3 #7DAE7F None U-change
+J44 1 #7E7EAE #7D7EAE U-change
+J44 2 #7E7EAE #7E7EB0 U-change
+J44 3 #7E7EAE None U-change
+J45 1 #B07F80 #B17F80 DE-ref,Einf-ref
+J45 2 #B07F80 #B08080 DE-raw
+J45 3 #B07F80 #B07E81 DE-ref,Einf-ref,DE-raw,Einf-raw
+J47 1 #AE7F7F #AE7D80 U-change
+J47 2 #AE7F7F #AF7E81 U-change
+J47 3 #AE7F7F None U-change
+J48 1 #7FB07D #7EB07D DE-ref
+J50 1 #7EAF80 #7FAF7F U-change
+J50 2 #7EAF80 #7FAF7F U-change
+J50 3 #7EAF80 None U-change
+J53 1 #7F7FAF #7E7FAF U-change
+J53 2 #7F7FAF #7F7FB1 U-change
+J53 3 #7F7FAF None U-change
+J54 1 #B18082 #B17F82 DE-ref,DE-raw
+J54 2 #B18082 #B18083 DE-ref,Einf-ref,DE-raw,Einf-raw
+J54 3 #B18082 #B28083 DE-ref,Einf-ref,DE-raw,Einf-raw
+J56 1 #AF8081 #B07F82 U-change
+J56 2 #AF8081 #AF7E81 U-change
+J56 3 #AF8081 None U-change
+J59 1 #80B081 #80B080 U-change
+J59 2 #80B081 #80B080 U-change
+J59 3 #80B081 None U-change
+J62 1 #8080B0 #7F80B0 U-change
+J62 2 #8080B0 #8080B2 U-change
+J62 3 #8080B0 None U-change
+J63 1 #B28183 #B28083 DE-ref,DE-raw
+J63 3 #B28183 #B28083 DE-ref,DE-raw
+J65 1 #B18282 #B18083 U-change
+J65 2 #B18282 #B18083 U-change
+J65 3 #B18282 None U-change
+J66 1 #81B280 #81B380 DE-ref
+J66 2 #81B280 #81B380 DE-ref
+J66 3 #81B280 #81B380 DE-ref
+J68 1 #80B182 #81B181 U-change
+J68 2 #80B182 #80B281 U-change
+J68 3 #80B182 None U-change
+J71 1 #8181B1 #8081B1 U-change
+J71 2 #8181B1 #8181B3 U-change
+J71 3 #8181B1 None U-change
+J72 1 #B38284 #B38285 DE-ref,Einf-ref,DE-raw,Einf-raw
+J72 3 #B38284 #B48285 DE-ref,Einf-ref,DE-raw,Einf-raw
+J74 1 #B18383 #B28184 U-change
+J74 2 #B18383 #B28184 U-change
+J74 3 #B18383 None U-change
+J75 1 #82B381 #82B481 DE-ref
+J75 2 #82B381 #82B481 DE-ref
+J75 3 #82B381 #82B481 DE-ref
+J77 1 #81B282 #82B282 U-change
+J77 2 #81B282 #82B282 U-change
+J77 3 #81B282 None U-change
+J80 1 #8281B2 #8181B3 U-change
+J80 2 #8281B2 #8282B4 U-change
+J80 3 #8281B2 None U-change
+J81 1 #B48385 #B48386 DE-ref,Einf-ref,DE-raw,Einf-raw
+J81 2 #B48385 #B48285 DE-ref,DE-raw
+J81 3 #B48385 #B48285 DE-ref,DE-raw
+J83 1 #B28483 #B38285 U-change
+J83 2 #B28483 #B38285 U-change
+J83 3 #B28483 None U-change
+J86 1 #83B384 #83B383 U-change
+J86 2 #83B384 #83B383 U-change
+J86 3 #83B384 None U-change
+J89 1 #8383B3 #8283B3 U-change
+J89 2 #8383B3 #8383B5 U-change
+J89 3 #8383B3 None U-change
+J90 1 #B58486 #B58487 DE-ref,Einf-ref,DE-raw,Einf-raw
+J90 2 #B58486 #B58487 DE-ref,Einf-ref,DE-raw,Einf-raw
+J90 3 #B58486 #B68487 DE-ref,Einf-ref,DE-raw,Einf-raw
+J92 1 #B38484 #B38285 U-change
+J92 2 #B38484 #B48386 U-change
+J92 3 #B38484 None U-change
+J95 1 #83B485 #84B484 U-change
+J95 2 #83B485 #84B484 U-change
+J95 3 #83B485 None U-change
+J98 1 #8484B4 #8384B4 U-change
+J98 2 #8484B4 #8484B6 U-change
+J98 3 #8484B4 None U-change
+J99 1 #B68587 #B68487 DE-ref,DE-raw
+J99 3 #B68587 #B78588 DE-ref,Einf-ref,DE-raw,Einf-raw
+J101 1 #B48686 #B58487 U-change
+J101 2 #B48686 #B58487 U-change
+J101 3 #B48686 None U-change
+J102 1 #85B684 #85B784 DE-ref
+J102 2 #85B684 #85B784 DE-ref
+J102 3 #85B684 #85B784 DE-ref
+J104 1 #85B586 #85B585 U-change
+J104 2 #85B586 #85B585 U-change
+J104 3 #85B586 None U-change
+J107 1 #8585B5 #8485B5 U-change
+J107 2 #8585B5 #8585B7 U-change
+J107 3 #8585B5 None U-change
+J108 1 #B78688 #B78588 DE-ref,Einf-ref,DE-raw
+J108 3 #B78688 #B88689 DE-ref,DE-raw,Einf-raw
+J110 1 #B68787 #B68588 U-change
+J110 2 #B68787 #B68588 U-change
+J110 3 #B68787 None U-change
+J111 1 #86B785 #86B885 DE-ref
+J111 2 #86B785 #86B885 DE-ref
+J111 3 #86B785 #86B885 DE-ref
+J113 1 #85B687 #85B786 U-change
+J113 2 #85B687 #85B786 U-change
+J113 3 #85B687 None U-change
+J116 1 #8686B6 #8586B6 U-change
+J116 2 #8686B6 #8686B8 U-change
+J116 3 #8686B6 None U-change
+J117 1 #B88789 #B88689 DE-ref,DE-raw
+J117 2 #B88789 #B8878A DE-ref,Einf-ref,DE-raw,Einf-raw
+J117 3 #B88789 #B9878A DE-ref,Einf-ref,DE-raw,Einf-raw
+J119 1 #B68787 #B68588 U-change
+J119 2 #B68787 #B78689 U-change
+J119 3 #B68787 None U-change
+Loss rows including U 336

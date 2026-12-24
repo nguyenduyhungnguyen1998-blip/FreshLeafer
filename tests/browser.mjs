@@ -10,7 +10,7 @@ import {createServer} from 'node:http'
 import {once} from 'node:events'
 
 const folder=mkdtempSync(join(tmpdir(),'freshleaf-ci-'))
-const offline='dist/Freshleaf-8A.html'
+const offline='dist/Freshleaf-8B1b.html'
 const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',woff:'font/woff'}
 let sampleResponse='normal'
 const server=createServer((req,res)=>{
@@ -78,6 +78,7 @@ async function run(){
  const prebuilt=readFileSync(offline,'utf8')
  assert(!/<script src=|<link rel="stylesheet"/.test(prebuilt),'standalone assets')
  assert(!prebuilt.includes('exerciseCamera()'),'test isolation')
+ assert(!/models10|dev10\(|retry10\(/.test(prebuilt),'10A0 isolation')
  let port=process.env.LOCAL_QT_CDP
  if(process.env.CI)assert(!port,'CI must launch its own browser')
  if(!port){
@@ -104,6 +105,101 @@ async function run(){
  })
  await command('Page.enable')
  await command('Runtime.enable')
+ // Distinct loopback ports isolate cookies, records and session drafts.
+ const colors=createServer(server.listeners('request')[0])
+ try{
+  colors.listen(0,'127.0.0.1');await once(colors,'listening')
+  const url='http://127.0.0.1:'+colors.address().port+'/#tu'
+  const fixtures=readFileSync('tests/provenance.js','utf8')
+  await viewport(390,844);await open(url)
+  assert(await evaluate(fixtures+'\nseedColors()'))
+  await open(url)
+  console.log('8B1b sources',await evaluate(fixtures+'\ncheckColors()'))
+  for(const [w,h] of [[320,568],[390,844]]){
+   await viewport(w,h)
+   await open(url.replace('#tu','#FL-8C0300'+(w===320?'10':'20')))
+   await evaluate(fixtures+'\ntrue')
+   await evaluate("$('#paper').requestSubmit()");await tap('bind')
+   const read10=name=>readFileSync('tests/10a0/'+name+'.js','utf8')
+   await evaluate(read10('acceptance')+'\ntrue')
+   if(w===320){
+    const count=await evaluate(read10('dev')+'\nparity10(('+read10('b0')+'))')
+    assert.equal(count,1200)
+    console.log('10A0 production decisions and HEX unchanged',count)
+   }
+   const originalLevel=await evaluate('prefs.level')
+   for(const os of ['no-preference','reduce']){
+    await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})
+    await evaluate("prefs.level='full';applyMotion()")
+    console.log('10A0 replacement, retry, focus, scroll and CTA/tray bottom',w,await evaluate('retry10()'))
+    const enter10=async()=>{
+     for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13})
+    }
+    assert(await evaluate("document.activeElement===$('#aim .sourcePhoto')"))
+    await enter10()
+    assert(await evaluate(`(()=>{
+     const b=$('[data-act=takeColor]')
+     b.focus();b.scrollIntoView({block:'nearest',behavior:'instant'})
+     return candidate==='#488ABA'&&!b.disabled&&document.activeElement===b
+    })()`))
+    await evaluate("observeDecision()")
+    await enter10()
+    await until(()=>evaluate("!!$('.sealNotice')"),'10A0 Enter preview')
+    await until(()=>evaluate("!document.body.classList.contains('inflight')&&!stopFlight"),'8B2a photo flight finished',1500)
+    assert(await evaluate("measurement==='#488ABA'&&!packages[index].result&&checkWarning()>0"))
+    await until(()=>evaluate('window.decisionDone'),'sampled photo decision frames',2500)
+    const frames=await evaluate('window.decisionTrace')
+    const moving=frames.filter(f=>f.flying).length
+    assert(frames.length>=2&&frames.some(f=>!f.flying),'missing settled decision')
+    assert.equal(moving>0,os==='no-preference','normal flight / OS override')
+    for(const f of frames){
+     assert.deepEqual(f.visible,[0,1,2],'warnings and CTA in viewport '+w+' '+JSON.stringify(f))
+     assert.deepEqual(f.misses,[],'decision occluded '+w+' '+JSON.stringify(f))
+     assert(f.shift<=.5,'decision moved '+w+' '+JSON.stringify(f))
+    }
+    console.log('8B2a decision hit tests',w,os,frames.length,'frames',moving,'in motion')
+    await tap('start')
+   }
+   await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
+   await evaluate('prefs.level='+JSON.stringify(originalLevel)+';applyMotion()')
+   await tap('manual');await tap('pick2');await tap('confirm')
+   console.log('8B1b visible warning manual',w,await evaluate('checkWarning()'))
+   await tap('start')
+   for(const portrait of [false,true]){
+    console.log('8B1b ROI error px',w,portrait,await evaluate('previewPhoto('+portrait+')'))
+    console.log('8B1b visible warning photo',w,await evaluate('checkWarning()'))
+    await viewport(768,1024);await pause(110);await evaluate('checkROI()')
+    await viewport(w,h);await pause(110);await evaluate('checkROI()')
+    if(!portrait)await tap('start')
+   }
+   assert(await evaluate('failedWrite()'))
+   console.log('8B1b temporary, drawer code OK',w)
+  }
+ }finally{colors.close()}
+ const isolated=[]
+ try{
+  await viewport(320,568)
+  for(let n=0;n<3;n++){
+   const host=createServer(server.listeners('request')[0])
+   isolated.push(host);host.listen(0,'127.0.0.1');await once(host,'listening')
+   await open('http://127.0.0.1:'+host.address().port+'/#'+(n===0?'FL-8B100000':'tu'))
+   console.log('8B1a direct/QR/typed',await evaluate(readFileSync('tests/routes.js','utf8')+'\nroutes('+n+')'))
+  }
+ }finally{for(const host of isolated)host.close()}
+ // Open the actual menu from a cold shelf and direct sample links.
+ for(const w of [320,390,768,1366]){
+  await viewport(w,w===320?568:768)
+  for(const page of ['tu','FL-01','FL-07']){
+   await open(base+'#'+page)
+   await tap('examples')
+   assert(await evaluate(`document.activeElement===overlay.querySelector('button')&&
+    document.activeElement.dataset.act==='link:FL-01'&&
+    [...overlay.querySelectorAll('button')].pop().dataset.act==='customer'`),'sample menu order '+w+' '+page)
+   await tap('customer')
+   assert(await evaluate("state()==='home'&&!!$('#serial')&&!overlay.firstChild"),'secondary real entry '+page)
+  }
+  console.log('8B1a sample first, secondary real exit',w)
+ }
  const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
  for(const [w,h] of sizes){
   await viewport(w,h)
@@ -144,7 +240,7 @@ async function run(){
      await command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1})
      await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1})
     }
-    await tap('help')
+    await tap('settings')
     assert(await evaluate("$('#motionNote').textContent.includes("+JSON.stringify(os==='reduce'?'Máy đang bật giảm chuyển động':level==='lite'?'Đã giảm hiệu ứng':level==='full'?'Đã bật hiệu ứng':'Chế độ tự động')+")"),'motion note '+os+' '+level)
     await tap('cancel')
     await tap('quickScan')
@@ -167,6 +263,9 @@ async function run(){
   await evaluate('document.fonts.ready.then(()=>true)')
   const position=()=>evaluate("(()=>{const r=$('#codeInput .mainbutton').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY]})()")
   const before=await position()
+  const targets=await evaluate("['[data-act=liveQR]','#serial','#codeInput button'].map(s=>{const r=$(s).getBoundingClientRect();return [r.top,r.height,r.bottom]})")
+  console.log('8B1a QR targets',w,JSON.stringify(targets))
+  assert(targets.every(([y,height,end])=>y>=0&&height>=48&&end<=h),'QR targets visible '+w)
   for(const [value,word] of [['','chưa nhập'],['FL-01','mã mẫu'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã mẫu'],['bad','chưa đúng']]){
    await evaluate("$('#serial').value="+JSON.stringify(value)+";$('#codeInput').requestSubmit()")
    assert(await evaluate("$('#problem').textContent.includes("+JSON.stringify(word)+")&&$('#serial').getAttribute('aria-invalid')==='true'"),'QR error '+w+' '+value)

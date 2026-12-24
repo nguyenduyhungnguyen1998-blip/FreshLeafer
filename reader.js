@@ -43,9 +43,15 @@ function extractColor(pixels){
   for(let k=0;k<3;k++)channels[k].push(pixels[j+k])
  }
  const n=channels[0].length
- if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18)return {error:'Chỗ này quá sáng, quá tối hoặc không rõ màu. Kéo vòng sang chỗ khác hoặc đổi ảnh.'}
+ if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18){
+  if(n<25)return {reason:'count',error:'Quá ít điểm màu. Kéo vòng vào giữa ô hoặc đổi ảnh.'}
+  if(n<pixels.length*.20)return {reason:'fraction',error:'Vùng này có phần trong suốt. Kéo vòng sang phần có màu.'}
+  if(white>n*.18&&black>n*.18)return {reason:'both',error:'Có cả vùng rất sáng và rất tối. Chọn chỗ sáng đều hơn.'}
+  if(white>n*.18)return {reason:'bright',error:'Vùng này rất sáng. Kéo vòng sang chỗ ít sáng hơn.'}
+  return {reason:'dark',error:'Vùng này rất tối. Chọn chỗ sáng hơn hoặc chụp lại.'}
+ }
  channels.forEach(a=>a.sort((a,b)=>a-b))
- if(channels.some(a=>a[Math.floor(n*.9)]-a[Math.floor(n*.1)]>55))return {error:'Chỗ này có nhiều màu. Hãy chạm vào giữa ô đổi màu, tránh viền và chữ.'}
+ if(channels.some(a=>a[Math.floor(n*.9)]-a[Math.floor(n*.1)]>55))return {reason:'spread',error:'Chỗ này có nhiều màu. Hãy chạm vào giữa ô đổi màu, tránh viền và chữ.'}
  return {hex:'#'+channels.map(a=>a[Math.floor(n/2)].toString(16).padStart(2,'0')).join('').toUpperCase()}
 }
 function readImage(file){
@@ -58,7 +64,7 @@ function readImage(file){
   revokePhoto=null
   const text=reason+' Hãy chọn JPEG, PNG hoặc WebP, tối đa 16 MB.'
   if(previous){
-   $('#observed').textContent='Chưa mở được ảnh mới. Chạm lại ảnh cũ hoặc đổi ảnh (JPEG, PNG, WebP đến 16 MB).'
+   $('#observed').textContent=reason+' Chạm lại ảnh cũ hoặc đổi ảnh.'
    $('#observed').classList.add('invalid')
    $('[data-act="takeColor"]').disabled=true
    return
@@ -180,6 +186,7 @@ function takeColor(e){
  if(!lightMode()&&prefs.buzz&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(30)}catch{}
  timer=setTimeout(()=>{
   const box=canvas.getBoundingClientRect(),point=ring.getBoundingClientRect()
+  canvas.selection={left:ring.style.left,top:ring.style.top,width:ring.style.width,height:ring.style.height}
   activePhoto=canvas;measurement=candidate
   result(0,'Ảnh của bạn')
   flyPhoto(box,point)
@@ -194,7 +201,13 @@ function mountPhoto(){
  activePhoto.setAttribute('aria-label','Ảnh vừa chọn · chỉ xem trước')
  activePhoto.onpointerdown=activePhoto.onpointermove=activePhoto.onpointerup=activePhoto.onclick=activePhoto.onkeydown=null
  activePhoto.onpointercancel=null
- holder.textContent='';holder.appendChild(activePhoto)
+ const preview=document.createElement('div')
+ preview.className='roiPreview'
+ preview.style.setProperty('--ratio',activePhoto.width/activePhoto.height)
+ const marker=document.createElement('span')
+ Object.assign(marker.style,activePhoto.selection)
+ preview.append(activePhoto,marker)
+ holder.textContent='';holder.appendChild(preview)
 }
 function flyPhoto(box,point){
  const photo=activePhoto,chip=$('.resultcard i'),row=$('.comparison .on')
