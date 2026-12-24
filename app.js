@@ -51,6 +51,7 @@ function dismiss(){
  closePop()
 }
 function closePop(){
+ if($('.guide,.assist[aria-expanded=true]'))releaseGuide()
  stopCamera()
  discardPhoto()
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
@@ -59,6 +60,7 @@ function closePop(){
  showConflict()
 }
 function pop(html){
+ if($('.assist[aria-expanded=true]'))releaseGuide()
  stopCamera()
  endMotion()
  if(!overlay.firstChild)returning=document.activeElement
@@ -214,6 +216,7 @@ document.addEventListener('click',e=>{
   else $('#serial').focus()
   return
  }
+ if(a==='hint')return toggleHint(b)
  if(cameraAction(a))return
  if(a==='customer'){addOrigin=personal?'my':'tu';go('home');return}
  if(a==='exitAdd'){go(addOrigin);return}
@@ -264,7 +267,12 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{
  const m=overlay.firstChild||$('.detail16');if(!m)return
- if(e.key==='Escape'){e.preventDefault();if(overlay.firstChild)dismiss();else back()}
+ if(e.key==='Escape'){e.preventDefault()
+  const hint=$('.assist[aria-expanded=true]')
+  if(hint)toggleHint(hint)
+  else if(overlay.firstChild)dismiss()
+  else back()
+ }
  if(e.key==='Tab'){
  const bs=Array.from(m.querySelectorAll('button:not([disabled]),video[tabindex],input,select,summary,canvas,a[href]')).filter(b=>b.offsetWidth>0)
  const i=bs.indexOf(document.activeElement)

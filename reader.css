@@ -293,5 +293,11 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 @media(max-width:460px){
  header .help,.drawerGuide{font-size:12px;padding-inline:6px}
  header nav button{font-size:12px;padding-inline:5px}
- header svg{flex-shrink:1}
+ header svg{flex-shrink:1;margin-right:5px}
 }
+/* Keep the lens, live feed and controls stationary when the hint changes. */
+.popup button.assist{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;align-items:center;width:100%;padding:0;min-height:44px;background:none;font-weight:400;transform:none}
+.assist>span{grid-area:1/1}
+.assist[aria-expanded=false]>:last-child,.assist[aria-expanded=true]>:first-child{visibility:hidden}
+.assist b{color:#086351;text-decoration:underline;text-underline-offset:2px}
+@media(max-height:660px){.read52 .assist{font-size:13px;line-height:1.35;margin-block:5px 8px}}

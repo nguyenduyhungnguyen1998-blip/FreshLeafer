@@ -47,7 +47,7 @@ async function openCamera(qr=false){
  pop('<div role="dialog" aria-modal="true" aria-labelledby="liveTitle" class="popup live">'+
  '<h2 id="liveTitle">'+(qr?'Quét mã QR trên giấy thử':'Chụp ô đổi màu')+'</h2>'+
  '<div class="finder"><video muted autoplay playsinline aria-label="Hình trực tiếp từ camera"></video></div>'+
- '<p class="muted" id="liveHint" role="status">Hãy cho phép Freshleaf dùng camera…</p>'+
+ inlineGuide('<span id="liveHint" role="status">Cho phép Freshleaf dùng camera để tiếp tục.</span>',qr?'Đặt một mã vào khung. Nếu chưa quét được, nhập mã in dưới mã QR.':'Giữ ô đổi màu trong khung. Nếu bị lóa, đổi góc chụp hoặc chọn ảnh có sẵn.')+
  (qr?'':'<button class="mainbutton" data-act="shutter" disabled>Chụp ảnh</button>')+alt+btn('cancel','Hủy','textbtn')+'</div>')
  const s=cameraSession={qr,video:$('.live video'),hint:$('#liveHint'),code:tag}
  const v=s.video
@@ -74,7 +74,7 @@ async function openCamera(qr=false){
   v.onloadeddata=()=>{
    if(cameraSession!==s||s.ready)return
    clearTimeout(s.timeout);s.ready=true
-   s.hint.textContent=qr?'Đưa mã QR trên giấy thử vào khung.':'Giữ máy ổn định, tránh bóng và ánh sáng chói.'
+   s.hint.textContent=qr?'Đưa mã QR trên giấy thử vào khung.':'Chụp rõ ô đổi màu. Tránh bóng và chỗ lóa.'
    if(qr)scanLabel(s)
    else $('[data-act=shutter]').disabled=false
   }

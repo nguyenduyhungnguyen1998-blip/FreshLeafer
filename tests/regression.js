@@ -3,12 +3,29 @@ let assertions=0,failures=0
 function ok(x,t){assertions++;if(!x){console.error('FAIL '+t);failures++}}
 function fit(t){ok(document.body.scrollWidth<=innerWidth&&(!$('.detail16')||$('.detail16').clientWidth>=$('.detail16').scrollWidth)&&(!$('table')||$('table').offsetWidth<=$('.inventory').clientWidth+1),t+' width')}
 function checkform(){ $('#activateForm').dispatchEvent(new Event('submit',{cancelable:true})) }
+async function checkGuide(text,close='cancel'){
+ const opener=$('.drawerGuide')||$('header .help')
+ const data=()=>JSON.stringify([state(),mode,selected,tag,query,filter,group,day,drafts,packages,foods,measurement])
+ const before=data(),oldPhoto=activePhoto
+ opener.click()
+ const guide=$('.guide')
+ ok(guide?.querySelector('details[open]')?.textContent.includes(text),'relevant guide '+text)
+ ok(guide.contains(document.activeElement)&&guide.scrollWidth<=guide.clientWidth,'focus and fit '+text)
+ if(close==='back')history.back()
+ else if(close==='escape')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+ else click('cancel')
+ for(let n=0;guideURL&&n<60;n++)await sleep(20)
+ ok(!guideURL&&!overlay.firstChild&&document.activeElement===opener,'return focus '+text)
+ ok(data()===before&&oldPhoto===activePhoto,'no data change '+text)
+}
 ;(async()=>{
 await document.fonts.ready;
 prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
 Element.prototype.animate=function(frames,options){calls.push([this,options,frames,this.getBoundingClientRect()]);return animate.call(this,frames,options)}
 ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
 fit('cold dashboard')
+ok($('header .help').textContent==='Hướng dẫn'&&!$('#q').getAttribute('aria-label').includes('nơi mua'),'sample search scope')
+await checkGuide('Bạn có giấy thử')
 for(const id of ['header .help','#q','#type','#expiry','[data-act=customer]','[data-act=quickScan]']){
  const b=$(id)
  ok(b.offsetWidth>=44&&b.offsetHeight>=44,id+' target size')
@@ -22,6 +39,8 @@ if(innerWidth<=710){
 click('g1');ok(all('[data-item]').length===2,'cold donut');click('reset')
 click('shelf');ok(state()==='my'&&$('.emptyShelf')&&!$('#codeInput')&&foods.length===0,'empty personal dashboard')
 fit('empty personal')
+await checkGuide('Thêm món đầu tiên','escape')
+ok($('.dashActions [data-act=demoShelf]').textContent==='Trải nghiệm mẫu','two routes on empty shelf')
 ok(!main.innerHTML.includes('NaN'),'empty math')
 click('customer');ok(state()==='home'&&$('#serial'),'add')
 click('shelf');ok(!!$('.emptyShelf')&&!$('#serial'),'shelf exits landing')
@@ -76,6 +95,9 @@ click('reset');click('g1');ok(all('[data-item]').length===3,'seafood');click('re
 click('sort');ok($('[data-item]').dataset.item==='2','sort')
 click('examples');click('askreset');click('resetdemo');ok(foods.length===6&&!added,'reset')
 go('home');fit('home')
+$('#serial').value='bad';$('#codeInput').requestSubmit()
+await checkGuide('Mã nằm ở đâu')
+ok($('#serial').value==='bad'&&$('#problem').textContent.includes('dưới QR'),'manual retry')
 $('#serial').value='FL-a2345678';$('#codeInput').dispatchEvent(new Event('submit',{cancelable:true}))
 const foodChoice=(key,k)=>{
  const el=$('#foodGroup')
@@ -84,6 +106,7 @@ const foodChoice=(key,k)=>{
  ok(+$('#which').value===k&&groupIds[catalog[k][2]]===key,'correct dependent type '+k)
 }
 ok(tag==='FL-A2345678'&&!!$('#paper')&&!cameraSession,'direct')
+ok(!overlay.firstChild&&!$('#buy').value&&!$('#expire').value&&$('#condition').value==='4','unknown and no blocking guide')
 const originalIds=['pork.cut','beef.cut','pork.ground','beef.ground','chicken','salmon','fish.other','shrimp','squid']
 const seen=new Set()
 for(const key of groupIds){
@@ -98,6 +121,9 @@ for(const key of groupIds){
 ok(seen.size===catalog.length&&originalIds.every((id,k)=>catalog[k][5]===id&&seen.has(id)),'all 9 original choices plus new types')
 foodChoice('meat',3)
 fit('purchase');if(innerWidth===320)ok($('#paper .mainbutton').getBoundingClientRect().bottom<=innerHeight,'compact registration')
+const originalForm=$('#paper'),formKey=JSON.stringify(copyForm())
+await checkGuide('để trống','back')
+ok(originalForm===$('#paper')&&JSON.stringify(copyForm())===formKey,'retain editable form after Back')
 if(innerWidth===320){
  const fields=all('#paper .double label')
  fields.forEach(el=>el.style.fontSize='18px')
@@ -128,7 +154,8 @@ for(const type of ['image/jpeg','image/webp']){
  readImage(file);await sleep(170);ok(file.type===type&&$('#aim .sourcePhoto'),type+' decode');click('cancel')
 }
 for(const file of [new Blob([]),new Blob(['bad'],{type:'image/heic'}),new Blob(['x'],{type:'image/gif'}),{size:17*1024*1024}]){
- readImage(file);await sleep(100);ok(overlay.textContent.includes('Chưa dùng'),'reject bad input');click('cancel')
+ readImage(file);await sleep(100);ok(overlay.textContent.includes('Chưa dùng'),'reject bad input')
+ ok(!!overlay.querySelector('[data-act=uploadReal]')&&!candidate,'retry without invented color');click('cancel')
 }
 for(const [w,h] of [[180,320],[1600,900]]){
  chart.width=w;chart.height=h;ctx.fillStyle='#007A9F';ctx.fillRect(0,0,w,h)
@@ -169,6 +196,29 @@ readImage(await asFile('image/png'));await sleep(220)
  }
  send('pointerup',.7)
  ok(use.disabled&&!candidate,'end on white')
+const positions=()=>[image,use,lens,$('#ring'),$('.assist')].map(b=>{
+  const r=b.getBoundingClientRect();return [r.top,r.left,r.width,r.height]
+ })
+ const locationKey=()=>JSON.stringify(positions())
+ const before=locationKey()
+ click('hint')
+ ok($('.assist').getAttribute('aria-expanded')==='true'&&before===locationKey()&&use.disabled,'white guide fixed')
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));await sleep(100)
+ ok(document.activeElement===$('.assist')&&before===locationKey()&&image.isConnected&&!candidate,'keep white on escape')
+ send('pointerdown',.3);send('pointerup',.3);image.focus()
+ const move=(key,shiftKey=false)=>image.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey,bubbles:true}))
+ const left=()=>parseFloat($('#ring').style.left),initial=left()
+ move('ArrowRight');const single=left()-initial
+ move('ArrowRight',true);const large=left()-initial-single
+ const point=left()
+ move('Enter')
+ ok(single>0&&large>single&&left()===point&&candidate==='#AB70AC','keyboard moves and measures current coordinate')
+ const valid=locationKey()
+ click('hint')
+ ok(valid===locationKey()&&candidate==='#AB70AC'&&!use.disabled,'valid guide fixed')
+ history.back();await sleep(180)
+ ok(valid===locationKey()&&$('#aim .sourcePhoto')===image&&!guideURL&&candidate==='#AB70AC'&&!use.disabled,'image and lens survive Back')
+ console.log('LAYOUT',innerWidth,JSON.stringify(positions()))
 }
 click('cancel')
 readImage(photoBlob);await sleep(250);let node=$('#aim canvas'),rect=node.getBoundingClientRect()
@@ -201,6 +251,7 @@ if(!lightMode()){
 }
 ok($('.chosenPhoto canvas')===node&&!$('.picture .product'),'original canvas')
 ok($('.resultcard').textContent.includes('Tím')&&$('.comparison').textContent.includes('Chưa hiệu chuẩn'),'photo label')
+await checkGuide('điểm đã chọn')
 ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
 ok($('.pack strong').textContent==='Chưa lưu màu'&&!!$('.warnLocal'),'preview status and temporary warning')
 ok($('.resultcard b').textContent==='Màu ghi nhận: Tím'&&$('.resultcard small').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
@@ -216,6 +267,7 @@ ok(!!$('.over')&&$('.storage').textContent.includes('Đông liên tục'),'date 
 click('manual');click('pick3');click('confirm');click('seal');click('shelf');fit('my')
 ok(foods.length===2&&counts[3]===1&&counts[2]===0&&packages[0].result.hex==='#AB70AC'&&packages[1].result.manual,'distinct')
 click('p0');fit('my drawer');ok($('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
+await checkGuide('Phiếu tạm','escape')
 click('back');await sleep(220);ok(document.activeElement.dataset.act==='p0','FL35 personal focus');click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
 click('f3');ok(all('[data-item]').length===1,'personal expiry filter');click('reset')
 click('customer');click('shelf');ok(all('[data-item]').length===2,'return personal from add')
@@ -281,7 +333,10 @@ $('#grams').value=350;$('#buy').value=iso(dayNow());$('#expire').value=iso(dayNo
 ok($('#problem').textContent.includes('trước ngày mua')&&!$('.confirm52'),'unchanged date rule')
 $('#expire').value='';submitPaper()
 ok($('.confirm52 .cap').textContent.includes('Chưa đọc màu'),'review progress')
+await checkGuide('Đã lưu màu chưa')
 click('bind');click('manual')
+click('pick1');await checkGuide('Tự chọn màu')
+ok(selected===1&&$('[data-act=pick1]').getAttribute('aria-pressed')==='true','keep choice')
 ok($('.active16 h2').textContent==='Màu đối chiếu'&&$('.active16').textContent.includes('Chọn màu gần nhất với ô đổi màu trên giấy thử.')&&!$('.active16').textContent.includes('minh họa'),'manual guidance')
 click('unclear');ok(!packages[index].result,'no forced manual result');click('manual')
 for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[3,'Cam nhạt','#E69446']]){
@@ -289,12 +344,16 @@ for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[
  const note=$('.active16').textContent
  ok(note.includes('Màu ghi nhận: '+name)&&note.includes(hex)&&note.includes('Bạn tự chọn')&&!/ảnh/i.test(note),'correct manual source '+name)
  ok(note.split('Bảng màu chưa được hiệu chuẩn').length===2,'calibration once')
+ if(i===1)await checkGuide('Đây là màu bạn tự chọn')
  if(i<3){click('start');click('manual')}
 }
 click('seal')
 ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
 go('tu');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
+$('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
+await checkGuide('Xóa bộ lọc','back')
+ok(!!$('.nothing')&&$('#q').value==='missing-test','keep filters on empty results')
 click('reset')
 prefs.level='auto';evaluateFrames(Array(12).fill(75));ok(lightMode(),'auto slow')
 document.title=failures?'FAIL':'PASS'

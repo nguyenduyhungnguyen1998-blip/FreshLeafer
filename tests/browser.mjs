@@ -89,7 +89,7 @@ async function run(){
   if(r.method==='Runtime.consoleAPICalled'){
    const line=r.params.args.map(x=>x.value).join(' ')
    if(/^(ERR |FAIL )/.test(line))errors.push(line)
-   if(/^(DONE |DRAWER )/.test(line))console.log(line)
+   if(/^(DONE |DRAWER |LAYOUT )/.test(line))console.log(line)
   }
  })
  await command('Page.enable')
@@ -140,6 +140,12 @@ async function run(){
  await tap('bind');await tap('livePhoto')
  await until(()=>evaluate('!!cameraSession?.ready'),'Chrome virtual camera')
  await evaluate('window.probeStream=cameraSession.stream;void 0')
+ await tap('hint')
+ assert(await evaluate("cameraSession.stream===probeStream&&$('.assist').getAttribute('aria-expanded')==='true'"),'same camera while reading')
+ // Qt WebEngine rejects CDP keyboard messages. The GitHub job drives Chrome directly.
+ if(process.env.LOCAL_QT_CDP)await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))")
+ else for(const type of ['rawKeyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+ await until(()=>evaluate("!guideURL&&cameraSession.stream===probeStream&&document.activeElement===$('.assist')"),'return to camera')
  await tap('shutter')
  assert(await evaluate("probeStream.getTracks().every(t=>t.readyState==='ended')&&!!$('#aim .sourcePhoto')"),'frame and release')
  await tap('cancel')
@@ -151,6 +157,10 @@ async function run(){
  await tap('cancel');await tap('manual');await tap('pick1');await tap('confirm');await tap('seal')
  await open(pathToFileURL(resolve(offline)).href+'#FL-F034AB01')
  assert(await evaluate("mode==='saved'&&!$('#paper')"),'persisted offline receipt')
+ await tap('help')
+ assert(await evaluate("$('.guide details[open]').textContent.includes('tự chọn')"),'saved manual guide offline')
+ await tap('cancel')
+ await until(()=>evaluate("!guideURL&&mode==='saved'&&!overlay.firstChild"),'offline return')
  const compatibility=readFileSync('tests/compat.js','utf8')
  await open(base+'#tu')
  assert.equal(await evaluate(compatibility+'\ncheckLegacy()'),'seeded')

@@ -445,6 +445,7 @@ function finishEntry(keep){
  if(keep)toast(saved?'Đã giữ bản nháp trong thẻ này':'Chỉ giữ đến khi tải lại trang')
 }
 function browserRoute(){
+ if(guideBack())return
  inPageRoute=''
  if(editing&&$('#paper')){
   const dest=state()===tag?(history.state?.from==='home'?'home':'my'):state()

@@ -58,7 +58,7 @@ function readImage(file){
   revokePhoto=null
   const text=reason+' Hãy chọn JPEG, PNG hoặc WebP, tối đa 16 MB.'
   if(previous){
-   $('#observed').textContent='Chưa mở được ảnh mới. Chạm lại vào ảnh cũ hoặc chọn ảnh khác (JPEG, PNG, WebP đến 16 MB).'
+   $('#observed').textContent='Chưa mở được ảnh mới. Chạm lại ảnh cũ hoặc đổi ảnh (JPEG, PNG, WebP đến 16 MB).'
    $('#observed').classList.add('invalid')
    $('[data-act="takeColor"]').disabled=true
    return
@@ -98,7 +98,7 @@ function editPhoto(canvas){
  candidate=null
  pop(`<div class="popup read52" role="dialog" aria-modal="true" aria-label="Chọn vùng đo">
   <div class="readHead"><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div><div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
-  <p class="muted">Chạm hoặc kéo vòng tròn vào giữa ô đổi màu. Tránh viền, chữ và chỗ lóa.</p></div>
+  ${inlineGuide('Chạm giữa ô đổi màu. Kéo vòng để tránh viền và chỗ lóa.',matchMedia('(pointer:coarse)').matches?'Nhìn kính lúp khi kéo. Tránh để chữ, viền hay chỗ lóa lọt vào vòng.':'Mũi tên dịch vòng. Giữ Shift để đi xa hơn. Enter đo tại vòng.')}</div>
   <div id="aim"><span id="ring"></span></div>
   <div id="observed" role="status" class="note">Chạm vào ảnh để xem kính lúp.</div>
   <button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>

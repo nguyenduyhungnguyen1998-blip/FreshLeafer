@@ -52,9 +52,11 @@ async function exerciseCamera(){
   tap('start');tap('livePhoto');await until(live,'second stream')
   tap('cancel');check(tracksEnded(stream),'cancel')
   tap('livePhoto');await until(live,'third stream')
+  tap('hint');check(cameraSession.stream===stream,'same stream before leaving help')
   go('home');check(tracksEnded(stream),'route change')
   tap('liveQR');await until(live,'QR stream')
   check(!$('.live [data-act=shutter]'),'no photo on QR')
+  tap('hint');check(cameraSession.stream===stream,'QR guide keeps stream')
   // QR version 1-L for FL-ACDC1001. Generated independently with reportlab.
   const matrix=['111111100111101111111', '100000100101001000001', '101110100100001011101', '101110101111001011101', '101110101011101011101', '100000100010101000001', '111111101010101111111', '000000000111100000000', '110001110100100011000', '111001000000111011001', '110101111101000100001', '000001010000000001111', '010110101100011110010', '000000001101111001001', '111111101010101100001', '100000101101110010011', '101110100010100110110', '101110100110100010000', '101110100100001001011', '100000101100000001101', '111111101111010101100']
   draw=()=>{

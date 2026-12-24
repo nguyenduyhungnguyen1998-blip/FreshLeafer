@@ -38,7 +38,7 @@ function monitorFrames(){
 function currentTip(){
  if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm dãy bắt đầu bằng FL- dưới mã QR trên giấy thử. Nhập dãy đó hoặc quét mã bằng camera. Khi phiếu mở ra, bạn không cần quét thêm.']
  if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở thẻ khác. Đóng hướng dẫn, chọn phần chữ cần giữ và sao chép trước khi bỏ phần đang nhập.']
- if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Mô tả thêm, chẳng hạn “thịt heo xay”, giúp bạn dễ tìm lại.']
+ if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Có thể ghi thêm “thịt heo xay” để dễ tìm lại.']
  if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
  if($('#activateForm')||$('[data-act=activate]'))return ['Đây là phiếu mẫu','Bạn có thể dùng thông tin điền sẵn để thử. Món này chỉ nằm trong Tủ mẫu.']
  if($('article.empty'))return ['Không còn phiếu này?','Về Tủ của tôi để xem các phiếu còn lại. Nếu đã dùng giấy, hãy lấy giấy mới có mã khác cho lần thử sau.']
@@ -46,7 +46,7 @@ function currentTip(){
  if(index<0&&$('.inventory')){
   if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ vẫn tính cả tủ.']
   return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Thêm giấy thử” nếu có giấy mới hoặc “Trải nghiệm mẫu” để xem tủ mẫu.']:
-   ['Bạn có giấy thử chưa?','Có giấy thử, chọn “Thêm giấy thử”. Chưa có giấy, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
+   ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Thêm giấy thử”. Nếu chưa có, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
  }
  if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. Freshleaf sẽ không ghi màu khi bạn chưa chọn được.']
  if(mode==='manual')return ['Tự chọn màu','Đối chiếu bằng mắt rồi chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
@@ -59,11 +59,45 @@ function currentTip(){
  if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu','Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
  return ['Đọc giấy thử thật','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
 }
+// These hints share a fixed grid cell. Never rebuild the preview to show help.
+function inlineGuide(brief,more){
+ return '<button type="button" class="assist muted" data-act="hint" aria-expanded="false"><span>'+brief+' <b>Hướng dẫn</b></span><span>'+more+' <b>Đóng</b></span></button>'
+}
+function toggleHint(b){
+ const open=b.getAttribute('aria-expanded')!=='true'
+ b.setAttribute('aria-expanded',String(open))
+ b.focus({preventScroll:true})
+ if(open)markGuide()
+ else releaseGuide()
+}
+// One same-URL entry while reading help. Back returns to the live DOM, even on a dirty form.
+let guideURL=''
+function markGuide(){
+ try{
+  history.pushState({...history.state,guide:true},'',location.href)
+  guideURL=location.href
+ }catch{} // File viewers may not allow history changes. The close button still works.
+}
+function releaseGuide(){
+ if(!guideURL)return
+ if(location.href===guideURL&&history.state?.guide)history.back()
+ else guideURL=''
+}
+function guideBack(){
+ if(!guideURL)return false
+ const same=guideURL===location.href
+ guideURL=''
+ if(!same)return false
+ const hint=$('.assist[aria-expanded=true]')
+ if(hint)toggleHint(hint)
+ if($('.guide'))closePop()
+ return true
+}
 function help(opener){
  const tips=[
  currentTip(),
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Lưu tạm”. Mở phần “Đang nhập” trong Tủ của tôi ở thẻ này trước khi đóng thẻ.']:
- $('.inventory')&&index<0?['Tìm bằng cách nào?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nhóm và hạn đang chọn cũng giới hạn danh sách.':'Nhập tên món, tên dễ nhớ, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
+ $('.inventory')&&index<0?['Tìm bằng cách nào?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên dễ nhớ, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
  ['Màu này nói lên điều gì?','Màu ghi nhận chưa cho biết thực phẩm còn tươi hay an toàn để ăn. Hãy xem riêng hạn trên bao bì.'],
  ['Phiếu đã lưu nằm ở đâu?','Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.'],
@@ -75,6 +109,7 @@ function help(opener){
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Đầy đủ</option></select></label>
  <label class="preference">Rung khi chọn màu từ ảnh<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>${btn('cancel','Xong')}</div>`)
  returning=opener
+ markGuide()
  $('#motion').value=prefs.level
  const notify=()=>{$('#motionNote').textContent=systemMotion.matches?'Máy đang bật chế độ giảm chuyển động nên Freshleaf đã tắt hiệu ứng và rung.':lightMode()?'Đã giảm hiệu ứng. Bạn vẫn thấy dấu tích và thông báo, máy sẽ không rung.':'Rung khi dùng màu từ ảnh hoặc chụp mẫu nếu máy hỗ trợ và bạn bật rung. Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'}
  notify()
