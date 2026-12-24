@@ -257,6 +257,8 @@ drag('pointerdown',.24);drag('pointermove',.5);drag('pointerup',.73)
 ok(parseFloat($('#ring').style.left)>70&&parseFloat($('#ring').style.top)<35,'off center drag')
 rect=node.getBoundingClientRect()
 const originPoint=$('#ring').getBoundingClientRect()
+const ringStyle=$('#ring').style,aimRect=$('#aim').getBoundingClientRect()
+ok(Math.abs(originPoint.left+originPoint.width/2-(aimRect.left+aimRect.width*parseFloat(ringStyle.left)/100))<1.5&&Math.abs(originPoint.top+originPoint.height/2-(aimRect.top+aimRect.height*parseFloat(ringStyle.top)/100))<1.5,'ring centered on measured pixel under reduced motion')
 click('takeColor');await sleep(480)
 if(!lightMode()){
  for(const [target,origin] of [[node,rect],[$('.resultcard i'),originPoint]]){

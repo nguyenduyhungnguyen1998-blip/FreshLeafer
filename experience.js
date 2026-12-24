@@ -18,7 +18,7 @@ function updateMotionNote(){
  const note=$('#motionNote'),state=$('#buzzState')
  if(!note||!state)return
  state.textContent=!prefs.buzz?'Đang tắt':lightMode()?'Tạm tắt khi giảm hiệu ứng':'Đã bật (nếu máy hỗ trợ)'
- note.textContent=systemMotion.matches?'Máy đang bật giảm chuyển động. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':lightMode()?'Đã giảm hiệu ứng. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':'Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'
+ note.textContent=systemMotion.matches?'Máy đang bật giảm chuyển động. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':lightMode()?'Đã giảm hiệu ứng. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':prefs.level==='full'?'Đã bật hiệu ứng. Nếu máy bật giảm chuyển động, Freshleaf vẫn tôn trọng cài đặt đó.':'Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'
 }
 applyMotion()
 if(systemMotion.addEventListener)systemMotion.addEventListener('change',applyMotion)
