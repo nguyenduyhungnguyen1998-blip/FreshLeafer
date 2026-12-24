@@ -140,6 +140,9 @@ async function run(){
    })()`))
    await enter10()
    await until(()=>evaluate("!!$('.sealNotice')"),'10A0 Enter preview')
+   // The moving source canvas can cross the warning for the first frames.
+   // Wait for the same endMotion signal as the UI, including reduced motion.
+   await until(()=>evaluate("!document.body.classList.contains('inflight')&&!stopFlight"),'8B2a photo flight finished',1500)
    assert(await evaluate("measurement==='#488ABA'&&!packages[index].result&&checkWarning()>0"))
    await tap('start')
    await tap('manual');await tap('pick2');await tap('confirm')
