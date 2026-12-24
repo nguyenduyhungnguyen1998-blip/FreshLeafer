@@ -63,7 +63,7 @@ async function open(url){
 async function viewport(width,height){
  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
 }
-const tap=a=>evaluate(`(overlay.firstChild||panel.firstChild||document).querySelector('[data-act="${a}"]').click()`)
+const tap=a=>evaluate(`(overlay.firstChild||panel.firstChild||document).querySelector('[data-act="${a}"]').click(),writeTask`)
 async function run(){
  const prebuilt=readFileSync(offline,'utf8')
  assert(!/<script src=|<link rel="stylesheet"/.test(prebuilt),'standalone assets')
@@ -157,6 +157,9 @@ async function run(){
  await open(base+'#my')
  assert.equal(await evaluate(compatibility+'\nverifyLegacy()'),'legacy OK')
  console.log('B5: nine types, saved colors, deleted code, draft and sample independence OK')
+ await open(base+'#tu')
+ assert.equal(await evaluate(readFileSync('tests/tabs.js','utf8')+'\ncheckTabs()'),'tabs OK')
+ console.log('FL46 shared storage, competing seals, modal and deletion OK')
  assert.deepEqual(errors,[])
  console.log('Offline file, local fallback and receipt reload OK')
 }

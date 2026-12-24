@@ -14,7 +14,7 @@ async function exerciseCamera(){
  let stream,clock
  try{
   go('FL-008AC411')
-  $('#paper').requestSubmit();tap('bind')
+  $('#paper').requestSubmit();tap('bind');await writeTask
   for(const name of ['NotAllowedError','NotFoundError','NotReadableError']){
    md.getUserMedia=()=>Promise.reject(new DOMException('test',name))
    tap('livePhoto')

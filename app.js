@@ -195,6 +195,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
+ if(personal&&['bind','seal','applyMeta','deleteOne'].includes(a))return saveFromTab(a,b)
+ if(personal&&a==='discardLocal'){
+  if($('#paper')||$('.confirm52'))removeDraft(tag)
+  editing=false;pending=null;resetShelf();go('my');return
+ }
  if(cameraAction(a))return
  if(a==='customer'){addOrigin=personal?'my':'tu';go('home');return}
  if(a==='exitAdd'){go(addOrigin);return}

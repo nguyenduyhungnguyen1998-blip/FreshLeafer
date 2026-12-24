@@ -62,9 +62,9 @@ function loadPersonal(){
   for(let i=0;i<recordStore.length;i++){
    const key=recordStore.key(i)
    if(!key.startsWith(prefix))continue
-   try{const p=JSON.parse(recordStore.getItem(key));if(p&&tagPattern.test(p.code)&&prefix+p.code===key){
-    if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];delete drafts[p.code]}
-    else if(classify(p)&&validPack(p)&&!temporary.has(p.code)){registry[p.code]=p;delete drafts[p.code]}
+   try{const raw=recordStore.getItem(key),p=JSON.parse(raw);if(p&&tagPattern.test(p.code)&&prefix+p.code===key){
+    if(p.deleted===true){usedCodes.add(p.code);delete registry[p.code];if(!drafts[p.code]?.conflict)delete drafts[p.code]}
+    else if(classify(p)&&validPack(p)&&!temporary.has(p.code)){originals.set(p,raw);registry[p.code]=p;if(!drafts[p.code]?.conflict)delete drafts[p.code]}
    }}catch{}
   }
  }catch{durable=false}
@@ -75,7 +75,8 @@ function writePackage(i){
   const existing=JSON.parse(localStorage.getItem(prefix+p.code))
   if(existing?.deleted){render();return 'Phiếu đã xóa ở cửa sổ khác'}
   if(existing&&classify(existing)&&validPack(existing)&&existing.code===p.code&&existing.result)p.result=existing.result
-  localStorage.setItem(prefix+p.code,JSON.stringify(p))
+  const raw=JSON.stringify(p)
+  localStorage.setItem(prefix+p.code,raw);originals.set(p,raw)
  }catch{durable=false}
  if(!durable)temporary.add(p.code)
  return durable?'Đã lưu trên trình duyệt này':'Chỉ giữ đến khi tải lại trang'
@@ -102,11 +103,15 @@ function leavePersonal(){
  labels=demoSnapshot.labels;readings=demoSnapshot.readings
 }
 function customerRoute(r,was){
+ conflict=false
  const drawer=r.startsWith('my-')&&tagPattern.test(r.slice(3))
  if(!(r==='home'||r==='my'||tagPattern.test(r)||drawer)){leavePersonal();return false}
  if(!personal)resetShelf()
  openPersonal()
  tag=drawer?r.slice(3):r
+ if(tagPattern.test(tag)&&drafts[tag]?.conflict&&!drawer){
+  pending=drafts[tag];register();warnConflict();return true
+ }
  if(r==='home'){landing();showDrafts();return true}
  if(r==='my'){
   dash()
@@ -197,7 +202,7 @@ function register(){
   if(!validPack(p)||p.bought&&(offset(p.bought)>0||p.exp&&p.exp<p.bought)){
    $('.extra').open=true;$('#problem').textContent='Hạn trên bao bì không thể trước ngày mua.';$('#expire').focus();return
   }
-  editing=false;pending=p;saveDraftValues(p);review(p)
+  editing=false;pending=p;saveDraftValues(p);review(p);if(conflict)warnConflict()
  }
  window.scrollTo(0,0)
 }
@@ -267,7 +272,7 @@ function customerAction(a,e){
   const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
   go('FL-'+code);return true
  }
- if(a==='change'){register();return true}
+ if(a==='change'){register();if(conflict)warnConflict();return true}
  if(a==='bind'&&pending&&pending.code===tag){
   loadPersonal()
   if(registry[tag]||usedCodes.has(tag)){render();return true}
@@ -301,18 +306,18 @@ function syncDrafts(){
  try{sessionStorage.setItem(draftKey,JSON.stringify(drafts));return true}catch{return false}
 }
 function removeDraft(code){delete drafts[code];syncDrafts()}
-function saveDraftValues(p){drafts[tag]=p;return syncDrafts()}
+function saveDraftValues(p){if(conflict)p.conflict=true;drafts[tag]=p;return syncDrafts()}
 function storeDraft(){
  if(!$('#paper'))return
  exitTo='my'
  finishEntry(true)
 }
 function showDrafts(){
- const list=Object.values(drafts).filter(p=>!registry[p.code]&&!usedCodes.has(p.code))
+ const list=Object.values(drafts).filter(p=>p.conflict||!registry[p.code]&&!usedCodes.has(p.code))
  if(!list.length)return
  const host=$('.heading')||$('#codeInput').closest('article')
  host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' bản nháp trong thẻ này</summary>'+
- list.map(p=>btn('link:'+p.code,esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
+ list.map(p=>btn('link:'+p.code,(p.conflict?'Cần xem lại · ':'')+esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
 }
 function cancelDraft(){
  if($('#paper'))return leaveQuestion('my')
@@ -339,17 +344,55 @@ function deleteOne(){
  delete registry[p.code];temporary.delete(p.code);removeDraft(p.code)
  resetShelf();go('my');toast('Đã xóa phiếu '+p.code)
 }
-window.addEventListener('storage',e=>{
- if(e.key?.startsWith(prefix)){
-  const id=e.key.slice(prefix.length)
-  if(tagPattern.test(id)){
-   delete registry[id];temporary.delete(id)
-   loadPersonal()
-   if(personal&&(state()==='my'||tag===id)){render();toast('Phiếu đã cập nhật ở thẻ khác')}
+// Snapshot before display normalization. Never persist a stale whole receipt.
+const originals=new WeakMap()
+let conflict=false,writeTask=null
+function warnConflict(){
+ conflict=true
+ if(drafts[tag]&&($('#paper')||$('.confirm52'))){
+  drafts[tag].conflict=true;syncDrafts()
+ }
+ const host=$('.popup')||$('.sheet')||$('#paper')||$('.confirm52')||$('.active16')
+ if(!host||host.querySelector('.tabConflict'))return
+ const warning=document.createElement('div')
+ warning.className='tabConflict note';warning.setAttribute('role','alert')
+ warning.innerHTML='Phiếu đã thay đổi hoặc bị xóa ở thẻ khác. Bạn vẫn có thể xem và sao chép phần vừa nhập. Để tránh ghi đè, phần này chưa được lưu vào tủ.'+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
+ host.prepend(warning)
+ toast('Phiếu đã thay đổi ở thẻ khác. Hãy kiểm tra lại.')
+}
+function saveFromTab(action,button){
+ if(writeTask)return
+ const id=tag,creating=action==='bind',p=creating?pending:packages[index]
+ if(!p||p.code!==id)return
+ const apply=()=>{
+  if(!button.isConnected||tag!==id||!personal)return
+  if(conflict)return warnConflict()
+  if(durable){
+   let now
+   try{now=localStorage.getItem(prefix+id)}catch{toast('Chưa kiểm tra được phiếu. Hãy thử lưu lại.');return}
+   if(now!==(creating?null:originals.get(p)))return warnConflict()
   }
+  if(action==='applyMeta')commitLabel()
+  else if(action==='deleteOne')deleteOne()
+  else customerAction(action)
+ }
+ // Serialize check and write by code across same-origin tabs where supported.
+ if(!durable||!navigator.locks)return apply()
+ writeTask=navigator.locks.request(prefix+id,apply).finally(()=>{writeTask=null})
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&!e.key.startsWith(prefix))return
+ const id=e.key===null?null:e.key.slice(prefix.length)
+ if(id!==null&&!tagPattern.test(id))return
+ if(id===null){for(const key of Object.keys(registry))if(!temporary.has(key))delete registry[key]}
+ else if(!temporary.has(id))delete registry[id]
+ if(!personal)return
+ if(state()==='my'&&!overlay.firstChild){render();return}
+ if(tagPattern.test(tag)&&(id===null||tag===id)){
+  if($('#paper')||$('.confirm52')||overlay.firstChild||mode==='result'||mode==='manual'||mode==='unclear')warnConflict()
+  else{render();toast('Phiếu đã cập nhật ở thẻ khác')}
  }
 })
-
 // Keep incomplete fields separate from valid registered receipts.
 let editing=false,exitTo=null
 function incomplete(p){

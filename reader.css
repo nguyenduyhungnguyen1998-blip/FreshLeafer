@@ -258,3 +258,5 @@ html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .ma
  .heading .dashActions button{flex:1;white-space:normal}
 }
 #cover.genericFood img{width:100%;height:100%;object-fit:cover}
+.tabConflict.note{background:#fff2dd;color:#633811;margin:8px 0}
+.tabConflict .textbtn{height:auto;white-space:normal}
