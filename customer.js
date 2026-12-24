@@ -245,6 +245,7 @@ function personalDetails(i){
 }
 function storageCard(i){
  const p=packages[i],d=foods[i][2],past=p.bought?-offset(p.bought):null,sea=p.groupId==='seafood'
+ const reference=(p.result||mode==='result')&&timing(p)
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  let note=p.storage===1?'Đông liên tục nên mốc dành cho ngăn mát không áp dụng ở đây.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
@@ -256,15 +257,63 @@ function storageCard(i){
  }
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
  ${d===null?'':past===null?'<small>Hạn '+date(d)+'</small>':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
+ ${reference?'<div class="reference52">'+reference+'</div>':''}
  <div class="note"><b>${past===null?'Chưa ghi ngày mua':past===0?'Mua hôm nay':'Mua cách đây '+past+' ngày'} · ${cold(i)}</b><br>${note}</div>${personalDetails(i)}</article>`
 }
-function recordedColor(r){
- const swatch=r.manual?tones.indexOf(r.hex.toLowerCase()):-1
- return swatch>0?names[swatch]:hueFamily(r.hex)
+// Only interpret explicit provenance. The view and current selection never enter storage.
+function colorView(context,r,live=false,checked=false){
+ const sample=context==='sample'
+ const source=sample?(r.source==='Ảnh mẫu'?'simulated':r.source==='Tự đối chiếu'?'manual':'unknown'):
+  r.manual===true?'manual':r.manual===false?'photo':'unknown'
+ const hex=sample?tones[r.hue]:r.hex
+ const swatch=sample?r.hue:source==='manual'?tones.indexOf(hex.toLowerCase()):-1
+ const label={simulated:'Màu mô phỏng',manual:'Bạn tự chọn',photo:'Màu ước tính từ ảnh',unknown:'Nguồn màu chưa được ghi nhận'}[source]
+ const measured=live&&source==='photo'&&checked
+ return {context,source,label,hex:hex.toUpperCase(),name:swatch>0?names[swatch]:hueFamily(hex),swatch,
+  roiMode:measured?'user_selected':source==='photo'||source==='unknown'?'unknown':'not_applicable',
+  quality:!live?'unknown':measured?'passed_image_checks':'not_checked'}
 }
+function recordedColor(r){return colorView('personal',r).name}
 function colorBadge(i){
  const r=packages[i].result
- return r?dot(r.hex)+recordedColor(r)+'<small>'+(r.manual?'Bạn tự chọn':'Ước tính từ ảnh')+' · '+r.hex.toUpperCase()+'</small>':'Chưa đọc màu'
+ if(!r)return 'Chưa đọc màu'
+ const v=colorView('personal',r)
+ return dot(v.hex)+v.name+'<small>'+v.label+' · '+v.hex+'</small>'
+}
+function sampleSource(i){
+ return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu mẫu'
+}
+function resultPanel(i,r,saved){
+ const sample=!personal,temp=sample?!saveOK:temporary.has(tag)
+ const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
+ const photo=v.source==='photo',context=sample?'Phiếu mẫu':'Giấy thật · Mã chưa xác thực'
+ const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
+ const detail=sample?'':(saved?' · '+new Date(r.time).toLocaleString('vi-VN'):'')+
+  (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
+  '<p>Mỗi mã chỉ lưu một màu trong trình duyệt này. Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
+ const compare=v.swatch>0&&(sample||v.source==='manual')?
+  '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Màu đối chiếu · Chưa hiệu chuẩn')+'</div>'+palette(v.swatch):
+  '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu của phần ô bạn chọn trên ảnh'):'Nhóm màu theo mã HEX đã lưu')+'</div></div>'
+ const primary=sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
+  saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
+ const secondary=sample?(saved?btn('start','Tập lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
+  saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
+ return `<div class="meter" data-source="${v.source}">
+ <div class="meterContext">${context}${sample?' · '+short(i):''}</div>
+ <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
+ <h2>${v.name}</h2><span class="sourceLabel">${v.label}</span>
+ <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong></div></div>
+ ${compare}
+ ${colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
+ ${primary}${secondary}
+ <details class="colorFacts"><summary>Chi tiết màu</summary><b>HEX ${v.hex}</b>${detail}</details></div>`
+}
+function savedFeedback(){
+ const flag=$('.meter .saveState')
+ if(!flag?.animate||lightMode())return
+ const animation=flag.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})
+ stopFlight=()=>{stopFlight=null;animation.cancel()}
+ animation.onfinish=stopFlight
 }
 function timing(p){
  const limit=catalog[p.type][4]
@@ -275,16 +324,7 @@ function timing(p){
 }
 function readingCard(i){
  const p=packages[i],saved=p.result
- if(saved||mode==='result'){
-  const reference=timing(p)
-  const r=saved||{hex:measurement||tones[selected],manual:!measurement}
-  const time=saved?new Date(r.time).toLocaleString('vi-VN'):'Chưa lưu'
-  return '<div class="cap">'+'Mã chưa xác thực · '+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm trên máy này':'Phiếu thử đã lưu'):'Kết quả đọc màu')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>'+(r.manual?'Màu bạn chọn: ':'Màu ước tính từ ảnh: ')+recordedColor(r)+'</b><small>Mã màu '+r.hex.toUpperCase()+' · '+(r.manual?'Bạn tự chọn':'Từ ảnh')+' · '+time+'</small></div></div>'+
-  colorLimit()+(r.manual?palette(tones.indexOf(r.hex.toLowerCase())):'<div class="comparison"><div class="sample on">Màu của phần ô bạn chọn trên ảnh</div></div>')+
-  (reference?'<div class="reference52">'+reference+'</div>':'')+
-  (saved?'<div class="note">'+(temporary.has(p.code)?'Phiếu chỉ còn trên trang này.':'Mở “Tủ của tôi” trên trình duyệt này để xem lại màu đã lưu.')+' Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa. Lần sau, hãy dùng giấy thử mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
-  '<p class="note">'+(r.manual?'':'Ảnh không được lưu cùng phiếu. ')+'Mỗi mã chỉ lưu một kết quả trong trình duyệt này. Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'+btn('seal','Lưu vào tủ của tôi')+(measurement?btn('adjustPhoto','Chọn lại vùng trên ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại màu','outline')))
- }
+ if(saved||mode==='result')return resultPanel(i,saved||{hex:measurement||tones[selected],manual:!measurement},!!saved)
  return `<div class="cap">Mã chưa xác thực · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
 }
 function customerAction(a,e){
@@ -315,7 +355,7 @@ function customerAction(a,e){
   const hex=measurement||tones[selected]
   if(!isHex(hex))return true
   p.result={hex,manual:!measurement,time:Date.now()};registry[p.code]=p
-  const msg=writePackage(index);activePhoto=null;measurement=null;mode='saved';if(panel.firstChild)rows();paint();toast(msg);return true
+  const msg=writePackage(index);activePhoto=null;measurement=null;mode='saved';if(panel.firstChild)rows();paint();savedFeedback();toast(msg);return true
  }
  if(state()==='my'&&/^(sort|reset|[fdg]\d+)$/.test(a)){action(a);return true}
  return false

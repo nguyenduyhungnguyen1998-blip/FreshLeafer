@@ -10,7 +10,7 @@ try{
 function lightMode(){return systemMotion.matches||prefs.level==='lite'||(prefs.level==='auto'&&slow)}
 function applyMotion(){
  document.documentElement.classList.toggle('lite',lightMode())
- if(lightMode())endMotion()
+ endMotion()
  updateMotionNote()
 }
 function endMotion(){if(stopFlight)stopFlight()}
@@ -60,10 +60,11 @@ function currentTip(){
  if(personal&&mode==='result')return ['Màu này chưa lưu', (measurement?'Bạn đang xem màu từ điểm đã chọn trên ảnh. Có thể chọn lại vùng đo. ':'Đây là màu bạn tự chọn. Bạn có thể chọn lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
  if(personal&&mode==='saved'){
   const p=packages[index]
-  return temporary.has(p.code)?['Phiếu tạm','Nếu đóng hoặc tải lại trang, bạn có thể mất thông tin vừa nhập.']:
-   ['Xem lại màu đã lưu',(p.result.manual?'Đây là màu bạn tự chọn. ':'Màu được lấy từ ảnh. Ảnh không lưu cùng phiếu. ')+'Bạn có thể tìm lại phiếu bằng mã trong Tủ của tôi trên trình duyệt này.']
+  const label=colorView('personal',p.result).label
+  return temporary.has(p.code)?['Phiếu tạm',label+'. Nếu đóng hoặc tải lại trang, bạn có thể mất thông tin vừa nhập.']:
+   ['Xem lại màu đã lưu',label+'. Bạn có thể tìm lại phiếu bằng mã trong Tủ của tôi trên trình duyệt này.']
  }
- if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu','Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
+ if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu',(mode==='result'?colorView('sample',{hue:selected,source:via}).label+'. ':foods[index][3]?sampleSource(index)+'. ':'')+'Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
  return ['Đọc giấy thử của bạn','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
 }
 // These hints share a fixed grid cell. Never rebuild the preview to show help.

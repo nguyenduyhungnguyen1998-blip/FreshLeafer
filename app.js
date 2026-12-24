@@ -19,7 +19,7 @@ try{
  if(mem){
  restoreLabels(mem.labels);
  if(valid(mem.item))add(mem.item)
- foods.forEach((f,i)=>{const rec=mem.log&&mem.log[i];if(rec&&[1,2,3].includes(rec.hue)){readings[i]={hue:rec.hue,source:rec.source==='Ảnh mẫu'?'Ảnh mẫu':'Tự đối chiếu'};f[3]=rec.hue}})
+ foods.forEach((f,i)=>{const rec=mem.log&&mem.log[i];if(rec&&[1,2,3].includes(rec.hue)){readings[i]=rec;f[3]=rec.hue}})
  }
 }catch(e){saveOK=false}
 function save(){
@@ -133,7 +133,7 @@ function schedule(i){
 }
 function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không.</p>'}
 function safety(d){
- if(personal){
+ if(personal||mode==='result'||mode==='saved'){
   // The reading controls explain color limits. Keep the date warning separate.
   if(d===null||d>0)return ''
   return '<div class="safety '+(d<0?'over':'')+'">'+info+'<b>'+(d<0?'Đã quá hạn trên bao bì.':'Hôm nay là ngày hết hạn trên bao bì.')+'</b></div>'
@@ -148,12 +148,13 @@ function actionArea(i){
  if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Trải nghiệm mẫu')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử mẫu.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(mode==='result'||last&&mode==='saved'){
- const stored=mode==='saved',h=stored?last.hue:selected
- return cap(stored?'Đã ghi nhận · '+short(i):'Kết quả · '+short(i))+'<h2>'+(stored?'Màu vừa lưu':'Màu giấy thử mẫu')+'</h2><div class="resultcard"><i style="background:'+tones[h]+'"></i><div><b>'+((stored?last.source:via)==='Ảnh mẫu'?'Màu mô phỏng: ':'Màu bạn chọn: ')+names[h]+'</b><small>'+((stored?last.source:via)==='Ảnh mẫu'?'Màu mô phỏng':'Bạn tự chọn')+' · Phiếu mẫu</small></div></div>'+palette(h)+'<p class="muted">'+(stored?(saveOK?'Đã lưu trong trình duyệt này.':'Chỉ giữ trong phiên này.'):'Đây là màu trên phiếu mẫu, không phải kết quả của món bạn đang bảo quản.')+'</p>'+(stored?btn('view','Xem trong tủ mẫu')+btn('start','Đọc lại','outline'):btn('record','Lưu vào tủ mẫu')+btn('manual','Chọn lại màu','outline'))+(!stored?btn('start','Bỏ qua','textbtn'):'')
+ const stored=mode==='saved'
+  return resultPanel(i,stored?last:{hue:selected,source:via},stored)
+
  }
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu thử mẫu')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử mẫu')+'</h2>'+
  (i===0?'<p class="muted">Tìm ô tròn cạnh mã QR trên khay cá hồi.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Nhìn vào ô đổi màu</b><br>Đây là giấy thử mẫu.</span></div>'+btn('scan',scan+'Tập chụp giấy thử')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
- (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+(last?(last.source==='Ảnh mẫu'?'Màu mô phỏng':'Bạn tự chọn'):'Dữ liệu mẫu')+'</span></div>':'')
+ (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
 }
 function paint(){
  endMotion()
@@ -167,14 +168,14 @@ function paint(){
   const pack=$('.pack')
   pack.before(left);left.appendChild(pack)
   left.appendChild($('.storage'))
-  if(!personal&&foods[i][2]>0)left.appendChild($('.safety'))
+
  }
  if(mode==='manual')all('.sw').forEach(b=>b.setAttribute('aria-pressed',false))
  if(panel.firstChild)pane.scrollTop=0;else window.scrollTo(0,0)
  mountPhoto()
  showConflict()
  const h=pane.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})
- if(mode!=='start'&&!lightMode()&&h.animate)h.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180})
+ if(!$('.meter')&&mode!=='start'&&!lightMode()&&h.animate)h.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180})
 }
 function pick(k){
  selected=k;all('.sw').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===k))
@@ -264,7 +265,7 @@ document.addEventListener('click',e=>{
   const next=box.querySelector(show?'.mix button':'.deadlines button')
   next.focus({preventScroll:true});return
  }
- 
+
  if(personal&&customerAction(a,e))return
  if(a==='help'||a==='settings')return help(b,a==='settings')
  if(a==='metadata')return editLabel()
@@ -284,7 +285,7 @@ document.addEventListener('click',e=>{
  else if(a==='confirm'&&selected)result(selected,'Tự đối chiếu')
  else if(a==='record'&&selected&&mode==='result'){
  readings[index]={hue:selected,source:via};foods[index][3]=selected
- save();mode='saved';if(panel.firstChild)rows();paint()
+ save();mode='saved';if(panel.firstChild)rows();paint();savedFeedback()
  }
  else if(a==='activate'&&valid(draft)&&!added){
  add(draft);draft=null;resetShelf();const msg=save();render();toast('FL-07 · '+msg)

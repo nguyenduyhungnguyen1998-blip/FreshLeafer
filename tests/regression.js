@@ -281,7 +281,7 @@ await checkGuide('điểm đã chọn')
 
 ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
 ok($('.pack strong').textContent==='Chưa lưu màu'&&!!$('.warnLocal'),'preview status and temporary warning')
-ok($('.resultcard b').textContent==='Màu ước tính từ ảnh: Tím'&&$('.resultcard small').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
+ok($('.resultcard h2').textContent==='Tím'&&$('.sourceLabel').textContent==='Màu ước tính từ ảnh'&&$('.colorFacts').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
 ok($('.active16').textContent.includes('chưa kiểm tra được mã')&&$('.active16 .colorLimit').textContent.includes('an toàn'),'uncertainty and local limits')
 ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('adjustPhoto');ok(!!$('#aim'),'return to image');click('cancel');ok(!!$('.chosenPhoto'),'cancel reselect');click('start');ok(!activePhoto,'release photo')
 click('manual');click('pick2');click('confirm');ok(!measurement,'discard photo');click('start')
@@ -376,7 +376,7 @@ click('unclear');ok(!packages[index].result,'no forced manual result');click('ma
 for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[3,'Cam nhạt','#E69446']]){
  click('pick'+i);click('confirm')
  const note=$('.active16').textContent
- ok(note.includes('Màu bạn chọn: '+name)&&note.includes(hex)&&note.includes('Bạn tự chọn')&&!/ảnh/i.test(note),'correct manual source '+name)
+ ok($('.resultcard h2').textContent===name&&note.includes(hex)&&note.includes('Bạn tự chọn')&&!/ảnh/i.test(note),'correct manual source '+name)
  ok(note.split('Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không.').length===2,'color safety limit once')
  if(i===1)await checkGuide('Đây là màu bạn tự chọn')
  if(i<3){click('start');click('manual')}

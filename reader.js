@@ -180,6 +180,7 @@ function takeColor(e){
  if(!lightMode()&&prefs.buzz&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(30)}catch{}
  timer=setTimeout(()=>{
   const box=canvas.getBoundingClientRect(),point=ring.getBoundingClientRect()
+  canvas.selection={left:ring.style.left,top:ring.style.top,width:ring.style.width,height:ring.style.height}
   activePhoto=canvas;measurement=candidate
   result(0,'Ảnh của bạn')
   flyPhoto(box,point)
@@ -194,7 +195,13 @@ function mountPhoto(){
  activePhoto.setAttribute('aria-label','Ảnh vừa chọn · chỉ xem trước')
  activePhoto.onpointerdown=activePhoto.onpointermove=activePhoto.onpointerup=activePhoto.onclick=activePhoto.onkeydown=null
  activePhoto.onpointercancel=null
- holder.textContent='';holder.appendChild(activePhoto)
+ const preview=document.createElement('div')
+ preview.className='roiPreview'
+ preview.style.setProperty('--ratio',activePhoto.width/activePhoto.height)
+ const marker=document.createElement('span')
+ Object.assign(marker.style,activePhoto.selection)
+ preview.append(activePhoto,marker)
+ holder.textContent='';holder.appendChild(preview)
 }
 function flyPhoto(box,point){
  const photo=activePhoto,chip=$('.resultcard i'),row=$('.comparison .on')
