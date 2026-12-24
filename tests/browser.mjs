@@ -200,6 +200,20 @@ async function run(){
   }
   console.log('8B1a sample first, secondary real exit',w)
  }
+ // 8B2b optional practice is independent from live route, camera and storage.
+ const practice=readFileSync('tests/tour.js','utf8')
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768]]){
+  await viewport(w,h)
+  for(const os of ['no-preference','reduce']){
+   await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})
+   for(const route of ['tu','my']){
+    await open(base+'#'+route)
+    assert.equal(await evaluate(practice+'\ncheckPractice()'),'five practice stages OK')
+   }
+  }
+  console.log('8B2b optional 5-stage practice, storage/focus/Back/Forward/OS motion',w)
+ }
+ await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
  const sizes=[[320,568],[360,640],[390,844],[412,915],[711,820],[768,1024],[834,1112],[1024,768],[1366,768],[1920,1080]]
  for(const [w,h] of sizes){
   await viewport(w,h)

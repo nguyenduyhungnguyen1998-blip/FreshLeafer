@@ -17,3 +17,9 @@ Freshleaf đã có Hướng dẫn theo ngữ cảnh với năm mục, một mụ
 5. Phân biệt ví dụ minh họa với phiếu, kết thúc trước khi lưu.
 
 Dùng lại thành phần giao diện và ảnh có sẵn. Mọi thao tác tập chỉ tồn tại trong hộp thoại. Không sao chép rồi ghi trả kho dữ liệu. Mục tiêu 60–90 giây cần kiểm chứng với người dùng. Kiểm lấy mẫu vị trí, bàn phím, thu phóng, chế độ giảm chuyển động, quay lại, nháp và hai tab bên cạnh bộ hồi quy nền.
+
+## Ứng viên hướng dẫn tương tác
+
+Bản triển khai dùng hộp Hướng dẫn hiện hữu, không phải spotlight toàn trang hay tour lưu phiếu. Nút Khám phá chỉ xuất hiện trong Tủ mẫu/Tủ của tôi khi không có thao tác đang mở. Các chặng dùng ảnh có sẵn và bảng màu mẫu, không gọi camera hay tác vụ lưu, không tái tạo trang bên dưới. Bản luyện tập có 5 chặng, người dùng tự mở, có Bước trước, Về hướng dẫn và Đóng. Khi ảnh lỗi, người dùng có thể đọc tiếp, không còn đích giả.
+
+Kiểm thử `tests/tour.js` trong `tests/browser.mjs`: 4 viewport × 2 mức OS motion × 2 tủ, giữ nguyên URL/history, dữ liệu, trang và focus sau kết thúc hoặc Back/Forward; không tự mở, không yêu cầu quyền camera, không ghi kho. Các kiểm định thiết bị/người dùng thật và spotlight bám trực tiếp giao diện vẫn chưa thực hiện. Giữ nguyên thuật toán màu đang chạy và toàn bộ kiểm thử hồi quy trước đó.

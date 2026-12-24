@@ -469,3 +469,50 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
 .inflight .meter[data-source="photo"] :is(.colorLimit,.sealNotice,[data-act="seal"]){position:relative;z-index:4}
 .inflight .meter[data-source="photo"] :is(.colorLimit,.sealNotice){background:white;border-radius:0;box-shadow:0 0 0 5px white}
 .inflight .meter[data-source="photo"] .sealNotice{box-shadow:0 0 0 5px white,0 13px 0 5px white}
+
+/* Optional five-stage practice, isolated in the existing Guide dialog. */
+.guideFaq[hidden],.guidedPractice[hidden],.practicePhoto [hidden]{display:none!important}
+.tourIntro{padding:14px;margin:12px 0 4px;border:1px solid #c7dfcb;border-radius:18px;background:#f1f8ee}
+.tourIntro strong{font-size:16px;color:#134d37}
+.tourIntro p{font-size:13px;padding:5px 0 0;line-height:1.45}
+.tourIntro .mainbutton{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:10px}
+.tourIntro .mainbutton svg,.practiceStage .mainbutton svg{margin:0;width:18px;height:18px}
+.practiceOpen{background:#fffdf7}
+.practiceProgress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;color:#435f51;font-size:12px;font-weight:700;margin:12px 0 18px}
+.practiceProgress>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.practiceProgress b{height:5px;background:#dfeadd;border-radius:8px}
+.practiceProgress b.reached{background:#0b6656}
+.practiceStage{display:block;min-width:0;animation:practiceEnter .2s ease-out}
+@keyframes practiceEnter{from{transform:translateY(4px)}to{transform:none}}
+.practiceStage h3{color:#134d37;font-size:21px;line-height:1.2;margin:0 0 8px;letter-spacing:-.3px}
+.practiceStage p{font-size:14px;line-height:1.5;padding-bottom:13px;margin:0}
+.practiceStage .mainbutton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:#0b6656;color:white}
+.practiceDish,.practiceDone{display:flex;align-items:center;gap:12px;border:1px solid #d4e7ce;border-radius:18px;background:#f4f8ee;padding:12px}
+.practiceDish img{width:76px;height:76px;border-radius:13px;object-fit:cover}
+.practiceDish strong,.practiceDone strong,.practiceObservation strong{display:block;font-size:17px;color:#134d37;line-height:1.3}
+.practiceDish small,.practiceDone small,.practiceObservation small{display:block;color:#486458;font-size:12px;line-height:1.45}
+.practiceDish span{display:block;color:#486458;font-size:12px;line-height:1.45;margin-top:4px}
+.practicePhoto{position:relative;width:min(100%,260px);margin:0 auto;overflow:hidden;border-radius:16px;background:#e9eee4}
+.practicePhoto img{width:100%;height:auto;display:block}
+.practicePhoto .practiceTarget{position:absolute;min-width:48px;min-height:48px;border:3px solid #fff;border-radius:12px;background:transparent;box-shadow:0 0 0 1000px #123f3430,0 0 0 2px #0b6656;transform:translate(-50%,-50%);padding:0;z-index:1}
+.practicePhoto .practiceTarget:active{transform:translate(-50%,-50%)}
+.lite .practicePhoto .practiceTarget:active{transform:translate(-50%,-50%)!important}
+.practicePhoto .practiceQR{width:18%;height:18%;left:43%;top:48%}
+.practicePhoto .practiceColor{width:18%;height:18%;left:61.8%;top:44%;border-radius:50%}
+.practicePhoto .practiceTarget:focus-visible{outline:3px solid #ffb46c;outline-offset:3px}
+.practicePhotoFail{padding:18px;text-align:center}
+.practiceResult{border:1px solid #d7e7da;background:#f4f8ee;padding:10px;border-radius:17px}
+.practiceObservation{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.practiceObservation i{height:42px;width:42px;border-radius:12px}
+.practiceResult .comparison .sample{min-height:0;padding:6px 8px;font-size:13px}
+.practiceResult .comparison .sample i{width:24px;height:24px}
+.practiceDone>span{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;color:#134d37;background:#dcefd7}
+.practiceDone svg{width:23px;height:23px}
+.practiceNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.practiceNav .textbtn{display:inline-flex;align-items:center;gap:4px;min-height:48px;margin:0;font-size:13px;padding:0 3px}
+.practiceNav svg{width:16px;height:16px}
+@media(max-width:365px){.practiceStage h3{font-size:19px}.practiceProgress{margin:10px 0 12px}.practicePhoto{width:min(100%,215px)}.practiceDish img{width:54px;height:54px}}
+@media(max-height:620px){.practicePhoto{width:min(100%,200px)}.practiceStage p{padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.practiceStage{animation:none}}
+
+.practicePhotoLoad{position:absolute;inset:0;display:grid;place-items:center;background:#e9eee4;color:#134d37;font-size:13px;font-weight:700}

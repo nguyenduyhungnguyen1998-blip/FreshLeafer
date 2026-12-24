@@ -302,7 +302,7 @@ function resultPanel(i,r,saved){
   '<p>Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Màu đối chiếu · Chưa hiệu chuẩn')+'</div>'+palette(v.swatch):
-  '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu của phần ô bạn chọn trên ảnh'):'Nhóm màu theo mã HEX đã lưu')+'</div></div>'
+  '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Nhóm màu theo mã HEX đã lưu')+'</div></div>'
  const practice=sample&&saved&&mode==='start'
  const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
