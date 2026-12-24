@@ -20,7 +20,17 @@ async function checkPractice(){
    const b=next()
    assert($('.practiceProgress').textContent.includes(i+' / 5'),'progress '+i)
    assert(!$('.guidedPractice [data-act],.guidedPractice input[type=file],.guidedPractice video'),'live action inside practice')
-   b.scrollIntoView({block:'nearest'});await new Promise(r=>setTimeout(r,i===1?330:230))
+   // No test-side scroll: the app must expose focus itself on short screens.
+   await new Promise(r=>setTimeout(r,i===1?330:230))
+   const visible=el=>{const r=el.getBoundingClientRect(),g=$('.guide').getBoundingClientRect();return r.top>=Math.max(0,g.top)-.5&&r.bottom<=Math.min(innerHeight,g.bottom)+.5&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}
+   assert(visible(document.activeElement),'initial focus visible '+i)
+   const y=scrollY
+   if(document.activeElement===$('#practiceTitle')){
+    // This exercises our scoped heading Tab handler; trusted key presses
+    // are covered by the independent keyboard/short viewport walkthrough.
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}))
+   }
+   assert(document.activeElement===b&&visible(b)&&scrollY===y,'action focus visible and page fixed '+i)
    const r=b.getBoundingClientRect()
    assert(r.width>=48&&r.height>=48,'target size '+i+' '+r.width+'×'+r.height)
    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)

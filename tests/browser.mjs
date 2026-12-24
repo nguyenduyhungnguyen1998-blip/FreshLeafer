@@ -202,7 +202,7 @@ async function run(){
  }
  // 8B2b optional practice is independent from live route, camera and storage.
  const practice=readFileSync('tests/tour.js','utf8')
- for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768]]){
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768],[320,390],[390,320]]){
   await viewport(w,h)
   for(const os of ['no-preference','reduce']){
    await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:os}]})

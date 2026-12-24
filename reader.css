@@ -471,6 +471,8 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
 .inflight .meter[data-source="photo"] .sealNotice{box-shadow:0 0 0 5px white,0 13px 0 5px white}
 
 /* Optional five-stage practice, isolated in the existing Guide dialog. */
+.practiceGuideTray{grid-template-rows:minmax(0,1fr)}
+.practiceGuideTray>.guide{max-height:100%;min-height:0}
 .guideFaq[hidden],.guidedPractice[hidden],.practicePhoto [hidden]{display:none!important}
 .tourIntro{padding:14px;margin:12px 0 4px;border:1px solid #c7dfcb;border-radius:18px;background:#f1f8ee}
 .tourIntro strong{font-size:16px;color:#134d37}
