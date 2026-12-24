@@ -47,7 +47,13 @@ async function retry10(){
     return [r.x,r.y,r.width,r.height]
   })
   const orig=bounds()
-  ok(cta.offsetHeight>=48&&cta.getBoundingClientRect().bottom<=innerHeight+1,'CTA visible')
+  function visible(){
+    const r=cta.getBoundingClientRect(),tray=cta.closest('.popup').getBoundingClientRect()
+    ok(cta.offsetHeight>=48&&r.bottom<=Math.min(innerHeight,tray.bottom)+.5&&
+      cta.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-4)),
+      'CTA visible '+[r.y,r.height,r.bottom,tray.bottom])
+  }
+  visible()
   for(const [file,msg] of [
     [{size:0},'không có dữ liệu'],[{size:16777217},'16 MB'],[{size:3,type:'text/plain'},'loại ảnh'],
     [new File(['invalid'],'bad.jpg',{type:'image/jpeg'}),'chưa mở được'],
@@ -57,6 +63,7 @@ async function retry10(){
     await waitFor(()=>$('#observed.invalid')?.textContent.includes(msg))
     ok(!candidate&&cta.disabled&&$('#aim .sourcePhoto')===img,'stale result')
     ok(bounds().every((v,i)=>Math.abs(v-orig[i])<=2),'geometry '+msg)
+    visible()
     cta.click()
     ok(!measurement&&!packages[index].result&&before===state(),'no write')
     key();ok(candidate==='#488ABA'&&!cta.disabled,'retry')
