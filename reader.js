@@ -104,7 +104,7 @@ function editPhoto(canvas){
  candidate=null
  pop(`<div class="popup read52" role="dialog" aria-modal="true" aria-label="Chọn vùng đo">
   <div class="readHead"><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div><div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
-  ${inlineGuide('Chạm giữa ô màu, tránh viền.',matchMedia('(pointer:coarse)').matches?'Kéo vòng tránh chữ và chỗ lóa.':'Mũi tên dịch vòng. Shift đi xa. Enter đọc.')}</div>
+  ${inlineGuide('Chạm giữa ô màu, tránh viền.',matchMedia('(pointer:coarse)').matches?'Kéo vòng tránh chữ và chỗ lóa.':matchMedia('(max-height:660px)').matches?'Mũi tên di chuyển. Enter đọc.':'Nhấn phím mũi tên để dịch vòng. Giữ Shift để đi xa hơn. Nhấn Enter để đọc màu.')}</div>
   <div id="aim"><span id="ring"></span></div>
   <div id="observed" role="status" class="note">Chạm vào ảnh để xem kính lúp.</div>
   ${colorLimit()}<button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>

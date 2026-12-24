@@ -1,8 +1,6 @@
 from bench import sync_playwright,js,here,os,json,Path,math
 from color import verify,lab,de
 from hashlib import sha256
-from collections import Counter
-from statistics import median
 from itertools import combinations
 
 def digest(data):return sha256(data).hexdigest()
@@ -50,6 +48,16 @@ def capture():
             row.update(out=out,orig=orig,names=names)
             if row['reason']:assert bool(out[0])==(row['label']=='V'),row
             if not out[0]:assert not any(out)
+        pairs=page.evaluate(js('hue.js')+'\nhuePairs10(frozen10)')
+        Path('hue-pairs.json').write_text(json.dumps(pairs,ensure_ascii=False,separators=(',',':')))
+        for edge in [True,False]:
+            for q in [.95,.85,.65,.4]:
+                sub=[a for a in pairs if a['edge']==edge and a['q']==q]
+                refused=[a['id'] for a in sub if not a['after']]
+                flips=[a['id'] for a in sub if a['after'] and a['name']!=a['baseName']]
+                n=len(sub)-len(refused)
+                print('G paired JPEG',edge,q,'rejected',refused,'flips',len(flips),'/',n,flips,
+                      'FAIL' if not edge and (not n or len(flips)>.01*n) else 'diagnostic')
         b.close()
         return rows
 
