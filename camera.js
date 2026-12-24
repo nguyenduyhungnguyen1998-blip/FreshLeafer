@@ -1,16 +1,25 @@
 // Optional local QR reading. Never navigate to text returned by a scanner.
-function parseLabel(value){
- const raw=String(value||'').trim()
- if(/^FL-?[a-f0-9]{8}$/i.test(raw))return 'FL-'+raw.slice(-8).toUpperCase()
+function trustedLabelHash(raw){
  if(raw.length>320||/[\s\\]/.test(raw)||!/^https:\/\//i.test(raw))return ''
  try{
   const u=new URL(raw)
   const clean=p=>p.replace(/\/index\.html$/,'/')
   const project=u.origin==='https://nguyenduyhungnguyen1998-blip.github.io'&&clean(u.pathname)==='/FreshLeafer/'
   const here=u.origin===location.origin&&clean(u.pathname)===clean(location.pathname)
-  if(!(project||here)||u.username||u.password||u.search||raw.includes('?')||!/^#FL-[A-F0-9]{8}$/i.test(u.hash))return ''
-  return u.hash.slice(1).toUpperCase()
+  if(!(project||here)||u.username||u.password||u.search||raw.includes('?'))return ''
+  return u.hash
  }catch{return ''}
+}
+function parseLabel(value){
+ const raw=String(value||'').trim()
+ if(/^FL-?[a-f0-9]{8}$/i.test(raw))return 'FL-'+raw.slice(-8).toUpperCase()
+ const hash=trustedLabelHash(raw)
+ return /^#FL-[A-F0-9]{8}$/i.test(hash)?hash.slice(1).toUpperCase():''
+}
+// Recognize only our demonstrator tags to explain why real registration is unavailable.
+function sampleLabel(value){
+ const raw=String(value||'').trim()
+ return /^FL-?0[1-7]$/i.test(raw)||/^#FL-0[1-7]$/i.test(trustedLabelHash(raw))
 }
 let cameraSession=null
 function releaseStream(stream){
@@ -105,7 +114,7 @@ async function scanLabel(s){
   if(found.length){
    const code=found.length===1&&parseLabel(found[0].rawValue)
    if(code){stopCamera();go(code);return}
-   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':'Chưa nhận ra mã. Thử quét lại hoặc nhập mã in dưới mã QR.'
+   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':sampleLabel(found[0].rawValue)?'Đây là mã mẫu. Chọn Hủy rồi mở phiếu mẫu để tập.':'Chưa nhận ra mã. Thử quét lại hoặc nhập mã in dưới mã QR.'
   }
   s.loop=setTimeout(()=>scanLabel(s),300)
  }catch{

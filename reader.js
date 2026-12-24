@@ -80,7 +80,7 @@ function readImage(file){
  img.onload=()=>{
   if(job!==photoJob)return
   revokePhoto();revokePhoto=null
-  if(Math.min(img.naturalWidth,img.naturalHeight)<48)return fail('Ảnh quá nhỏ để chọn vùng.')
+  if(Math.min(img.naturalWidth,img.naturalHeight)<48)return fail('Ảnh quá nhỏ để đọc màu.')
   const ratio=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight))
   const w=Math.round(img.naturalWidth*ratio),h=Math.round(img.naturalHeight*ratio)
   if(Math.min(w,h)<48||Math.max(w,h)>6*Math.min(w,h))return fail('Ảnh quá hẹp. Hãy cắt quanh giấy thử.')
@@ -98,15 +98,15 @@ function editPhoto(canvas){
  candidate=null
  pop(`<div class="popup read52" role="dialog" aria-modal="true" aria-label="Chọn vùng đo">
   <div class="readHead"><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div><div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
-  ${inlineGuide('Chạm giữa ô đổi màu. Kéo vòng để tránh viền và chỗ lóa.',matchMedia('(pointer:coarse)').matches?'Nhìn kính lúp khi kéo. Tránh để chữ, viền hay chỗ lóa lọt vào vòng.':'Mũi tên dịch vòng. Giữ Shift để đi xa hơn. Enter đo tại vòng.')}</div>
+  ${inlineGuide('Chạm giữa ô đổi màu. Kéo vòng để tránh viền và chỗ lóa.',matchMedia('(pointer:coarse)').matches?'Nhìn kính lúp khi kéo. Tránh để chữ, viền hay chỗ lóa lọt vào vòng.':'Nhấn phím mũi tên để dịch vòng. Giữ Shift để đi xa hơn. Nhấn Enter để đọc màu.')}</div>
   <div id="aim"><span id="ring"></span></div>
   <div id="observed" role="status" class="note">Chạm vào ảnh để xem kính lúp.</div>
-  <button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>
+  ${colorLimit()}<button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>
   <div class="photoActions">${btn('uploadReal','Đổi ảnh','outline')}${btn('cancel','Quay lại','textbtn')}</div></div>`)
  const aim=$('#aim'),ring=$('#ring'),lens=$('#lens'),out=$('#observed'),accept=$('[data-act="takeColor"]')
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true})
  const zoom=lens.querySelector('canvas').getContext('2d')
- canvas.tabIndex=0;canvas.setAttribute('aria-label','Ảnh của bạn. Mũi tên di chuyển vòng. Giữ Shift để đi xa hơn. Enter đo tại vị trí hiện tại, ban đầu ở giữa ảnh.')
+ canvas.tabIndex=0;canvas.setAttribute('aria-label','Ảnh của bạn. Mũi tên di chuyển vòng. Giữ Shift để đi xa hơn. Nhấn Enter để đọc màu ở vị trí hiện tại, ban đầu là giữa ảnh.')
  canvas.className='sourcePhoto'
  aim.prepend(canvas)
  aim.style.width='min(100%, '+Math.round(39*w/h*100)/100+'vh)'
@@ -133,7 +133,7 @@ function editPhoto(canvas){
   zoom.fillStyle='#15382f';zoom.fillRect(0,0,168,168)
   zoom.drawImage(canvas,x+.5-span/2,y+.5-span/2,span,span,0,0,168,168)
   out.classList.toggle('invalid',!candidate)
-  out.innerHTML=result.error||dot(candidate)+'<b>'+hueFamily(candidate)+'</b> · '+candidate+' · Chưa hiệu chuẩn'
+  out.innerHTML=result.error||dot(candidate)+'<b>'+hueFamily(candidate)+'</b> · '+candidate+' · Màu ước tính'
   accept.disabled=!candidate
  }
  function move(e,now){

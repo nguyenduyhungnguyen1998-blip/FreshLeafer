@@ -78,17 +78,38 @@ function pop(html){
 }
 function examples(){
  const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Phiếu mẫu vừa thêm':'Thêm giấy thử mẫu',added?'Mở lại đúng gói FL-07':'Tập điền phiếu cho mã FL-07'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
- pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Trải nghiệm mã QR mẫu</h2><p class="muted">Chọn một tình huống để thử. Dữ liệu mẫu được lưu riêng với tủ của bạn.</p>${btn('customer','Đọc giấy thử thật','outline')}${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}</div>`)
+ pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Trải nghiệm mã QR mẫu</h2><p class="muted">Chọn một tình huống để thử. Dữ liệu mẫu được lưu riêng với tủ của bạn.</p>${btn('customer','Đọc giấy thử của bạn','outline')}${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}</div>`)
+}
+// Reserve the actual square image before it loads. A missing image never gives a simulated reading.
+function sampleFrame(failed=false){
+ return '<div class="frame'+(failed?' fail':'')+'" data-image="loading" aria-busy="true"><img src="'+photo+'" width="1254" height="1254" alt="'+(failed?'Mô phỏng vùng màu bị lóa':'Giấy thử mẫu có ô tím cạnh mã QR')+'">'+(failed?'':'<i class="beam"></i>')+'<span class="sampleLoad" role="status">Đang mở ảnh mẫu…</span></div>'
+}
+function watchSampleFrame(){
+ const frame=$('.sheet .frame'),img=frame.querySelector('img'),msg=frame.querySelector('.sampleLoad'),capture=$('.sheet [data-act=match]')
+ const set=state=>{
+  if(!frame.isConnected)return
+  frame.dataset.image=state;frame.setAttribute('aria-busy',String(state==='loading'))
+  msg.hidden=state==='ready';msg.textContent=state==='error'?(capture?'Chưa mở được ảnh mẫu. Quay lại rồi mở ảnh mẫu lần nữa.':'Chưa mở được ảnh mẫu. Chọn Thử lại hoặc Quay lại.'):'Đang mở ảnh mẫu…'
+  if(capture){
+   const focused=document.activeElement===capture
+   capture.disabled=state!=='ready'
+   if(focused&&capture.disabled)$('[data-act=cancel]').focus({preventScroll:true})
+  }
+ }
+ img.addEventListener('load',()=>set('ready'),{once:true})
+ img.addEventListener('error',()=>set('error'),{once:true})
+ set(img.complete?(img.naturalWidth?'ready':'error'):'loading')
 }
 function openScan(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp giấy thử mẫu"><h2 aria-live="polite">Đưa ô đổi màu vào khung</h2><div class="frame"><img src="${photo}" alt="Giấy thử mẫu có ô tím cạnh mã QR"><i class="beam"></i></div><p>Mô phỏng · Không mở camera</p>${btn('match','Chụp giấy thử mẫu','capture')}${btn('glare','Thử tình huống ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
- monitorFrames()
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp giấy thử mẫu"><h2 aria-live="polite">Đưa ô đổi màu vào khung</h2>${sampleFrame()}<p>Mô phỏng · Không mở camera</p>${btn('match','Chụp giấy thử mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ watchSampleFrame();monitorFrames()
 }
 function glare(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Ảnh bị lóa"><h2>Chưa đọc được màu</h2><div class="frame fail"><img src="${photo}" alt="Mô phỏng vùng màu bị lóa"></div><p>Ô đổi màu bị lóa. Hãy nghiêng máy một chút rồi thử lại.</p>${btn('scan','Thử lại','capture')}${btn('manual','Tự đối chiếu màu','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Ảnh bị lóa"><h2>Chưa đọc được màu</h2>${sampleFrame(true)}<p>Ô đổi màu bị lóa. Hãy nghiêng máy một chút rồi thử lại.</p>${btn('scan','Thử lại','capture')}${btn('manual','Tự chọn màu','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ watchSampleFrame()
 }
 function match(e){
- if(locked)return
+ if(locked||$('.sheet .frame')?.dataset.image!=='ready')return
  locked=true
  const sheet=$('.sheet'),reduced=lightMode()
  sheet.classList.add('match');sheet.querySelector('h2').textContent='Đã chọn ô màu mẫu'
@@ -110,9 +131,10 @@ function schedule(i){
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
+function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không.</p>'}
 function safety(d){
- if(personal&&(mode==='saved'||mode==='result')){
-  // The result already explains the limits of color. Keep the date warning separate.
+ if(personal){
+  // The reading controls explain color limits. Keep the date warning separate.
   if(d===null||d>0)return ''
   return '<div class="safety '+(d<0?'over':'')+'">'+info+'<b>'+(d<0?'Đã quá hạn trên bao bì.':'Hôm nay là ngày hết hạn trên bao bì.')+'</b></div>'
  }
@@ -123,15 +145,15 @@ function result(k,source){closePop();selected=k;mode='result';via=source;paint()
 function actionArea(i){
  if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
- if(mode==='manual')return cap(personal?'Giấy thử của bạn':'Trải nghiệm mẫu')+`<h2>Màu đối chiếu</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p><div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="shortnote">Bảng màu chưa được hiệu chuẩn.</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
- if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Đối chiếu lại')+btn('start','Bỏ qua lần này','textbtn')
+ if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Trải nghiệm mẫu')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử mẫu.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
+ if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(mode==='result'||last&&mode==='saved'){
  const stored=mode==='saved',h=stored?last.hue:selected
- return cap(stored?'Đã ghi nhận · '+short(i):'Kết quả · '+short(i))+'<h2>'+(stored?'Màu vừa lưu':'Màu giấy thử mẫu')+'</h2><div class="resultcard"><i style="background:'+tones[h]+'"></i><div><b>'+names[h]+'</b><small>'+(stored?last.source:via)+' · Minh họa</small></div></div>'+palette(h)+'<p class="muted">'+(stored?(saveOK?'Đã lưu trong trình duyệt này.':'Chỉ giữ trong phiên này.'):'Đây là màu mô phỏng. Muốn thử món của bạn, hãy dùng giấy thử mới.')+'</p>'+(stored?btn('view','Xem trong tủ mẫu')+btn('start','Đọc lại','outline'):btn('record','Lưu vào tủ mẫu')+btn('manual','Chọn lại màu','outline'))+(!stored?btn('start','Bỏ qua','textbtn'):'')
+ return cap(stored?'Đã ghi nhận · '+short(i):'Kết quả · '+short(i))+'<h2>'+(stored?'Màu vừa lưu':'Màu giấy thử mẫu')+'</h2><div class="resultcard"><i style="background:'+tones[h]+'"></i><div><b>'+((stored?last.source:via)==='Ảnh mẫu'?'Màu mô phỏng: ':'Màu bạn chọn: ')+names[h]+'</b><small>'+((stored?last.source:via)==='Ảnh mẫu'?'Màu mô phỏng':'Bạn tự chọn')+' · Phiếu mẫu</small></div></div>'+palette(h)+'<p class="muted">'+(stored?(saveOK?'Đã lưu trong trình duyệt này.':'Chỉ giữ trong phiên này.'):'Đây là màu trên phiếu mẫu, không phải kết quả của món bạn đang bảo quản.')+'</p>'+(stored?btn('view','Xem trong tủ mẫu')+btn('start','Đọc lại','outline'):btn('record','Lưu vào tủ mẫu')+btn('manual','Chọn lại màu','outline'))+(!stored?btn('start','Bỏ qua','textbtn'):'')
  }
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu thử mẫu')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử mẫu')+'</h2>'+
- (i===0?'<p class="muted">Tìm ô tròn cạnh mã QR trên khay cá hồi.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Nhìn vào ô đổi màu</b><br>Đây là giấy thử mẫu.</span></div>'+btn('scan',scan+'Xem mô phỏng chụp giấy')+btn('manual','Tự đối chiếu màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Đối chiếu màu giấy thử'))+
- (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+(last?last.source:'Dữ liệu mẫu')+'</span></div>':'')
+ (i===0?'<p class="muted">Tìm ô tròn cạnh mã QR trên khay cá hồi.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Nhìn vào ô đổi màu</b><br>Đây là giấy thử mẫu.</span></div>'+btn('scan',scan+'Tập chụp giấy thử')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
+ (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+(last?(last.source==='Ảnh mẫu'?'Màu mô phỏng':'Bạn tự chọn'):'Dữ liệu mẫu')+'</span></div>':'')
 }
 function paint(){
  endMotion()
