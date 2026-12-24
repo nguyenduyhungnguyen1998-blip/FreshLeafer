@@ -160,14 +160,28 @@ function installPractice(guide){
   const r=el.getBoundingClientRect(),g=guideBounds()
   return r.top>=g.top&&r.bottom<=g.bottom
  }
+ function revealHere(el){
+  const r=el.getBoundingClientRect(),g=guideBounds()
+  const dy=r.top<g.top?r.top-g.top-4:r.bottom>g.bottom?r.bottom-g.bottom+4:0
+  if(dy)guide.scrollTop+=dy/g.scale
+ }
  function focusHere(el,reveal=false){
   if(!el)return
   el.focus({preventScroll:true})
-  if(reveal){
-   const r=el.getBoundingClientRect(),g=guideBounds()
-   const dy=r.top<g.top?r.top-g.top-4:r.bottom>g.bottom?r.bottom-g.bottom+4:0
-   if(dy)guide.scrollTop+=dy/g.scale
+  if(reveal)revealHere(el)
+ }
+ let stopResize=null
+ function watchResize(){
+  if(stopResize)return
+  const resize=()=>{
+   if(!guide.isConnected||host.hidden){stopResize?.();return}
+   const focused=document.activeElement
+   if(guide.contains(focused)&&!inGuide(focused))revealHere(focused)
   }
+  const removed=new MutationObserver(()=>{if(!guide.isConnected)stopResize?.()})
+  window.addEventListener('resize',resize)
+  removed.observe(overlay,{childList:true})
+  stopResize=()=>{window.removeEventListener('resize',resize);removed.disconnect();stopResize=null}
  }
  guide.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||host.hidden||document.activeElement!==host.querySelector('#practiceTitle'))return
@@ -200,14 +214,14 @@ function installPractice(guide){
  }
  launch.onclick=()=>{
   if(conflict||writeTask||editing||activePhoto)return
-  step=0;intro.hidden=true;host.hidden=false;guide.classList.add('practiceOpen');paintStage()
+  step=0;intro.hidden=true;host.hidden=false;guide.classList.add('practiceOpen');paintStage();watchResize()
  }
  host.onclick=e=>{
   const action=e.target.closest('button[data-practice]')
   if(!action||!host.contains(action))return
   const key=action.dataset.practice
   if(key==='faq'){
-   host.hidden=true;host.innerHTML='';intro.hidden=false;guide.classList.remove('practiceOpen');guide.scrollTop=0;focusHere(launch,true)
+   stopResize?.();host.hidden=true;host.innerHTML='';intro.hidden=false;guide.classList.remove('practiceOpen');guide.scrollTop=0;focusHere(launch,true)
   }else if(key==='done'){closePop()}
   else if(key==='next'&&step<stages.length-1){step++;paintStage()}
   else if(key==='back'&&step>0){step--;paintStage()}

@@ -25,3 +25,5 @@ Bản triển khai dùng hộp Hướng dẫn hiện hữu, không phải spotli
 Kiểm thử `tests/tour.js` trong `tests/browser.mjs`: 4 viewport × 2 mức OS motion × 2 tủ, giữ nguyên URL/history, dữ liệu, trang và focus sau kết thúc hoặc Back/Forward; không tự mở, không yêu cầu quyền camera, không ghi kho. Các kiểm định thiết bị/người dùng thật và spotlight bám trực tiếp giao diện vẫn chưa thực hiện. Giữ nguyên thuật toán màu đang chạy và toàn bộ kiểm thử hồi quy trước đó.
 
 Vòng kiểm bổ sung phát hiện focus có thể nằm ngoài khung trên cửa sổ thấp. Bản sửa giữ focus ở tiêu đề bước khi nút hành động chưa hiện đủ; Tab đưa nút vào vùng nhìn thấy bằng cuộn riêng hộp thoại. Kiểm thực 320×390, 390×320, 320×568, 390×844 và mô phỏng thu phóng CSS 200% (640×780, 780×640) bằng phím thật, không cuộn trước từ mã kiểm thử. Đây không phải xác minh trên điện thoại hoặc với người dùng khiếm thị thật.
+
+Khi đổi hướng màn hình sau khi đã focus, tour chỉ cuộn đủ trong hộp thoại để giữ nguyên đích đang focus. Kiểm thêm 5 bước × 3 lần đổi kích thước 390×844 → 390×320 → 320×390 → 390×844; listener được hủy khi đóng, hoàn tất, quay lại hoặc trở về FAQ.
