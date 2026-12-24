@@ -331,3 +331,33 @@ header .help,.drawerGuide,.dismissGuide{width:auto;min-height:44px;padding:0 10p
 .frame[data-image]:not([data-image="ready"]):before,.frame[data-image]:not([data-image="ready"]):after,.frame[data-image]:not([data-image="ready"]) .beam{display:none}
 .sampleLoad{position:absolute;inset:0;display:grid;place-items:center;padding:12px;font-size:14px;line-height:1.4;color:#ecf6ee}
 .sampleLoad[hidden]{display:none}
+
+/* 8B1a: existing navigation, sample menu and real paper entry. */
+header [data-act=settings]{gap:6px;justify-content:center}
+header [data-act=settings] svg{width:21px;height:21px;margin:0}
+.sampleMenu{display:inline-flex;color:#086351;min-height:44px;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.heading .dashActions button,.wrap.addPaper .back,.addPaper #serial,.addPaper button{min-height:48px}
+.wrap.addPaper .pack .pair{padding:14px}
+.wrap.addPaper .pair p{font-size:15px;margin-top:10px}
+.addPaper .sampleEntry,.paperAside{margin-top:14px}
+.addPaper .sampleEntry p{margin-top:6px}
+.addPaper .orCode{display:flex;align-items:center;gap:12px;margin-top:14px;color:#52685e;font-size:14px}
+.orCode:before,.orCode:after{content:"";height:1px;flex:1;background:#d5e5db}
+#codeInput .mainbutton{background:#e5f4e7;color:#07594b;box-shadow:none}
+#codeInput:focus-within .mainbutton{background:#096850;color:white}
+.addPaper .form:has(#codeInput:focus-within) [data-act=liveQR]{background:#e5f4e7;color:#07594b;box-shadow:none}
+#codeInput label{margin-top:6px}
+.addPaper .form,.paperAside{min-width:0}
+@media(min-width:761px){.paperAside{margin:0}.addPaper .flow{align-items:start}}
+@media(max-width:710px){
+ header [data-act=settings] span{display:none}
+ header [data-act=settings]{padding:0}
+ .heading small{display:flex;align-items:center}
+ .addPaper .breadcrumb{margin:0}
+ .addPaper .form{margin-top:4px}
+}
+/* Older engines lose the intrinsic square on a failed image. */
+@supports not (aspect-ratio:1){
+ .sheet .frame .squareSpacer{display:block;padding-top:100%}
+ .sheet .frame img{position:absolute;left:0;top:0}
+}

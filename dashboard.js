@@ -37,9 +37,9 @@ function dash(){
  stats()
  const visible=types.map((_,i)=>i).filter(i=>i<3||sizes[i]),unknown=foods.filter(f=>f[2]===null).length
  index=-1
- main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'Minh họa · 23/12/2026'}</small></div><div class="dashActions">
- ${personal?btn('demoShelf','Trải nghiệm mẫu','miniAction'):btn('quickScan',scan+'Trải nghiệm mẫu','miniAction')}
- ${btn('customer',icon('M12 5v14M5 12h14')+'Thêm giấy thử','primary')}</div></div>
+ main.innerHTML=`<div class="heading"><div><h1>${personal?'Tủ của tôi':'Tủ mẫu'}</h1><small>${personal?(durable?'Cá nhân · '+date(0):'Có dữ liệu tạm'):'23/12/2026'+btn('examples','Mã mẫu ›','sampleMenu')}</small></div><div class="dashActions">
+ ${personal?btn('demoShelf','Xem tủ mẫu','miniAction'):btn('quickScan','Thử với mẫu','miniAction')}
+ ${btn('customer',scan+'Đọc giấy thử','primary')}</div></div>
  <div class="metrics">${metricLabels.map((n,k)=>`<button data-act="f${k}" style="--ink:${['#124e42','#08785c','#995107','#b43850'][k]};--wash:${['#e0f3ea','#e5f8ef','#fff2d8','#ffe9ed'][k]}"><span class="long">${n}</span><span class="compact">${["Tất cả","> 2 ngày","0–2 ngày","Quá hạn"][k]}</span><strong>${counts[k]}</strong><i>${icon(glyphs[k])}</i><small>${['Trong tủ','Theo hạn trên bao bì','Còn 0–2 ngày','Theo hạn trên bao bì'][k]}</small></button>`).join('')}</div>
  <p class="expiryScope">Các mốc ngày dựa trên hạn trên bao bì.${unknown?' <strong>'+unknown+' gói chưa ghi hạn.</strong>':''}</p>
  <div class="graphs ${group>=0?'byGroup':''}"><article class="mix"><section><h2>Nhóm thực phẩm</h2><small>Toàn tủ</small>${btn('graphSwitch','Xem hạn ›','swapGraph')}</section>
@@ -56,8 +56,7 @@ function dash(){
  if(personal)showDrafts()
  if(personal&&!foods.length){
   $('.inventory').innerHTML=`<div class="emptyShelf"><div><h2>Chưa có thực phẩm trong tủ</h2>
-  <p>Chọn “Thêm giấy thử” để lưu phiếu đầu tiên. Bạn cũng có thể xem thử các món trong tủ mẫu.</p></div>
-  ${btn('demoShelf','Xem tủ mẫu · '+demoSnapshot.foods.length+' gói','outline')}</div>`
+  <p>Chọn “Đọc giấy thử” để mở phiếu. Món bạn lưu sẽ hiện ở đây.</p></div></div>`
   for(const b of all('.metrics button,.keys button,.hist button'))b.disabled=true
   $('.wheel').classList.add('emptyRing')
   return

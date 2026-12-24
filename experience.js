@@ -49,11 +49,11 @@ function currentTip(){
  if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
  if($('#activateForm')||$('[data-act=activate]'))return ['Đây là phiếu mẫu','Bạn có thể dùng thông tin điền sẵn để thử. Món này chỉ nằm trong Tủ mẫu.']
  if($('article.empty'))return ['Không còn phiếu này?','Về Tủ của tôi để xem các phiếu còn lại. Nếu đã dùng giấy, hãy lấy giấy mới có mã khác cho lần thử sau.']
- if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Thêm giấy thử”. Nếu muốn làm quen trước, chọn “Trải nghiệm mẫu” để xem tủ mẫu.']
+ if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Đọc giấy thử”. Nếu muốn làm quen trước, chọn “Xem tủ mẫu”.']
  if(index<0&&$('.inventory')){
   if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ tính cả tủ; số giữa vòng tròn đổi khi xem một nhóm.']
-  return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Thêm giấy thử” nếu có giấy mới hoặc “Trải nghiệm mẫu” để xem tủ mẫu.']:
-   ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Thêm giấy thử”. Nếu chưa có, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
+  return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Đọc giấy thử” để mở phiếu bằng mã trên giấy hoặc “Xem tủ mẫu”.']:
+   ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Đọc giấy thử”. Nếu chưa có, chọn “Thử với mẫu” để tập đọc màu với ảnh có sẵn.']
  }
  if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. Freshleaf sẽ không ghi màu khi bạn chưa chọn được.']
  if(mode==='manual')return ['Tự chọn màu','Nhìn ô đổi màu trên giấy thử và chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
@@ -104,7 +104,7 @@ function guideBack(){
  if($('.guide'))closePop()
  return true
 }
-function help(opener){
+function help(opener,settings=false){
  const tips=[
  currentTip(),
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Giữ bản nháp”. Mở phần “Đang nhập” trong Tủ của tôi trên tab này trước khi đóng tab. Nếu chưa lưu được bản nháp, tải lại trang có thể làm mất dữ liệu.']:
@@ -114,13 +114,14 @@ function help(opener){
  ['Phiếu đã lưu nằm ở đâu?',personal?'Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.':'Phiếu mẫu nằm riêng tại “Tủ mẫu”. Mở tủ mẫu, tìm món hoặc mã mẫu để xem lại. Dữ liệu mẫu không vào Tủ của tôi.'],
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]
- pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">Hướng dẫn</h2>${btn('cancel','Đóng','dismissGuide')}</div>
- ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
- <fieldset><legend>Cài đặt</legend>
+ pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">${settings?'Cài đặt':'Hướng dẫn'}</h2>${btn('cancel','Đóng','dismissGuide')}</div>
+ ${settings?'':tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
+ ${settings?`<fieldset><legend>Chuyển động và rung</legend>
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Bật hiệu ứng</option></select></label>
- <label class="preference"><span>Rung khi đọc màu<small id="buzzState"></small></span><input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>${btn('cancel','Xong')}</div>`)
+ <label class="preference"><span>Rung khi đọc màu<small id="buzzState"></small></span><input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>` : ''}</div>`)
  returning=opener
  markGuide()
+ if(!settings)return
  $('#motion').value=prefs.level
  updateMotionNote()
  $('#motion').onchange=$('#buzz').onchange=()=>{

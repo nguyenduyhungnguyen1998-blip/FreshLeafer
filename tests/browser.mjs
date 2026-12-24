@@ -10,7 +10,7 @@ import {createServer} from 'node:http'
 import {once} from 'node:events'
 
 const folder=mkdtempSync(join(tmpdir(),'freshleaf-ci-'))
-const offline='dist/Freshleaf-8A.html'
+const offline='dist/Freshleaf-8B1a.html'
 const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',woff:'font/woff'}
 let sampleResponse='normal'
 const server=createServer((req,res)=>{
@@ -144,7 +144,7 @@ async function run(){
      await command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1})
      await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1})
     }
-    await tap('help')
+    await tap('settings')
     assert(await evaluate("$('#motionNote').textContent.includes("+JSON.stringify(os==='reduce'?'Máy đang bật giảm chuyển động':level==='lite'?'Đã giảm hiệu ứng':level==='full'?'Đã bật hiệu ứng':'Chế độ tự động')+")"),'motion note '+os+' '+level)
     await tap('cancel')
     await tap('quickScan')

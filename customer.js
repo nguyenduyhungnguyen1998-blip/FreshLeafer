@@ -127,7 +127,7 @@ function customerRoute(r,was){
  const i=packages.findIndex(p=>p.code===tag)
  if(i<0){
   if(usedCodes.has(tag)||drawer){
-   main.innerHTML=`<div class="wrap"><article class="surface empty"><div class="cap">${tag}</div><h2>${usedCodes.has(tag)?'Giấy thử đã dùng':'Không còn phiếu này'}</h2><p class="muted">Phiếu đã được xóa. Hãy dùng giấy mới cho lần thử tiếp theo.</p>${btn('shelf','Về tủ của tôi')}${btn('customer','Thêm giấy thử','outline')}</article></div>`
+   main.innerHTML=`<div class="wrap"><article class="surface empty"><div class="cap">${tag}</div><h2>${usedCodes.has(tag)?'Giấy thử đã dùng':'Không còn phiếu này'}</h2><p class="muted">Phiếu đã được xóa. Hãy dùng giấy mới cho lần thử tiếp theo.</p>${btn('shelf','Về tủ của tôi')}${btn('customer','Đọc giấy thử','outline')}</article></div>`
   }else{
    pending=drafts[tag]||null
    register()
@@ -142,12 +142,17 @@ function customerRoute(r,was){
  index=i;if(packages[i].result)mode='saved';paint();return true
 }
 function landing(){
- main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Tủ mẫu':'Tủ của tôi'),'back')}<span>Thêm giấy thử</span></div>
- <div class="flow"><div class="pack"><div class="picture"><img src="${photo}" alt="Khay cá hồi của bản mẫu"><label>Ảnh mẫu</label></div><div class="pair"><div><h1>Mỗi giấy thử dùng một lần</h1><p>Dùng giấy mới và mã mới cho lần thử tiếp theo.</p></div></div></div>
- <div><article class="surface form"><div class="cap">Bắt đầu</div><h2>Đọc giấy thử của bạn</h2><p class="muted">Nhập mã in dưới QR trên giấy thử hoặc quét bằng camera. Nếu phiếu đã mở, bạn không cần quét lại.</p>
- <form id="codeInput"><label>Mã trên giấy thử<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Nhập mã giấy thử" aria-describedby="serialExample problem"></label><small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu thử</button></form>
- ${btn('liveQR','Quét mã QR bằng camera','outline')}<p class="note">Freshleaf chưa xác minh được mã do nhà sản xuất cấp. Phiếu chỉ lưu trong trình duyệt này.</p></article>
- <div class="sampleEntry"><p class="muted">Chưa có giấy thử? Bạn có thể tập với phiếu mẫu; không lưu vào tủ của tôi.</p>${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Tập điền phiếu mẫu','outline')}${btn('demoShelf','Khám phá tủ mẫu','textbtn')}</div></div></div></div>`
+ main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Xem tủ mẫu':'Quay lại'),'back')}<span>Đọc giấy thử</span></div>
+ <div class="flow">
+ <article class="surface form">
+ <h2>Mở phiếu thử</h2>
+ ${btn('liveQR',scan+'Quét mã QR')}
+ <div class="orCode">hoặc</div>
+ <form id="codeInput"><label>Nhập mã trên giấy<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Mã in dưới QR" aria-describedby="serialExample problem"></label>
+ <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
+ <p class="shortnote">Phiếu lưu trong trình duyệt này. Freshleaf chưa xác minh được nguồn cấp mã.</p></article>
+ <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy, một lần thử</h1><p>Quét mã để mở phiếu. Khi cần đọc màu, bạn sẽ chụp ô đổi màu trên giấy.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
+ <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Tập với phiếu mẫu. Món mẫu nằm riêng trong tủ mẫu.</p>${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Tập điền phiếu mẫu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ mẫu','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
  serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
  $('#codeInput').onsubmit=e=>{
@@ -280,7 +285,7 @@ function readingCard(i){
   (saved?'<div class="note">'+(temporary.has(p.code)?'Phiếu chỉ còn trên trang này.':'Mở “Tủ của tôi” trên trình duyệt này để xem lại màu đã lưu.')+' Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa. Lần sau, hãy dùng giấy thử mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
   '<p class="note">'+(r.manual?'':'Ảnh không được lưu cùng phiếu. ')+'Mỗi mã chỉ lưu một kết quả trong trình duyệt này. Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'+btn('seal','Lưu vào tủ của tôi')+(measurement?btn('adjustPhoto','Chọn lại vùng trên ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại màu','outline')))
  }
- return `<div class="cap">Mã chưa xác thực · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${colorLimit()}${btn('livePhoto',scan+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
+ return `<div class="cap">Mã chưa xác thực · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
