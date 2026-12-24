@@ -237,7 +237,7 @@ function review(p){
 }
 function packageCard(i){
  const p=packages[i]
- return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Ảnh món minh họa</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${!p.result&&mode==='result'?'Chưa lưu màu':temporary.has(p.code)?'Lưu tạm':p.result?'Đã lưu':'Chưa đọc màu'}</strong></div></div>`
+ return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Minh họa</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${!p.result&&mode==='result'?'Chưa lưu màu':temporary.has(p.code)?'Lưu tạm':p.result?'Đã lưu':'Chưa đọc màu'}</strong></div></div>`
 }
 function personalDetails(i){
  const p=packages[i]
@@ -283,6 +283,15 @@ function colorBadge(i){
 function sampleSource(i){
  return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu mẫu'
 }
+// A fixed illustration. No reading, time, storage or model inputs.
+function sampleSignals(){
+ return `<aside class="sampleSignals" aria-label="Ví dụ phân tích độ tươi">
+ <h3>Ví dụ phân tích độ tươi</h3>
+ <strong>Dữ liệu mô phỏng · Chưa hiệu chuẩn</strong>
+ <p>Ba tín hiệu giả định, độc lập với màu trên phiếu.</p>
+ <ul><li>Đổi ít</li><li>Đổi vừa</li><li>Đổi rõ</li></ul>
+ </aside>`
+}
 function resultPanel(i,r,saved){
  const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
@@ -297,7 +306,7 @@ function resultPanel(i,r,saved){
  const practice=sample&&saved&&mode==='start'
  const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
- const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn('start','Xem lại phiếu mẫu','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
+ const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
  <div class="meterContext">${context}${sample?' · '+short(i):''}</div>
@@ -308,7 +317,8 @@ function resultPanel(i,r,saved){
  ${compare}
  ${colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
  ${!sample&&!saved?'<p class="sealNotice">Màu đã lưu không sửa được. Mỗi mã chỉ dùng một lần trên trình duyệt này.</p>':''}
- ${primary}${secondary}
+ ${primary}${sample?'<div class="sampleChoices">'+secondary+'</div>':secondary}
+ ${v.context==='sample'&&sample?sampleSignals():''}
  <details class="colorFacts"><summary>Chi tiết màu</summary><b>HEX ${v.hex}</b>${detail}</details></div>`
 }
 function savedFeedback(){

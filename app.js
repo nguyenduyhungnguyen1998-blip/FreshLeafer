@@ -113,7 +113,7 @@ function match(e){
  locked=true
  const sheet=$('.sheet'),reduced=lightMode()
  sheet.classList.add('match');sheet.querySelector('h2').textContent='Đã đọc ô màu mẫu'
- sheet.querySelector('.capture').textContent='Đang hiện kết quả…';sheet.querySelector('.minor').style.visibility='hidden'
+ sheet.querySelector('.capture').textContent='Đang mở kết quả…';sheet.querySelector('.minor').style.visibility='hidden'
  if(!reduced&&prefs.buzz&&e.isTrusted&&navigator.vibrate){try{navigator.vibrate(30)}catch{}}
  timer=setTimeout(()=>{
  const rect=$('.frame').getBoundingClientRect()

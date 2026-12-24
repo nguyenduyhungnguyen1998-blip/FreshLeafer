@@ -27,12 +27,15 @@ async function checkColors(){
   if(this.matches('.saveState'))feedback.push(options.duration)
   return animate.call(this,frames,options)
  }
+ const example=[]
  const original=localStorage.getItem(KEY)
  for(const [i,label] of ['Nguồn màu chưa được ghi nhận','Màu mô phỏng','Bạn tự chọn','Nguồn màu chưa được ghi nhận'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
+  example.push(checkSampleSignals())
   await help(label)
  }
+ check(new Set(example).size===1,'fixed independent illustration')
  go('FL-06');check($('.later').textContent.includes('Dữ liệu mẫu')&&!$('.meter'),'no invented history')
  check(localStorage.getItem(KEY)===original,'open sample read-only')
  tap('metadata');$('#meta-title').value='Bữa trưa';tap('applyMeta')
@@ -50,9 +53,9 @@ async function checkColors(){
   go('my')
   const j=packages.findIndex(x=>x.code===p.code)
   check(document.querySelector('[data-item="'+j+'"]').textContent.includes(label),'shelf '+i)
-  go('my-'+p.code)
+  go('my-'+p.code);assertPersonalOnly()
   check(panel.querySelector('.sourceLabel').textContent===label,'drawer '+i)
-  go(p.code)
+  go(p.code);assertPersonalOnly()
   const card=$('.meter'),facts=$('.colorFacts')
   check($('.sourceLabel').textContent===label&&$('.resultcard h2').textContent===(i===0?'Hồng san hô':'Hồng'),'name/source '+i)
   check(!facts.open&&facts.textContent.includes(p.result.hex)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
@@ -77,11 +80,13 @@ async function checkColors(){
  check(feedback.length===(lightMode()?0:1)&&feedback.every(ms=>ms===200),'save feedback')
  dispatchEvent(new Event('resize'));check(!stopFlight,'release on resize')
  feedback.length=0;go('tu');go(id);check(!stopFlight&&!feedback.length,'no replay after reopen')
- return '6 personal, 4 sample + no log, metadata, double save and cleanup'
+ checkSampleIsolation()
+ return '8B2a storage and source isolation OK · 6 personal, 4 sample + no log, metadata, double save and cleanup'
 }
 
 // Visibility must hold with details closed. Scroll naturally on short screens and check for overlays.
 function checkWarning(){
+ assertPersonalOnly()
  const notice=$('.sealNotice'),seal=$('[data-act=seal]'),limit=$('.meter .colorLimit')
  if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
@@ -143,4 +148,47 @@ async function failedWrite(){
  if(tag!==id||packages[index].code!==id||!panel.querySelector('.temporary')||!panel.querySelector('.breadcrumb').innerText.includes(id))
   throw Error('temporary drawer '+tag)
  return true
+}
+function assertPersonalOnly(){
+ if(document.querySelector('.sampleSignals')||/Ví dụ phân tích độ tươi|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
+  throw Error('sample example leaked into personal route '+state())
+}
+function checkSampleSignals(){
+ const box=document.querySelector('.meter .sampleSignals')
+ if(!box||document.querySelectorAll('.sampleSignals').length!==1||
+  box.querySelector('h3').textContent!=='Ví dụ phân tích độ tươi'||
+  box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
+  box.querySelectorAll('li').length!==3||!box.textContent.includes('giả định')||
+  box.querySelector('a,button,input,select,[data-act],[tabindex]')||!box.offsetHeight)
+  throw Error('missing fixed sample disclosure or unexpected interaction')
+ return box.outerHTML
+}
+function checkSampleIsolation(){
+ const real=()=>JSON.stringify([Object.keys(localStorage).sort().filter(k=>k!==KEY).map(k=>[k,localStorage.getItem(k)]),sessionStorage])
+ const snapshot=real(),openSample=localStorage.getItem(KEY)
+ const mutations=[]
+ const proto=Storage.prototype,methods=['setItem','removeItem','clear']
+ const old=methods.map(m=>proto[m])
+ try{
+  methods.forEach((m,j)=>{proto[m]=function(...args){mutations.push(m);return old[j].apply(this,args)}})
+  go('FL-01')
+  const original=checkSampleSignals()
+  const box=$('.sampleSignals')
+  box.querySelector('li').click()
+  $('.colorFacts summary').click()
+  if(checkSampleSignals()!==original||mutations.length||real()!==snapshot||localStorage.getItem(KEY)!==openSample)
+   throw Error('sample display must not write storage')
+ }finally{methods.forEach((m,j)=>{proto[m]=old[j]})}
+ const tap=a=>(overlay.firstChild||document).querySelector('[data-act="'+a+'"]').click()
+ tap('manual');tap('pick2');tap('unclear')
+ if(localStorage.getItem(KEY)!==openSample||$('.sampleSignals'))throw Error('unclear must not write')
+ tap('manual');tap('pick1');tap('confirm')
+ const html=checkSampleSignals()
+ tap('record')
+ if(real()!==snapshot||checkSampleSignals()!==html||JSON.parse(localStorage.getItem(KEY)).log[0].hue!==1)
+  throw Error('sample save crossed contexts')
+ tap('examples');tap('askreset');tap('resetdemo')
+ if(real()!==snapshot||$('.sampleSignals')||Object.keys(JSON.parse(localStorage.getItem(KEY)).log).length)
+  throw Error('sample reset crossed contexts')
+ go('my');assertPersonalOnly()
 }

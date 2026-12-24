@@ -241,7 +241,7 @@ html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .ma
  .paperEntry .breadcrumb{margin-block:0}
  #paper label{margin-top:2px}
  #paper .extra summary{padding-block:3px}
- #paper .mainbutton{min-height:44px}
+ #paper .mainbutton{min-height:48px}
 }
 @media(min-width:711px){
  .ownShelf tbody th,.ownShelf tbody td:nth-child(4),.ownShelf tbody td:nth-child(6){white-space:normal;overflow-wrap:anywhere}
@@ -441,4 +441,25 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
  .wrap:has(.readStep) .pair h1{font-size:18px;overflow-wrap:anywhere}
  .wrap:has(.readStep) .pair p{margin:2px 0}
  .wrap:has(.readStep) .pair strong{display:block;margin:3px 0 0}
+}
+/* A static example belongs to the sample receipt only. Equal weight, no active level. */
+.sampleChoices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sampleChoices button{flex:1 1 100px;min-width:0;padding-inline:6px}
+.sampleSignals{margin:14px 0;padding:16px;background:#f6f4eb;border-radius:16px;color:#214c40;break-inside:avoid}
+.sampleSignals h3{font:700 19px/1.3 Lora,serif;margin:0}
+.sampleSignals strong{display:block;font-size:14px;line-height:1.45;color:#79501d;margin:4px 0 8px}
+.meter .sampleSignals p{font-size:14px;line-height:1.45;margin:0}
+.sampleSignals ul{list-style:none;margin:14px 0 0;padding:0;display:flex;align-items:stretch}
+.sampleSignals li{flex:1;min-width:0;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
+.sampleSignals li+li{border-left:1px solid #d5d9cb}
+.sampleSignals li::before{content:"";display:block;margin:0 auto 6px;width:24px;height:24px;box-sizing:border-box;border:3px solid #fffdf7;border-radius:50%;outline:1px solid #789488;background:#c3d8cb}
+.sampleSignals li:nth-child(2)::before{background:#669c88}
+.sampleSignals li:last-child::before{background:#215d4b}
+@media(max-width:360px){.sampleSignals{padding:12px}.sampleSignals h3{font-size:18px}}
+
+.sampleSignals strong{text-wrap:balance}
+.wrap .breadcrumb .back,.active16 .textbtn{min-height:48px}
+@media(max-width:760px){
+ .wrap:has(.readStep) .pack .picture label,.measured .pack .wideFood label{inset:auto 0 0;text-align:center;font-size:12px;padding:3px 0;border-radius:0}
+ .wrap.measured:has(.sampleSignals) .breadcrumb{margin-block:0}
 }
