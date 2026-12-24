@@ -25,7 +25,6 @@ header .help{border:1px solid #d1e5db;min-height:36px;width:36px;padding:0;align
 .lite *,.lite *:before,.lite *:after{transition:none!important;animation:none!important}
 .lite .beam{display:none}
 .lite button:active,.lite .row:hover,.lite .row:active,.lite .stats button:hover,.lite .stats button:active,.lite .hist button:hover i{transform:none!important}
-.lite .frame img{transform:none}
 @media(min-width:711px) and (max-width:999px){
  .screen .detail16{width:min(540px,92%);height:92%;max-height:936px;position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;border-radius:23px;box-shadow:0 12px 64px #00252030;animation:enter .25s ease-out}
 }

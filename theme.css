@@ -565,7 +565,7 @@ button.mainbutton:hover{background:#064b3c}.mainbutton svg,.outline svg{margin-r
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important}
  .beam{display:none}
- button:active,.row:hover,.row:active,.stats button:hover,.stats button:active,.hist button:hover i,.frame img{transform:none!important}
+ button:active,.row:hover,.row:active,.stats button:hover,.stats button:active,.hist button:hover i{transform:none!important}
 }
 h2[tabindex="-1"]:focus{outline:none}.action16:focus{outline:none}
 @media(max-width:365px){tbody button small{font-size:10px}.thumb{width:31px;height:31px}}
