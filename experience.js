@@ -37,12 +37,24 @@ function monitorFrames(){
 // Keep the five short topics. Open the one relevant to the current task.
 function currentTip(){
  if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm dãy bắt đầu bằng FL- dưới mã QR trên giấy thử. Nhập dãy đó hoặc quét mã bằng camera. Khi phiếu mở ra, bạn không cần quét thêm.']
- if($('#paper')||$('.confirm52'))return ['Phiếu của bạn','Xem lại thông tin món trước khi lưu phiếu. Bạn sẽ đọc màu ở bước tiếp theo.']
+ if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở thẻ khác. Đóng hướng dẫn, chọn phần chữ cần giữ và sao chép trước khi bỏ phần đang nhập.']
+ if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Mô tả thêm, chẳng hạn “thịt heo xay”, giúp bạn dễ tìm lại.']
+ if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
+ if($('#activateForm')||$('[data-act=activate]'))return ['Đây là phiếu mẫu','Bạn có thể dùng thông tin điền sẵn để thử. Món này chỉ nằm trong Tủ mẫu.']
+ if($('article.empty'))return ['Không còn phiếu này?','Về Tủ của tôi để xem các phiếu còn lại. Nếu đã dùng giấy, hãy lấy giấy mới có mã khác cho lần thử sau.']
  if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Thêm giấy thử”. Nếu muốn làm quen trước, chọn “Trải nghiệm mẫu” để xem tủ mẫu.']
  if(index<0&&$('.inventory')){
   if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ vẫn tính cả tủ.']
   return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Thêm giấy thử” nếu có giấy mới hoặc “Trải nghiệm mẫu” để xem tủ mẫu.']:
    ['Bạn có giấy thử chưa?','Có giấy thử, chọn “Thêm giấy thử”. Chưa có giấy, chọn “Trải nghiệm mẫu” để tập đọc màu với ảnh có sẵn.']
+ }
+ if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. Freshleaf sẽ không ghi màu khi bạn chưa chọn được.']
+ if(mode==='manual')return ['Tự chọn màu','Đối chiếu bằng mắt rồi chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
+ if(personal&&mode==='result')return ['Màu này chưa lưu', (measurement?'Bạn đang xem màu từ điểm đã chọn trên ảnh. Có thể chọn lại vùng đo. ':'Đây là màu bạn tự chọn. Bạn có thể chọn lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
+ if(personal&&mode==='saved'){
+  const p=packages[index]
+  return temporary.has(p.code)?['Phiếu tạm','Nếu đóng hoặc tải lại trang, bạn có thể mất thông tin vừa nhập.']:
+   ['Xem lại màu đã lưu',(p.result.manual?'Đây là màu bạn tự chọn. ':'Màu được lấy từ ảnh. Ảnh không lưu cùng phiếu. ')+'Bạn có thể tìm lại phiếu bằng mã trong Tủ của tôi trên trình duyệt này.']
  }
  if(!personal&&index>=0)return ['Bạn đang xem phiếu mẫu','Bạn có thể tập đọc màu trên phiếu này. Nếu lưu, kết quả nằm riêng ở Tủ mẫu.']
  return ['Đọc giấy thử thật','Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu hoặc chọn ảnh có sẵn.']
@@ -50,6 +62,8 @@ function currentTip(){
 function help(opener){
  const tips=[
  currentTip(),
+ $('#paper')?['Có thể điền tiếp sau không?','Chọn “Lưu tạm”. Mở phần “Đang nhập” trong Tủ của tôi ở thẻ này trước khi đóng thẻ.']:
+ $('.inventory')&&index<0?['Tìm bằng cách nào?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nhóm và hạn đang chọn cũng giới hạn danh sách.':'Nhập tên món, tên dễ nhớ, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
  ['Màu này nói lên điều gì?','Màu ghi nhận chưa cho biết thực phẩm còn tươi hay an toàn để ăn. Hãy xem riêng hạn trên bao bì.'],
  ['Phiếu đã lưu nằm ở đâu?','Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.'],

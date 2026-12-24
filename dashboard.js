@@ -47,7 +47,7 @@ function dash(){
  <article class="deadlines"><section><h2>Số gói đến hạn</h2><small>7 ngày tới</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
  <div class="hist">${days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5).replace('/','<wbr>/')}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}</div></article></div>
  <article class="inventory${personal?' ownShelf':''}"><div class="tools"><h2>Thực phẩm <small id="count" aria-live="polite"></small></h2>
- <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="Tìm theo tên, mã QR, mô tả hoặc nơi mua" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
+ <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="${personal?'Tìm tên món, tên dễ nhớ, mã, nhóm, mô tả, nơi mua hoặc vị trí':'Tìm tên món, tên dễ nhớ, mã hoặc vị trí'}" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
  <select id="type" aria-label="Nhóm thực phẩm">${opt(['Tất cả nhóm',...types])}</select>
  <select id="expiry" aria-label="Hạn trên bao bì">${opt(['Mọi thời hạn',...metricLabels.slice(1)])}</select></div>
  <div id="reset"></div>

@@ -165,8 +165,8 @@ function register(){
  <label>Bảo quản thế nào?<select id="condition">${opt(conditions)}</select></label>
  <details class="extra" ${x.weight||x.exp||x.fields.source?'open':''}><summary>Tên nơi mua, khối lượng và hạn (nếu có)</summary>
  <label>Tên nơi mua<input maxlength="32" id="place" value="${esc(x.fields.source)}" placeholder="Ví dụ: Chợ Bến Thành"></label>
- <div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên bao bì<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
- <div class="error" role="alert" id="problem"></div><button type="submit" class="mainbutton"><span>Kiểm tra thông tin</span></button>
+ <div class="double"><label>Khối lượng (g)<input type="number" id="grams" min="1" max="99999" value="${esc(x.weight||'')}"></label><label class="dateField">Hạn trên bao bì (có thể bỏ trống)<input type="date" id="expire" value="${esc(x.exp)}"></label></div></details>
+ <div class="error" role="alert" id="problem"></div><button type="submit" class="mainbutton"><span>Xem lại thông tin</span></button>
  <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const group=$('#foodGroup'),which=$('#which')
  const preview=()=>{
@@ -215,7 +215,7 @@ function register(){
 }
 function review(p){
  const entries=[['Thực phẩm',groupNames[catalog[p.type][2]]+' · '+catalog[p.type][0]],...(p.description?[['Mô tả',p.description]]:[]),['Ngày mua',dayText(p.bought)],['Nơi mua',originLabel(p)],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn trên bao bì',dayText(p.exp)]]
- main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Mỗi giấy thử chỉ dùng một lần. Bạn có thể chụp lại trước khi lưu màu, trong thời gian ghi trên hướng dẫn của giấy thử.</p>${btn('bind','Lưu phiếu và đọc màu')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
+ main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Kiểm tra món và ngày trước khi lưu. Bước này lưu thông tin món vào tủ. Bạn sẽ đọc và lưu màu sau.</p>${btn('bind','Lưu phiếu và đọc màu')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
  window.scrollTo(0,0)
 }
 function packageCard(i){
@@ -265,10 +265,10 @@ function readingCard(i){
   return '<div class="cap">'+(saved?'Giấy thử đã dùng · ':'Kết quả · ')+tag+'</div><h2>'+(saved?(temporary.has(p.code)?'Phiếu tạm trên máy này':'Phiếu thử đã lưu'):'Kết quả đọc màu')+'</h2><div class="resultcard"><i style="background:'+r.hex+'"></i><div><b>Màu ghi nhận: '+recordedColor(r)+'</b><small>HEX '+r.hex.toUpperCase()+' · '+(r.manual?'Bạn tự chọn':'Màu từ ảnh')+' · '+time+'</small></div></div>'+
   (r.manual?palette(tones.indexOf(r.hex.toLowerCase()))+'<div class="shortnote">Bảng màu chưa được hiệu chuẩn.</div>':'<div class="comparison"><div class="sample on">Màu ước tính từ ảnh · Chưa hiệu chuẩn</div></div>')+
   (reference?'<div class="reference52">'+reference+'</div>':'')+'<p class="muted">Freshleaf đang kiểm chứng mối liên hệ giữa màu giấy thử và độ tươi của thực phẩm. Màu này chưa cho biết món còn tươi hay an toàn để ăn.</p>'+
-  (saved?'<div class="note">Trình duyệt này đã ghi nhận mã. Mã chưa được khóa trên các máy khác. Lần sau, hãy dùng giấy thử mới có mã khác.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
+  (saved?'<div class="note">'+(temporary.has(p.code)?'Phiếu chỉ còn trên trang này.':'Mở “Tủ của tôi” trên trình duyệt này để xem lại màu đã lưu.')+' Mã chưa được khóa trên các máy khác. Lần sau, hãy dùng giấy thử mới.</div>'+btn('shelf','Về tủ của tôi')+btn('another','Mở mã khác','textbtn'):
   '<p class="note">'+(r.manual?'':'Ảnh không được lưu cùng phiếu. ')+'Mỗi mã chỉ lưu một kết quả trong trình duyệt này. Mã chưa được khóa trên các máy khác.</p>'+btn('seal','Lưu vào tủ của tôi')+(measurement?btn('adjustPhoto','Chọn lại vùng trên ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('start','Chọn lại màu','outline')))
  }
- return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Làm theo hướng dẫn trên giấy thử. Khi đến lúc đọc màu, hãy chụp rõ ô đổi màu, tránh bóng và chỗ bị lóa.</p>${btn('livePhoto',scan+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
+ return `<div class="cap">Giấy thử · ${p.code}</div><h2>Đọc màu giấy thử</h2><p class="muted">Khi đến lúc đọc theo hướng dẫn trên giấy thử, hãy chụp hoặc chọn ảnh rõ ô đổi màu. Tránh chỗ bị lóa.</p>${btn('livePhoto',scan+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự đối chiếu màu','textbtn')}<p class="shortnote">Ảnh được đọc ngay trên máy của bạn. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB. Một số máy cũng mở được ảnh HEIC và AVIF.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
@@ -359,13 +359,20 @@ function warnConflict(){
  if(drafts[tag]&&($('#paper')||$('.confirm52'))){
   drafts[tag].conflict=true;syncDrafts()
  }
- const host=$('.popup')||$('.sheet')||$('#paper')||$('.confirm52')||$('.active16')
+ showConflict()
+ toast('Phiếu đã thay đổi ở thẻ khác. Hãy kiểm tra lại.')
+}
+function showConflict(){
+ if(!conflict)return
+ const host=$('#meta-title,[data-act=deleteOne]')?.closest('.popup')||$('#paper')||$('.confirm52')||$('.active16')
  if(!host||host.querySelector('.tabConflict'))return
+ const action=host.querySelector('[data-act=bind],[data-act=applyMeta],[data-act=deleteOne],[data-act=seal]')
+ if(action)action.disabled=true
  const warning=document.createElement('div')
  warning.className='tabConflict note';warning.setAttribute('role','alert')
- warning.innerHTML='Phiếu đã thay đổi hoặc bị xóa ở thẻ khác. Bạn vẫn có thể xem và sao chép phần vừa nhập. Để tránh ghi đè, phần này chưa được lưu vào tủ.'+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
- host.prepend(warning)
- toast('Phiếu đã thay đổi ở thẻ khác. Hãy kiểm tra lại.')
+ warning.innerHTML='Phiếu đã đổi hoặc bị xóa ở thẻ khác. Phần đang nhập chưa được lưu vào tủ. '+(host.matches('form,.form')?'Chọn và sao chép chữ cần giữ trước khi bỏ.':'Hãy xem lại phiếu trong tủ trước khi tiếp tục.')+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
+ if(action)action.before(warning)
+ else host.prepend(warning)
 }
 function saveFromTab(action,button){
  if(writeTask)return

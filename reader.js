@@ -43,7 +43,7 @@ function extractColor(pixels){
   for(let k=0;k<3;k++)channels[k].push(pixels[j+k])
  }
  const n=channels[0].length
- if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18)return {error:'Chỗ này quá sáng, quá tối hoặc không có màu. Hãy chọn chỗ khác hoặc chụp lại.'}
+ if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18)return {error:'Chỗ này quá sáng, quá tối hoặc không rõ màu. Kéo vòng sang chỗ khác hoặc đổi ảnh.'}
  channels.forEach(a=>a.sort((a,b)=>a-b))
  if(channels.some(a=>a[Math.floor(n*.9)]-a[Math.floor(n*.1)]>55))return {error:'Chỗ này có nhiều màu. Hãy chạm vào giữa ô đổi màu, tránh viền và chữ.'}
  return {hex:'#'+channels.map(a=>a[Math.floor(n/2)].toString(16).padStart(2,'0')).join('').toUpperCase()}
@@ -58,7 +58,8 @@ function readImage(file){
   revokePhoto=null
   const text=reason+' Hãy chọn JPEG, PNG hoặc WebP, tối đa 16 MB.'
   if(previous){
-   $('#observed').textContent=text+' Ảnh cũ được giữ lại. Chọn lại điểm đo.'
+   $('#observed').textContent='Chưa mở được ảnh mới. Chạm lại vào ảnh cũ hoặc chọn ảnh khác (JPEG, PNG, WebP đến 16 MB).'
+   $('#observed').classList.add('invalid')
    $('[data-act="takeColor"]').disabled=true
    return
   }
@@ -105,7 +106,7 @@ function editPhoto(canvas){
  const aim=$('#aim'),ring=$('#ring'),lens=$('#lens'),out=$('#observed'),accept=$('[data-act="takeColor"]')
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true})
  const zoom=lens.querySelector('canvas').getContext('2d')
- canvas.tabIndex=0;canvas.setAttribute('aria-label','Ảnh của bạn. Dùng phím mũi tên di chuyển, Enter chọn giữa ảnh.')
+ canvas.tabIndex=0;canvas.setAttribute('aria-label','Ảnh của bạn. Mũi tên di chuyển vòng. Giữ Shift để đi xa hơn. Enter đo tại vị trí hiện tại, ban đầu ở giữa ảnh.')
  canvas.className='sourcePhoto'
  aim.prepend(canvas)
  aim.style.width='min(100%, '+Math.round(39*w/h*100)/100+'vh)'

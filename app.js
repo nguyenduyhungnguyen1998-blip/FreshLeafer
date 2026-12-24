@@ -56,6 +56,7 @@ function closePop(){
  clearTimeout(timer);locked=false;overlay.innerHTML='';document.body.style.overflow=panel.firstChild?'hidden':''
  if(returning&&returning.isConnected)returning.focus({preventScroll:true})
  returning=null
+ showConflict()
 }
 function pop(html){
  stopCamera()
@@ -63,6 +64,7 @@ function pop(html){
  if(!overlay.firstChild)returning=document.activeElement
  overlay.innerHTML='<div class="tray">'+html+'</div>'
  document.body.style.overflow='hidden';$('.tray').onclick=e=>{if(e.target===e.currentTarget)dismiss()}
+ showConflict()
  overlay.querySelector('button:not(:disabled)').focus({preventScroll:true})
 }
 function examples(){
@@ -139,6 +141,7 @@ function paint(){
  if(mode==='manual')all('.sw').forEach(b=>b.setAttribute('aria-pressed',false))
  if(panel.firstChild)pane.scrollTop=0;else window.scrollTo(0,0)
  mountPhoto()
+ showConflict()
  const h=pane.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})
  if(mode!=='start'&&!lightMode()&&h.animate)h.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180})
 }
@@ -149,7 +152,7 @@ function pick(k){
 function activation(review=false){
  let x=draft||{kind:0,cold:0,weight:500,start:0,end:2}
  const entry=n=>date(n).split('/').reverse().join('-')
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Mã mẫu · FL-07</span><span>${personal?short(index):'Mẫu · 23/12/2026'}</span>${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử mẫu dùng một lần</p></div></div></div></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Mã mẫu · FL-07</span><span>${personal?short(index):'Mẫu · 23/12/2026'}</span></div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử mẫu dùng một lần</p></div></div></div></div>
  <div><article class="surface form"><div class="cap">${review?'Bước 2 / 2':'Bước 1 / 2'}</div>${review?`<div class="review"><h2>Kiểm tra phiếu mẫu FL-07</h2><dl><dt>Thực phẩm</dt><dd>${foods[x.kind][0]}</dd><dt>Khối lượng</dt><dd>${x.weight} g</dd><dt>Bảo quản</dt><dd>Ngăn ${x.cold?'đông':'mát'}</dd><dt>Ngày mua</dt><dd>${date(x.start)}</dd><dt>Hạn trên bao bì</dt><dd>${date(x.end)}</dd></dl>${x.end<=0?safety(x.end):''}<div class="note">Phiếu này sẽ nằm trong tủ mẫu. Bạn có thể chọn màu sau.</div>${btn('activate','Thêm vào tủ mẫu')}${btn('edit','Sửa thông tin','textbtn')}</div>`:`
  <h2>Bạn muốn thử món nào?</h2><p class="muted">Đây là phiếu mẫu. Bạn có thể sửa thông tin điền sẵn rồi thử lưu vào tủ mẫu.</p>
  <form id="activateForm" novalidate><label>Thực phẩm<select id="kind">${opt(initial.map(f=>f[0]))}</select></label><div class="double"><label>Khối lượng (g)<input type="number" id="weight" min="1" max="99999" inputmode="numeric" value="${x.weight}"></label><label>Bảo quản<select id="cold">${opt(['Ngăn mát','Ngăn đông'])}</select></label></div>
