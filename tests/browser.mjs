@@ -105,6 +105,34 @@ async function run(){
  await command('Page.enable')
  await command('Runtime.enable')
  // Distinct loopback ports isolate cookies, records and session drafts.
+ const colors=createServer(server.listeners('request')[0])
+ try{
+  colors.listen(0,'127.0.0.1');await once(colors,'listening')
+  const url='http://127.0.0.1:'+colors.address().port+'/#tu'
+  const fixtures=readFileSync('tests/provenance.js','utf8')
+  await viewport(390,844);await open(url)
+  assert(await evaluate(fixtures+'\nseedColors()'))
+  await open(url)
+  console.log('8B1b sources',await evaluate(fixtures+'\ncheckColors()'))
+  for(const [w,h] of [[320,568],[390,844]]){
+   await viewport(w,h)
+   await open(url.replace('#tu','#FL-8C0300'+(w===320?'10':'20')))
+   await evaluate(fixtures+'\ntrue')
+   await evaluate("$('#paper').requestSubmit()");await tap('bind')
+   await tap('manual');await tap('pick2');await tap('confirm')
+   console.log('8B1b visible warning manual',w,await evaluate('checkWarning()'))
+   await tap('start')
+   for(const portrait of [false,true]){
+    console.log('8B1b ROI error px',w,portrait,await evaluate('previewPhoto('+portrait+')'))
+    console.log('8B1b visible warning photo',w,await evaluate('checkWarning()'))
+    await viewport(768,1024);await pause(110);await evaluate('checkROI()')
+    await viewport(w,h);await pause(110);await evaluate('checkROI()')
+    if(!portrait)await tap('start')
+   }
+   assert(await evaluate('failedWrite()'))
+   console.log('8B1b temporary, drawer code OK',w)
+  }
+ }finally{colors.close()}
  const isolated=[]
  try{
   await viewport(320,568)

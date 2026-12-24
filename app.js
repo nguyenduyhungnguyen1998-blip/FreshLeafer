@@ -132,8 +132,11 @@ function schedule(i){
  return `<article class="surface storage"><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
 function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không.</p>'}
+function showingResult(){
+ return mode==='result'||mode==='saved'||(!personal&&mode==='start'&&!!readings[index])
+}
 function safety(d){
- if(personal||mode==='result'||mode==='saved'){
+ if(personal||showingResult()){
   // The reading controls explain color limits. Keep the date warning separate.
   if(d===null||d>0)return ''
   return '<div class="safety '+(d<0?'over':'')+'">'+info+'<b>'+(d<0?'Đã quá hạn trên bao bì.':'Hôm nay là ngày hết hạn trên bao bì.')+'</b></div>'
@@ -147,11 +150,7 @@ function actionArea(i){
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
  if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Trải nghiệm mẫu')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử mẫu.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
- if(mode==='result'||last&&mode==='saved'){
- const stored=mode==='saved'
-  return resultPanel(i,stored?last:{hue:selected,source:via},stored)
-
- }
+ if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu thử mẫu')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử mẫu')+'</h2>'+
  (i===0?'<p class="muted">Tìm ô tròn cạnh mã QR trên khay cá hồi.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Nhìn vào ô đổi màu</b><br>Đây là giấy thử mẫu.</span></div>'+btn('scan',scan+'Tập chụp giấy thử')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
  (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
@@ -160,15 +159,15 @@ function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- pane.innerHTML=`<div class="wrap ${['result','saved'].includes(mode)?'measured':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Mẫu · 23/12/2026')+'</span>':btn('examples','Mã mẫu ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
- if(panel.firstChild) $('.detail16').classList.toggle('reading',mode==='result'||mode==='saved')
+ const compact=personal&&mode==='result'&&!measurement
+ pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ mẫu'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Mẫu · 23/12/2026')+'</span>':btn('examples','Mã mẫu ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ if(panel.firstChild) $('.detail16').classList.toggle('reading',showingResult())
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
   left.className='summarypack'
   const pack=$('.pack')
   pack.before(left);left.appendChild(pack)
   left.appendChild($('.storage'))
-
  }
  if(mode==='manual')all('.sw').forEach(b=>b.setAttribute('aria-pressed',false))
  if(panel.firstChild)pane.scrollTop=0;else window.scrollTo(0,0)

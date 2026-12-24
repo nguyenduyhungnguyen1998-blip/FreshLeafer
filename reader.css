@@ -399,3 +399,20 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
  .sourceLabel,.meterContext,.meter .scaleTitle{font-size:13px}
  .meter .comparison .sample{min-height:30px;font-size:13px;padding:4px 7px}
 }
+.meter .sealNotice{font-size:14px;line-height:1.4;color:#6c4319;border-left:3px solid #d5994d;padding-left:10px;margin:7px 0}
+@media(max-width:760px){
+ .handPick.measured .pack{order:3;margin:12px 0 0}
+ .handPick.measured .storage{order:4}
+ .measured .breadcrumb{margin-bottom:3px}
+ .meter .colorLimit,.meter .sealNotice{margin-block:6px;line-height:1.34}
+ .meter .resultcard{margin-block:6px}
+ .meter .comparison{margin-block:4px}
+ .meter .sealNotice+button{margin-top:2px}
+ .measured .pack .pair{min-width:0}
+}
+@media(max-width:760px){
+ .wrap.measured .active16{margin-top:7px;padding-top:10px}
+ .wrap.handPick .active16{margin-top:0}
+ .measured .pack,.detail16 .measured .pack{padding-block:7px}
+ .measured .pack .picture,.detail16 .measured .pack .picture{width:74px;height:74px}
+}

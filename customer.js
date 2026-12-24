@@ -284,19 +284,20 @@ function sampleSource(i){
  return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu mẫu'
 }
 function resultPanel(i,r,saved){
- const sample=!personal,temp=sample?!saveOK:temporary.has(tag)
+ const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
  const photo=v.source==='photo',context=sample?'Phiếu mẫu':'Giấy thật · Mã chưa xác thực'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?' · '+new Date(r.time).toLocaleString('vi-VN'):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
-  '<p>Mỗi mã chỉ lưu một màu trong trình duyệt này. Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
+  '<p>Freshleaf chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Màu đối chiếu · Chưa hiệu chuẩn')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu của phần ô bạn chọn trên ảnh'):'Nhóm màu theo mã HEX đã lưu')+'</div></div>'
- const primary=sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
+ const practice=sample&&saved&&mode==='start'
+ const primary=practice?(i===0?btn('scan',scan+'Tập chụp giấy thử'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
- const secondary=sample?(saved?btn('start','Tập lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
+ const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn('start','Tập lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
  <div class="meterContext">${context}${sample?' · '+short(i):''}</div>
@@ -305,6 +306,7 @@ function resultPanel(i,r,saved){
  <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong></div></div>
  ${compare}
  ${colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
+ ${!sample&&!saved?'<p class="sealNotice">Màu đã lưu không sửa được. Mỗi mã chỉ dùng một lần trên trình duyệt này.</p>':''}
  ${primary}${secondary}
  <details class="colorFacts"><summary>Chi tiết màu</summary><b>HEX ${v.hex}</b>${detail}</details></div>`
 }
