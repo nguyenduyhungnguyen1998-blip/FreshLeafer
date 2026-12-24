@@ -1,8 +1,8 @@
-# Freshleaf · 7A, chờ nghiệm thu
+# Freshleaf · 7A.1, chờ nghiệm thu
 
 Giữ deploy tại R1 cho tới khi chủ dự án duyệt và bật kiểm tra bắt buộc. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
 
-Chạy `python3 build.py` để tạo `dist/Freshleaf-7A.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
+Chạy `python3 build.py` để tạo `dist/Freshleaf-7A.1.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
 
 Bộ kiểm thử dùng Node 24 và Google Chrome. Sau khi build, chạy `node tests/browser.mjs` từ gốc dự án trong môi trường thử độc lập. Dùng hồ sơ trình duyệt tạm, camera ảo, ảnh tổng hợp, đọc dữ liệu QR qua video, thử lỗi quyền, điều hướng, lưu trữ và giao diện. Chế độ LOCAL_QT_CDP chỉ phục vụ môi trường Qt cục bộ dùng một lần, bị cấm trong CI. Không kết nối vào hồ sơ khách hàng. Các tệp docs/verification-b5.txt và docs/receipt-check.csv ghi lại mốc B5. Kiểm thử 7A bổ sung tests/compat.js và các ca trong tests/regression.js, tests/browser.mjs.
 

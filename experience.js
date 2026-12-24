@@ -42,10 +42,10 @@ function help(){
  ['Tôi tìm phiếu đã lưu ở đâu?','Mở “Tủ của tôi”, tìm theo tên món, mã hoặc nơi mua. Phiếu chỉ lưu trong trình duyệt này. Xóa dữ liệu trình duyệt có thể làm mất phiếu. Tủ mẫu được lưu riêng.'],
  ['Tôi có thể thử lại không?','Bạn có thể mở phiếu cũ để xem lại màu. Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, hãy chọn “Mã QR mẫu”.']
  ]
- pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 7A</div><h2>Hướng dẫn nhanh</h2>
+ pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div class="cap">Freshleaf · Bản thử 7A.1</div><h2>Hướng dẫn nhanh</h2>
  ${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Đầy đủ</option></select></label>
- <label class="preference">Rung khi quét xong mẫu<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small>${btn('cancel','Xong')}</div>`)
+ <label class="preference">Rung khi chọn xong màu<input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small>${btn('cancel','Xong')}</div>`)
  $('#motion').value=prefs.level
  const notify=()=>{$('#motionNote').textContent=systemMotion.matches?'Máy đang bật chế độ giảm chuyển động nên Freshleaf đã tắt hiệu ứng và rung.':lightMode()?'Đã giảm hiệu ứng. Bạn vẫn thấy dấu tích và thông báo, máy sẽ không rung.':'Máy sẽ rung nếu có hỗ trợ và bạn bật tùy chọn này. Chế độ tự động sẽ giảm hiệu ứng khi máy chạy chậm.'}
  notify()
@@ -72,7 +72,7 @@ function details(i){
 function editLabel(){
  pop(`<div class="popup enter form" role="dialog" aria-modal="true" aria-label="Sửa thông tin"><div class="cap">${short(index)} · ${esc(foods[index][0])}</div><h2>Ghi chú cho phiếu thử</h2>
  ${personal?'<label>Bạn mua ở đâu?<select id="meta-kind">'+placeOptions()+'</select></label>':''}
- ${[['title','Tên dễ nhớ','Cá hồi cho bữa tối'],['source','Tên nơi mua','Cửa hàng gần nhà'],['slot','Vị trí trong ngăn','Kệ trên, bên trái']].map(([key,label,hint])=>'<label>'+label+'<input id="meta-'+key+'" maxlength="32" placeholder="'+hint+'" value="'+esc(field(index,key))+'"></label>').join('')}
+ ${[['title','Tên dễ nhớ','Món cho bữa tối'],['source','Tên nơi mua','Cửa hàng gần nhà'],['slot','Vị trí trong ngăn','Kệ trên, bên trái']].map(([key,label,hint])=>'<label>'+label+'<input id="meta-'+key+'" maxlength="32" placeholder="'+hint+'" value="'+esc(field(index,key))+'"></label>').join('')}
  <p class="note">Bạn vẫn có thể tìm phiếu theo tên thực phẩm ban đầu và mã QR.</p>${btn('applyMeta','Lưu thông tin')}${btn('cancel','Hủy','textbtn')}</div>`)
  if(personal)$('#meta-kind').value=packages[index].placeKind
  $('#meta-title').focus()
@@ -88,7 +88,7 @@ function commitLabel(){
  toast(msg)
 }
 function palette(h){
- return '<div class="comparison" aria-label="Bảng đối chiếu minh họa">'+[1,2,3].map(k=>
+ return '<div class="comparison" aria-label="Màu đối chiếu">'+[1,2,3].map(k=>
  '<div class="sample flex '+(h===k?'on':'')+'"><i style="background:'+tones[k]+'"></i>'+names[k]+(k===h?'<b>Hiện tại</b>':'')+'</div>').join('')+'</div>'
 }
 function animateReading(rect){

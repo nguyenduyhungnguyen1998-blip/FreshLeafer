@@ -21,6 +21,7 @@ async function checkArt(registerAll){
   $('#foodGroup').value=groupIds[catalog[k][2]];$('#foodGroup').onchange()
   $('#which').value=k;$('#which').onchange()
   inspect($('#cover'),k)
+  if(expected[k]==='squid')check($('#description').placeholder.includes('mực'),'squid example')
   if(registerAll){
    go(id)
    $('#foodGroup').value=groupIds[catalog[k][2]];$('#foodGroup').onchange()

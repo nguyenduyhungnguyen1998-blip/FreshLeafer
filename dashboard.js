@@ -47,7 +47,7 @@ function dash(){
  <article class="deadlines"><section><h2>Số gói đến hạn</h2><small>7 ngày tới</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
  <div class="hist">${days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5).replace('/','<wbr>/')}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}</div></article></div>
  <article class="inventory${personal?' ownShelf':''}"><div class="tools"><h2>Thực phẩm <small id="count" aria-live="polite"></small></h2>
- <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="Tìm tên hoặc mã QR" placeholder="Tìm tên hoặc mã QR"></label>
+ <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="Tìm theo tên, mã QR, mô tả hoặc nơi mua" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
  <select id="type" aria-label="Nhóm thực phẩm">${opt(['Tất cả nhóm',...types])}</select>
  <select id="expiry" aria-label="Hạn trên bao bì">${opt(['Mọi thời hạn',...metricLabels.slice(1)])}</select></div>
  <div id="reset"></div>
@@ -92,11 +92,11 @@ function rows(){
  $('#sortcol').setAttribute('aria-sort',sort===1?'ascending':sort?'descending':'none')
  $('#arrow').textContent=sort===1?'↑':sort?'↓':'⇅'
  $('#count').textContent=ids.length+' / '+foods.length+' gói'
- $('#reset').innerHTML=filter||group>=0||day>=0||query||sort?`<span>${day>=0?'Đến hạn ngày '+date(day).slice(0,5):'Đang xem '+ids.length+' gói'}</span><button data-act="reset">Xóa bộ lọc ×</button>`:''
+ $('#reset').innerHTML=filter||group>=0||day>=0||query||sort?`<span>${[group>=0?types[group]:'',day>=0?'Hạn '+date(day).slice(0,5):'',ids.length+' gói'].filter(Boolean).join(' · ')}</span><button data-act="reset">Xóa bộ lọc ×</button>`:''
  $('#rows').innerHTML=ids.map(i=>{
  let [n,g,d,l]=foods[i]
  n=esc(n);return `<tr data-item="${i}"${personal?' data-food="'+packages[i].foodId+'" data-group="'+packages[i].groupId+'"':''}><th scope="row"><button data-act="p${i}" aria-label="Xem ${n}">${thumb(i)}<span>${n}${alias(i)}${personal&&packages[i].description?'<span class="nickname">'+esc(packages[i].description)+'</span>':''}<small>${short(i)}${personal&&!packages[i].result?' · Chưa đọc màu':''} · ${g?g+' g':'—'} · ${date(d).slice(0,5)}</small></span></button></th><td>${short(i)}</td><td>${g?g+' g':'—'}</td><td>${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td>${date(d)}</td><td>${personal?colorBadge(i):dot(tones[l])+names[l]}</td><td>${status(d)}</td><td>${icon('M9 6l6 6-6 6')}</td></tr>`
- }).join('')||'<tr><td colspan="8" class="nothing">Không có gói phù hợp. Thử đổi hoặc xóa bộ lọc.</td></tr>'
+ }).join('')||'<tr><td colspan="8" class="nothing">Chưa tìm thấy món phù hợp. Hãy kiểm tra cả nhóm và ngày đang chọn hoặc xóa bộ lọc.</td></tr>'
  all('[data-item]').forEach(r=>r.onclick=e=>{if(!e.target.closest('button'))r.querySelector('button').click()})
 }
 function action(a){
