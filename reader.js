@@ -43,9 +43,9 @@ function extractColor(pixels){
   for(let k=0;k<3;k++)channels[k].push(pixels[j+k])
  }
  const n=channels[0].length
- if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18)return {error:'Vùng quá sáng, tối hoặc trong suốt. Đổi góc chụp hoặc chọn vùng khác.'}
+ if(n<25||n<pixels.length*.20||white>n*.18||black>n*.18)return {error:'Chỗ này quá sáng, quá tối hoặc không có màu. Hãy chọn chỗ khác hoặc chụp lại.'}
  channels.forEach(a=>a.sort((a,b)=>a-b))
- if(channels.some(a=>a[Math.floor(n*.9)]-a[Math.floor(n*.1)]>55))return {error:'Vùng có nhiều màu. Chạm vào giữa phần đổi màu, tránh viền và chữ.'}
+ if(channels.some(a=>a[Math.floor(n*.9)]-a[Math.floor(n*.1)]>55))return {error:'Chỗ này có nhiều màu. Hãy chạm vào giữa ô đổi màu, tránh viền và chữ.'}
  return {hex:'#'+channels.map(a=>a[Math.floor(n/2)].toString(16).padStart(2,'0')).join('').toUpperCase()}
 }
 function readImage(file){
@@ -68,14 +68,14 @@ function readImage(file){
   $('#observed').textContent='Đang mở ảnh…'
   $('[data-act="takeColor"]').disabled=true
  }else pop('<div class="popup" role="dialog" aria-modal="true"><h2>Đang mở ảnh…</h2>'+btn('cancel','Hủy','textbtn')+'</div>')
- if(!file.size)return fail('Tệp trống.')
+ if(!file.size)return fail('Ảnh này không có dữ liệu.')
  if(file.size>16*1024*1024)return fail('Ảnh lớn hơn 16 MB.')
  const type=(file.type||'').toLowerCase()
  if(!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif|bmp)$/.test(type)&&
- !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('Định dạng chưa hỗ trợ.')
+ !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('Freshleaf chưa mở được loại ảnh này.')
  const img=new Image(),url=URL.createObjectURL(file)
  revokePhoto=()=>URL.revokeObjectURL(url)
- img.onerror=()=>fail('Trình duyệt không giải mã được tệp này.')
+ img.onerror=()=>fail('Máy chưa mở được ảnh này.')
  img.onload=()=>{
   if(job!==photoJob)return
   revokePhoto();revokePhoto=null
@@ -96,11 +96,11 @@ function readImage(file){
 function editPhoto(canvas){
  candidate=null
  pop(`<div class="popup read52" role="dialog" aria-modal="true" aria-label="Chọn vùng đo">
-  <div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn vùng đổi màu</h2>
-  <p class="muted">Chạm hoặc kéo vòng tròn vào giữa ô màu. Tránh viền, chữ và chỗ lóa.</p>
+  <div class="cap">${tag} · ${esc(foods[index][0])}</div><h2>Chọn ô đổi màu</h2>
+  <p class="muted">Chạm hoặc kéo vòng tròn vào giữa ô đổi màu. Tránh viền, chữ và chỗ lóa.</p>
   <div id="aim"><span id="ring"></span><div id="lens" hidden><canvas width="168" height="168"></canvas><i></i></div></div>
   <div id="observed" role="status" class="note">Chạm vào ảnh để xem kính lúp.</div>
-  <button data-act="takeColor" class="mainbutton" disabled>Xác nhận vùng đo</button>
+  <button data-act="takeColor" class="mainbutton" disabled>Dùng màu này</button>
   <div class="photoActions">${btn('uploadReal','Đổi ảnh','outline')}${btn('cancel','Quay lại','textbtn')}</div></div>`)
  const aim=$('#aim'),ring=$('#ring'),lens=$('#lens'),out=$('#observed'),accept=$('[data-act="takeColor"]')
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true})
@@ -134,7 +134,7 @@ function editPhoto(canvas){
   zoom.fillStyle='#15382f';zoom.fillRect(0,0,168,168)
   zoom.drawImage(canvas,x+.5-span/2,y+.5-span/2,span,span,0,0,168,168)
   out.classList.toggle('invalid',!candidate)
-  out.innerHTML=result.error||dot(candidate)+'<b>'+candidate+'</b> · '+hueFamily(candidate)+' · Chưa hiệu chuẩn'
+  out.innerHTML=result.error||dot(candidate)+'<b>'+hueFamily(candidate)+'</b> · '+candidate+' · Chưa hiệu chuẩn'
   accept.disabled=!candidate
  }
  function move(e,now){
@@ -177,7 +177,7 @@ function takeColor(e){
  const canvas=$('#aim .sourcePhoto'),ring=$('#ring')
  $('#aim').classList.add('accepted')
  $('[data-act="takeColor"]').disabled=true
- $('#observed').textContent='✓ Đã chọn '+candidate+' · '+hueFamily(candidate)
+ $('#observed').textContent='✓ Đã chọn '+hueFamily(candidate)+' · '+candidate
  if(!lightMode()&&prefs.buzz&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(30)}catch{}
  timer=setTimeout(()=>{
   const box=canvas.getBoundingClientRect(),point=ring.getBoundingClientRect()

@@ -86,6 +86,7 @@ const originalIds=['pork.cut','beef.cut','pork.ground','beef.ground','chicken','
 const seen=new Set()
 for(const key of groupIds){
  $('#foodGroup').value=key;$('#foodGroup').dispatchEvent(new Event('change',{bubbles:true}))
+ ok(catalog[+$('#which').value][4]===null&&catalog[+$('#which').value][1]===null,'no inferred food or timeline '+key)
  for(const choice of $('#which').options){
   const row=catalog[+choice.value]
   ok(key===groupIds[row[2]],'group filter '+choice.value)
@@ -167,6 +168,9 @@ if(!lightMode()){
 ok($('.chosenPhoto canvas')===node&&!$('.picture .product'),'original canvas')
 ok($('.resultcard').textContent.includes('Tím')&&$('.comparison').textContent.includes('Chưa hiệu chuẩn'),'photo label')
 ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
+ok($('.pack strong').textContent==='Chưa lưu màu'&&!!$('.warnLocal'),'preview status and temporary warning')
+ok($('.resultcard b').textContent==='Màu ghi nhận: Tím'&&$('.resultcard small').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
+ok($('.active16').textContent.includes('đang kiểm chứng')&&$('.active16').textContent.includes('chưa được khóa')&&$('.active16').textContent.includes('an toàn'),'uncertainty and local limits')
 ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('adjustPhoto');ok(!!$('#aim'),'return to image');click('cancel');ok(!!$('.chosenPhoto'),'cancel reselect');click('start');ok(!activePhoto,'release photo')
 click('manual');click('pick2');click('confirm');ok(!measurement,'discard photo');click('start')
 readImage(photoBlob);await sleep(250);$('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));click('takeColor');await sleep(510);click('seal')
@@ -202,6 +206,7 @@ click('link:FL-FF001122');ok($('#place').value==='Chợ Cũ'&&!$('#buy').value,'
 editInput('place','Chợ Mới');click('leaveForm');click('dropDraft')
 ok(!drafts['FL-FF001122']&&!$('.draftBox'),'explicit discard')
 go('tu')
+ok($('[data-act=quickScan]').textContent==='Trải nghiệm mẫu'&&$('[data-act=customer]').textContent==='Thêm giấy thử','two distinct paths')
 go('FL-AA010001')
 foodChoice('seafood',7)
 editInput('description','Tôm sú bóc vỏ');editInput('placeKind','market');editInput('place','Chợ Đông')

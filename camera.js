@@ -31,23 +31,23 @@ function stopCamera(){
 }
 function cameraFallback(qr,reason){
  stopCamera()
- const alternatives=qr?btn('typeSerial','Nhập mã trên tem'):btn('uploadReal','Chọn ảnh có sẵn')+btn('captureReal','Dùng ứng dụng máy ảnh','outline')
- pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="camFail"><h2 id="camFail">'+(qr?'Mở bằng mã trên tem':'Chọn cách lấy ảnh')+'</h2><p class="muted">'+reason+'</p>'+alternatives+btn('cancel','Quay lại','textbtn')+'</div>')
+ const alternatives=qr?btn('typeSerial','Nhập mã trên giấy thử'):btn('uploadReal','Chọn ảnh có sẵn')+btn('captureReal','Dùng ứng dụng máy ảnh','outline')
+ pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="camFail"><h2 id="camFail">'+(qr?'Mở phiếu bằng mã trên giấy thử':'Chọn cách lấy ảnh')+'</h2><p class="muted">'+reason+'</p>'+alternatives+btn('cancel','Quay lại','textbtn')+'</div>')
 }
 function cameraError(s,e){
  if(cameraSession!==s)return
- const reasons={NotAllowedError:'Camera chưa được cấp quyền.',NotFoundError:'Không tìm thấy camera.',NotReadableError:'Camera đang bận hoặc không đọc được.',SecurityError:'Trình duyệt đã chặn camera.'}
+ const reasons={NotAllowedError:'Bạn chưa cho phép dùng camera. Hãy bật quyền camera trong trình duyệt hoặc chọn cách khác bên dưới.',NotFoundError:'Máy chưa có camera để dùng. Bạn có thể chọn cách khác bên dưới.',NotReadableError:'Hãy đóng ứng dụng đang dùng camera rồi thử lại.',SecurityError:'Hãy cho phép trang này dùng camera rồi thử lại.'}
  cameraFallback(s.qr,reasons[e?.name]||'Chưa thể mở camera. Bạn có thể thử lại sau.')
 }
 async function openCamera(qr=false){
  stopCamera()
- if(location.protocol==='file:')return cameraFallback(qr,'Tệp mở cục bộ. Camera trực tiếp cần mở trang web qua HTTPS.')
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return cameraFallback(qr,'Camera trực tiếp cần HTTPS và trình duyệt có hỗ trợ.')
- const alt=qr?btn('typeSerial','Nhập mã trên tem','outline'):btn('uploadReal','Chọn ảnh có sẵn','outline')
+ if(location.protocol==='file:')return cameraFallback(qr,'Bạn đang mở bản tải về. Để chụp trực tiếp, hãy mở Freshleaf trên trang web bảo mật.')
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return cameraFallback(qr,'Trang này chưa mở được camera. Hãy chọn cách khác bên dưới.')
+ const alt=qr?btn('typeSerial','Nhập mã trên giấy thử','outline'):btn('uploadReal','Chọn ảnh có sẵn','outline')
  pop('<div role="dialog" aria-modal="true" aria-labelledby="liveTitle" class="popup live">'+
- '<h2 id="liveTitle">'+(qr?'Quét QR trên tem':'Chụp ô đổi màu')+'</h2>'+
+ '<h2 id="liveTitle">'+(qr?'Quét mã QR trên giấy thử':'Chụp ô đổi màu')+'</h2>'+
  '<div class="finder"><video muted autoplay playsinline aria-label="Hình trực tiếp từ camera"></video></div>'+
- '<p class="muted" id="liveHint" role="status">Đang chờ quyền camera…</p>'+
+ '<p class="muted" id="liveHint" role="status">Hãy cho phép Freshleaf dùng camera…</p>'+
  (qr?'':'<button class="mainbutton" data-act="shutter" disabled>Chụp ảnh</button>')+alt+btn('cancel','Hủy','textbtn')+'</div>')
  const s=cameraSession={qr,video:$('.live video'),hint:$('#liveHint'),code:tag}
  const v=s.video
@@ -62,7 +62,7 @@ async function openCamera(qr=false){
    }catch{}
    if(cameraSession!==s)return
    if(!s.detector)s.detector=localDecoder()
-   if(!s.detector)return cameraFallback(true,'Bộ quét QR chưa sẵn sàng.')
+   if(!s.detector)return cameraFallback(true,'Chưa quét được mã QR. Bạn có thể nhập mã in trên giấy thử.')
   }
   const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}})
   if(cameraSession!==s||document.hidden){releaseStream(stream);if(s===cameraSession)dismiss();return}
@@ -74,7 +74,7 @@ async function openCamera(qr=false){
   v.onloadeddata=()=>{
    if(cameraSession!==s||s.ready)return
    clearTimeout(s.timeout);s.ready=true
-   s.hint.textContent=qr?'Đưa một mã Freshleaf vào khung.':'Giữ máy ổn định, tránh bóng và ánh sáng chói.'
+   s.hint.textContent=qr?'Đưa mã QR trên giấy thử vào khung.':'Giữ máy ổn định, tránh bóng và ánh sáng chói.'
    if(qr)scanLabel(s)
    else $('[data-act=shutter]').disabled=false
   }
@@ -95,7 +95,7 @@ function shutter(){
   canvas.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,canvas.width,canvas.height)
   stopCamera()
   editPhoto(canvas)
- }catch{cameraFallback(false,'Không lấy được khung hình. Hãy thử lại hoặc chọn ảnh.')}
+ }catch{cameraFallback(false,'Chưa chụp được ảnh. Hãy thử lại hoặc chọn ảnh.')}
 }
 async function scanLabel(s){
  if(s!==cameraSession)return
@@ -105,7 +105,7 @@ async function scanLabel(s){
   if(found.length){
    const code=found.length===1&&parseLabel(found[0].rawValue)
    if(code){stopCamera();go(code);return}
-   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':'Mã hoặc liên kết không hợp lệ. Hãy thử lại.'
+   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':'Hãy kiểm tra lại mã QR trên giấy thử Freshleaf.'
   }
   s.loop=setTimeout(()=>scanLabel(s),300)
  }catch{
@@ -114,7 +114,7 @@ async function scanLabel(s){
    s.native=false;s.detector=localDecoder()
    if(s.detector)return scanLabel(s)
   }
-  cameraFallback(true,'Không đọc được QR bằng camera này.')
+  cameraFallback(true,'Chưa đọc được mã QR. Hãy nhập mã trên giấy thử.')
  }
 }
 function cameraAction(a){

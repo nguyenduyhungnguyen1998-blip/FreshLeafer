@@ -1,10 +1,14 @@
-# Freshleaf · Bước 5, chờ nghiệm thu
+# Freshleaf · 7A, chờ nghiệm thu
 
 Giữ deploy tại R1 cho tới khi chủ dự án duyệt và bật kiểm tra bắt buộc. Không có lệnh deploy trong workflow. Tên job cần chọn là `Freshleaf regression` của GitHub Actions, workflow `Freshleaf PR`. Kiểm tra kết quả ở PR nháp. Không bật tự động hợp nhất.
 
-Chạy `python3 build.py` để tạo `dist/Freshleaf-R1-B5.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
+Chạy `python3 build.py` để tạo `dist/Freshleaf-7A.html`. Khi mở tệp trực tiếp, chọn ảnh có sẵn hoặc bộ chọn chụp của hệ điều hành. Để thử video thật trên máy phát triển, chạy `python3 -m http.server 8080 --bind 127.0.0.1` ở thư mục này rồi mở http://localhost:8080/ . Trên điện thoại cần một trang HTTPS được cấp quyền camera. Không gửi ảnh ra ngoài. Mã trực tiếp dùng dạng #FL-1AFE3451. Nút quét QR trong mục Thêm là tùy chọn. Chỉ nhận mã FL và liên kết đúng trang. Nhãn một lần hiện chỉ kiểm tra trong kho cục bộ. Không có kết luận độ tươi.
 
-Bộ kiểm thử dùng Node 24 và Google Chrome. Sau khi build, chạy `node tests/browser.mjs` từ gốc dự án trong môi trường thử độc lập. Dùng hồ sơ trình duyệt tạm, camera ảo, ảnh tổng hợp, đọc dữ liệu QR qua video, thử lỗi quyền, điều hướng, lưu trữ và giao diện. Chế độ LOCAL_QT_CDP chỉ phục vụ môi trường Qt cục bộ dùng một lần, bị cấm trong CI. Không kết nối vào hồ sơ khách hàng. Xem docs/verification-b5.txt và docs/receipt-check.csv.
+Bộ kiểm thử dùng Node 24 và Google Chrome. Sau khi build, chạy `node tests/browser.mjs` từ gốc dự án trong môi trường thử độc lập. Dùng hồ sơ trình duyệt tạm, camera ảo, ảnh tổng hợp, đọc dữ liệu QR qua video, thử lỗi quyền, điều hướng, lưu trữ và giao diện. Chế độ LOCAL_QT_CDP chỉ phục vụ môi trường Qt cục bộ dùng một lần, bị cấm trong CI. Không kết nối vào hồ sơ khách hàng. Các tệp docs/verification-b5.txt và docs/receipt-check.csv ghi lại mốc B5. Kiểm thử 7A bổ sung tests/compat.js và các ca trong tests/regression.js, tests/browser.mjs.
+
+## Phiếu thử 7A
+
+Giữ nguyên khóa freshleaf-user52:FL-… và chín chỉ số type của B5. Phiếu mới có version 2, foodId, groupId, description và placeKind. Trường fields.source vẫn là tên nơi mua. Ngày mua và khối lượng có thể là null. Khi mở phiếu cũ, chỉ bổ sung dữ liệu trong bộ nhớ, không suy đoán loại nơi mua. Mã nhóm được tra theo foodId, không tra theo mô tả. Dữ liệu chỉ có trên cùng trình duyệt, hồ sơ và nguồn trang. Tệp tải về không tự đọc được dữ liệu của website. Không dùng B5 để đọc phiếu mới.
 
 Trình giải mã dự phòng jsQR 1.4.0 chạy nội bộ. Tệp vendor/jsQR.js giữ nguyên theo https://github.com/cozmo/jsQR/tree/8e6a036beafa7053dd44b1b76ac578d22b1b3311 (blob 99ea9df26907009e5553233ffe03c529c1521739). Giấy phép Apache 2.0 ở vendor/jsQR-LICENSE.txt và trong bản HTML.
 

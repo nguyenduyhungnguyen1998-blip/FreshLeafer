@@ -30,6 +30,9 @@ function verifyLegacy(){
   check(p.result.hex==='#A871AB'&&p.result.time===1767302100000&&!p.result.manual&&p.exp==='2026-01-05'&&p.weight===350,'old result '+k)
   check(localStorage.getItem(prefix+code)===raw&&!('foodId' in JSON.parse(raw)),'read-only on open')
  }
+ go('FL-7B000007');editLabel();$('#meta-kind').value='market';commitLabel()
+ const edited=JSON.parse(localStorage.getItem(prefix+'FL-7B000007'))
+ check(edited.type===7&&edited.foodId==='shrimp'&&edited.groupId==='seafood'&&edited.placeKind==='market'&&edited.fields.source==='Sạp cũ 7'&&edited.result.hex==='#A871AB'&&edited.fields.title==='Bữa tối 7','edit keeps B5 data')
  go('FL-7BAAAAAA');check(!$('#paper')&&main.textContent.includes('đã dùng'),'old tombstone')
  go('FL-7BBBBBBB');check($('#which').value==='7'&&$('#foodGroup').value==='seafood'&&$('#place').value==='Quầy cá'&&!$('#buy').value,'old partial draft')
  go('tu');check(foods.length===6&&!main.textContent.includes('Sạp cũ'),'sample isolation')
