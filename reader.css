@@ -384,7 +384,7 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
 .colorFacts p{margin:6px 0}
 .roiPreview{position:relative;width:min(100%,calc(100% * var(--ratio)));height:min(100%,calc(100% / var(--ratio)))}
 .chosenPhoto .roiPreview canvas.customerImage{width:100%;height:100%}
-.roiPreview span{position:absolute;z-index:3;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #052d25;transform:translate(-50%,-50%);pointer-events:none}
+.roiPreview span{position:absolute;z-index:3;border-radius:50%;box-shadow:inset 0 0 0 1px white,0 0 0 1px #052d25;transform:translate(-50%,-50%);pointer-events:none}
 .inflight .roiPreview span{visibility:hidden}
 @media(max-width:760px){
  .measured .pack,.detail16 .measured .pack{padding:9px 12px}
@@ -415,4 +415,18 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
  .wrap.handPick .active16{margin-top:0}
  .measured .pack,.detail16 .measured .pack{padding-block:7px}
  .measured .pack .picture,.detail16 .measured .pack .picture{width:74px;height:74px}
+}
+
+/* Side marks locate the true ring without changing its diameter. */
+.roiPreview span::before,.roiPreview span::after{
+ content:"";position:absolute;top:50%;width:8px;height:2px;background:white;
+ box-shadow:0 0 0 1px #082f29;border-radius:1px;transform:translateY(-50%)}
+.roiPreview span::before{right:calc(100% + 4px)}
+.roiPreview span::after{left:calc(100% + 4px)}
+.meterDish{display:none}
+@media(max-width:760px){
+ .handPick .meterDish{display:block;font-size:14px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+ .handPick.measured .over{margin:0 0 7px}
+ .handPick .resultcard{padding:7px 10px}
+ .handPick .meter .comparison .sample{padding:2px 7px;min-height:28px}
 }

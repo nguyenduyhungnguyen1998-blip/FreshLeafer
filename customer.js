@@ -286,7 +286,7 @@ function sampleSource(i){
 function resultPanel(i,r,saved){
  const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
- const photo=v.source==='photo',context=sample?'Phiếu mẫu':'Giấy thật · Mã chưa xác thực'
+ const photo=v.source==='photo',context=sample?'Phiếu mẫu':'Phiếu của tôi · Mã chưa xác thực'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?' · '+new Date(r.time).toLocaleString('vi-VN'):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
@@ -301,6 +301,7 @@ function resultPanel(i,r,saved){
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
  <div class="meterContext">${context}${sample?' · '+short(i):''}</div>
+ ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
  <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
  <h2>${v.name}</h2><span class="sourceLabel">${v.label}</span>
  <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong></div></div>

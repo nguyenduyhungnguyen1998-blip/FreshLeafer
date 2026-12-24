@@ -85,6 +85,10 @@ function checkWarning(){
  const notice=$('.sealNotice'),seal=$('[data-act=seal]'),limit=$('.meter .colorLimit')
  if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
+ if($('.meterContext').innerText!=='Phiếu của tôi · Mã chưa xác thực'||!$('.breadcrumb').innerText.includes(packages[index].code))
+  throw Error('context or canonical code')
+ const dish=measurement?$('.pack h1'):$('.meterDish')
+ if(!dish.offsetHeight||dish.innerText!==foods[index][0]||dish.getBoundingClientRect().bottom>innerHeight)throw Error('missing dish identity')
  const bottom=seal.getBoundingClientRect().bottom
  if(bottom>innerHeight)seal.scrollIntoView({block:'end'})
  for(const el of [limit,notice,seal]){
@@ -111,6 +115,12 @@ async function previewPhoto(vertical){
 function checkROI(){
  const img=$('.chosenPhoto canvas').getBoundingClientRect(),pin=$('.roiPreview span').getBoundingClientRect()
  const diff=[pin.left+pin.width/2-img.left-img.width*expectedPoint[0],pin.top+pin.height/2-img.top-img.height*expectedPoint[1]]
+ const dot=$('.roiPreview span')
+ for(const side of ['::before','::after']){
+  const tick=getComputedStyle(dot,side)
+  if(parseFloat(tick.width)<8||tick.boxShadow==='none')throw Error('missing locator')
+ }
+ if(Math.abs(pin.width-img.width*parseFloat(activePhoto.selection.width)/100)>.2)throw Error('changed measurement area '+pin.width+' vs '+img.width*parseFloat(activePhoto.selection.width)/100)
  if(!img.width||!pin.width||diff.some(x=>Math.abs(x)>1)||Math.abs(img.width/img.height-activePhoto.width/activePhoto.height)>.01)
   throw Error('wrong ROI '+diff+' '+JSON.stringify(img))
  if(!$('.comparison .on').offsetWidth||!$('.resultcard i').offsetHeight||$('.colorFacts').open||$('.meter .sw')||
