@@ -167,10 +167,8 @@ function register(){
  <div class="paperTools">${btn('draft','Lưu tạm','outline')}${btn('cancelForm','Hủy','textbtn')}</div></form></article></div></div>`
  const group=$('#foodGroup'),which=$('#which')
  const preview=()=>{
-  const [name,kind]=catalog[+which.value],cover=$('#cover')
-  cover.classList.toggle('genericFood',kind===null)
-  cover.style.backgroundPosition=kind===null?'':(kind%3)*50+'% '+(kind>2?100:0)+'%'
-  cover.innerHTML=+which.value===unknownFood?'<img src="'+photo+'" alt="Ví dụ về vị trí giấy thử">':kind===null?foodSymbol(group.value):''
+  const [name,,,,,foodId]=catalog[+which.value]
+  $('#cover').dataset.dish=dishArt[foodId]
   $('#meat').textContent=name
   $('#description').placeholder=({meat:'Ví dụ: thịt heo xay',seafood:'Ví dụ: tôm sú bóc vỏ',poultry:'Ví dụ: đùi gà',eggs:'Ví dụ: trứng gà ta',bakery:'Ví dụ: bánh mì nguyên cám'})[group.value]||'Ghi tên món hoặc đặc điểm dễ nhớ'
  }

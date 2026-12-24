@@ -200,10 +200,7 @@ header nav{flex-shrink:0}
 #paper .mainbutton span,#activateForm .mainbutton span{display:block;pointer-events:none;transition:transform .14s}
 html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .mainbutton:active span{transform:scale(.974)}
 #paper #problem,#activateForm #problem{margin:0;min-height:1.4em;font-size:13px;line-height:1.2;display:flex;align-items:center}
-/* Personal label entry and categories without a matching food photo. */
-.food.genericFood,.picture .food.genericFood{display:grid;place-items:center;background:linear-gradient(135deg,#f4f1de,#cce4cb);color:#28674f}
-.genericFood svg,.wrap .genericFood svg{width:43%;height:43%;max-height:104px}
-.paperEntry .picture .genericFood{height:100%}
+/* Personal label entry. */
 #paper .foodPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:8px}
 #paper .foodPair select{padding-inline:6px}
 #paper .extra summary{line-height:1.4}
@@ -257,6 +254,26 @@ html:not(.lite) #paper .mainbutton:active span,html:not(.lite) #activateForm .ma
  .heading .dashActions{width:100%;flex-wrap:wrap}
  .heading .dashActions button{flex:1;white-space:normal}
 }
-#cover.genericFood img{width:100%;height:100%;object-fit:cover}
 .tabConflict.note{background:#fff2dd;color:#633811;margin:8px 0}
 .tabConflict .textbtn{height:auto;white-space:normal}
+.food[data-dish]{background-size:cover;background-position:center;background-repeat:no-repeat}
+.food[data-dish="bakery"]{background-image:url(assets/dish-bakery.webp)}
+.food[data-dish="beef-ground"]{background-image:url(assets/dish-beef-ground.webp)}
+.food[data-dish="beef"]{background-image:url(assets/dish-beef.webp)}
+.food[data-dish="bread"]{background-image:url(assets/dish-bread.webp)}
+.food[data-dish="chicken"]{background-image:url(assets/dish-chicken.webp)}
+.food[data-dish="egg-chicken"]{background-image:url(assets/dish-egg-chicken.webp)}
+.food[data-dish="egg-duck"]{background-image:url(assets/dish-egg-duck.webp)}
+.food[data-dish="eggs"]{background-image:url(assets/dish-eggs.webp)}
+.food[data-dish="fish"]{background-image:url(assets/dish-fish.webp)}
+.food[data-dish="meat"]{background-image:url(assets/dish-meat.webp)}
+.food[data-dish="other"]{background-image:url(assets/dish-other.webp)}
+.food[data-dish="pastry"]{background-image:url(assets/dish-pastry.webp)}
+.food[data-dish="pork-ground"]{background-image:url(assets/dish-pork-ground.webp)}
+.food[data-dish="pork"]{background-image:url(assets/dish-pork.webp)}
+.food[data-dish="poultry"]{background-image:url(assets/dish-poultry.webp)}
+.food[data-dish="salmon"]{background-image:url(assets/dish-salmon.webp)}
+.food[data-dish="seafood"]{background-image:url(assets/dish-seafood.webp)}
+.food[data-dish="shrimp"]{background-image:url(assets/dish-shrimp.webp)}
+.food[data-dish="squid"]{background-image:url(assets/dish-squid.webp)}
+.food[data-dish="unknown"]{background-image:url(assets/dish-unknown.webp)}

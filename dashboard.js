@@ -4,13 +4,17 @@ const foods=[['Cá hồi phi lê',500,2,0],['Ba chỉ heo',400,1,2],['Ức gà',
 const tones=['#becdc5','#9861b1','#d66a86','#e69446'],names=['Chưa đọc','Tím','Hồng san hô','Cam nhạt'],notes=['','Gần màu ban đầu','Có thay đổi màu','Thay đổi rõ hơn']
 const icon=d=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>',scan=icon('M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m-1-3h20'),dot=c=>'<i class="dot" style="--c:'+c+'"></i>'
 let filter=0,index=-1,timer,focusEl,position=0,locked=false
-function foodSymbol(id){
- const shapes={eggs:'M12 2C6 2 4 13 4 15a8 7 0 0 0 16 0C20 10 16 2 12 2 M8 15q0 3 3 3',bakery:'M5 20h14v-9c6-2 1-8-7-8S-1 9 5 11v9 M8 7l2 3m3-3 2 3'}
- return icon(shapes[id]||'M3 8l9-5 9 5-9 5-9-5 M3 8v9l9 5 9-5V8 M12 13v9 M8 5l9 5')
+// Only the stable food ID selects a photo. Free text never changes it.
+const dishArt={
+ 'pork.cut':'pork','beef.cut':'beef','pork.ground':'pork-ground','beef.ground':'beef-ground',
+ chicken:'chicken',salmon:'salmon','fish.other':'fish',shrimp:'shrimp',squid:'squid',
+ pork:'pork',beef:'beef','meat.other':'meat','seafood.other':'seafood','poultry.other':'poultry',
+ 'egg.chicken':'egg-chicken','egg.duck':'egg-duck','egg.other':'eggs',bread:'bread',
+ pastry:'pastry','bakery.other':'bakery',other:'other',unknown:'unknown'
 }
 function thumb(i,big=false){
- if(personal&&packages[i].kind===null)return '<span class="food thumb genericFood">'+foodSymbol(packages[i].groupId)+'</span>'
-if(personal)i=packages[i].kind;else if(i===6)i=added.kind;
+ if(personal)return '<span class="food thumb" data-dish="'+dishArt[packages[i].foodId]+'"></span>'
+ if(i===6)i=added.kind
  let cls=big?'big':'thumb'
  if(!personal&&!i&&big)return '<img class="big" src="'+photo+'" alt="Khay cá hồi có giấy thử mẫu">'
  return '<span class="food '+cls+'" style="background-position:'+((i%3)*50)+'% '+(i>2?100:0)+'%"></span>'

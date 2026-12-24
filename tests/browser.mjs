@@ -160,6 +160,16 @@ async function run(){
  await open(base+'#tu')
  assert.equal(await evaluate(readFileSync('tests/tabs.js','utf8')+'\ncheckTabs()'),'tabs OK')
  console.log('FL46 shared storage, competing seals, modal and deletion OK')
+ const art=readFileSync('tests/art.js','utf8')
+ for(const [w,h] of [[390,844],[320,568],[360,640],[412,915],[834,1112],[1366,768]]){
+  await viewport(w,h)
+  await open(base+'#tu')
+  assert.equal(await evaluate(art+'\ncheckArt('+(w===390)+')'),'22 dishes OK')
+  console.log('FL04 all 22 form, shelf, detail and saved',w)
+ }
+ await open(pathToFileURL(resolve(offline)).href+'#tu')
+ assert.equal(await evaluate(art+'\ncheckArt(true)'),'22 dishes OK')
+ console.log('FL04 all 22 offline OK')
  assert.deepEqual(errors,[])
  console.log('Offline file, local fallback and receipt reload OK')
 }
