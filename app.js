@@ -101,7 +101,7 @@ function watchSampleFrame(){
  set(img.complete?(img.naturalWidth?'ready':'error'):'loading')
 }
 function openScan(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Chụp giấy thử mẫu"><h2 aria-live="polite">Đưa ô đổi màu vào khung</h2>${sampleFrame()}<p>Mô phỏng · Không mở camera</p>${btn('match','Chụp giấy thử mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Tập đọc ô màu"><h2 aria-live="polite">Ô màu nằm cạnh mã QR</h2>${sampleFrame()}<p>Mô phỏng · Không mở camera</p>${btn('match','Đọc màu trên ảnh mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
  watchSampleFrame();monitorFrames()
 }
 function glare(){
@@ -112,8 +112,8 @@ function match(e){
  if(locked||$('.sheet .frame')?.dataset.image!=='ready')return
  locked=true
  const sheet=$('.sheet'),reduced=lightMode()
- sheet.classList.add('match');sheet.querySelector('h2').textContent='Đã chọn ô màu mẫu'
- sheet.querySelector('.capture').textContent='Đang mở kết quả…';sheet.querySelector('.minor').style.visibility='hidden'
+ sheet.classList.add('match');sheet.querySelector('h2').textContent='Đã đọc ô màu mẫu'
+ sheet.querySelector('.capture').textContent='Đang hiện kết quả…';sheet.querySelector('.minor').style.visibility='hidden'
  if(!reduced&&prefs.buzz&&e.isTrusted&&navigator.vibrate){try{navigator.vibrate(30)}catch{}}
  timer=setTimeout(()=>{
  const rect=$('.frame').getBoundingClientRect()
@@ -152,7 +152,7 @@ function actionArea(i){
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu thử mẫu')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử mẫu')+'</h2>'+
- (i===0?'<p class="muted">Tìm ô tròn cạnh mã QR trên khay cá hồi.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Nhìn vào ô đổi màu</b><br>Đây là giấy thử mẫu.</span></div>'+btn('scan',scan+'Tập chụp giấy thử')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
+ (i===0?'<p class="muted">Bạn sẽ tập đọc màu trên ảnh có sẵn.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
  (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
 }
 function paint(){
@@ -178,7 +178,7 @@ function paint(){
 }
 function pick(k){
  selected=k;all('.sw').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===k))
- $('.choice').innerHTML='Đã chọn <b>'+names[k]+'</b>.'+btn('confirm','Xác nhận màu '+names[k].toLowerCase())
+ $('.choice').innerHTML='Đã chọn <b>'+names[k]+'</b>.'+btn('confirm','Xem kết quả màu '+names[k].toLowerCase())
 }
 function activation(review=false){
  let x=draft||{kind:0,cold:0,weight:500,start:0,end:2}

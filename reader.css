@@ -430,3 +430,15 @@ header [data-act=settings] svg{width:21px;height:21px;margin:0}
  .handPick .resultcard{padding:7px 10px}
  .handPick .meter .comparison .sample{padding:2px 7px;min-height:28px}
 }
+
+/* 8B2a · Keep the current paper and the next action together on small screens. */
+.active16 button[data-act=manual],.active16 button[data-act=start],
+.confirm52 button,.read52 .photoActions button,.sheet .minor,.sheet .cancel{min-height:48px}
+@media(max-width:760px){
+ .wrap:has(.readStep) .pack{display:flex;align-items:center;gap:12px;padding:10px 12px}
+ .wrap:has(.readStep) .pack .picture{width:78px;height:78px;flex:none;order:2}
+ .wrap:has(.readStep) .pair{flex:1;min-width:0;display:block;margin:0;padding:0}
+ .wrap:has(.readStep) .pair h1{font-size:18px;overflow-wrap:anywhere}
+ .wrap:has(.readStep) .pair p{margin:2px 0}
+ .wrap:has(.readStep) .pair strong{display:block;margin:3px 0 0}
+}
