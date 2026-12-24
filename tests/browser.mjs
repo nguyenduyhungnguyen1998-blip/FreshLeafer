@@ -78,6 +78,7 @@ async function run(){
  const prebuilt=readFileSync(offline,'utf8')
  assert(!/<script src=|<link rel="stylesheet"/.test(prebuilt),'standalone assets')
  assert(!prebuilt.includes('exerciseCamera()'),'test isolation')
+ assert(!/models10|dev10\(|retry10\(/.test(prebuilt),'10A0 isolation')
  let port=process.env.LOCAL_QT_CDP
  if(process.env.CI)assert(!port,'CI must launch its own browser')
  if(!port){
@@ -119,6 +120,15 @@ async function run(){
    await open(url.replace('#tu','#FL-8C0300'+(w===320?'10':'20')))
    await evaluate(fixtures+'\ntrue')
    await evaluate("$('#paper').requestSubmit()");await tap('bind')
+   const read10=name=>readFileSync('tests/10a0/'+name+'.js','utf8')
+   await evaluate(read10('acceptance')+'\ntrue')
+   if(w===320){
+    const count=await evaluate(read10('dev')+'\nparity10(('+read10('b0')+'))')
+    assert.equal(count,1200)
+    console.log('10A0 production decisions and HEX unchanged',count)
+   }
+   assert(await evaluate('retry10()'))
+   console.log('10A0 replacement, retry, focus and geometry OK',w)
    await tap('manual');await tap('pick2');await tap('confirm')
    console.log('8B1b visible warning manual',w,await evaluate('checkWarning()'))
    await tap('start')
