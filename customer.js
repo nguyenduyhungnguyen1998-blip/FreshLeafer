@@ -253,7 +253,7 @@ function storageCard(i){
  else if(p.storage===0&&past===null)note='Chưa ghi ngày mua nên chưa thể so với mốc bảo quản.'
  else if(p.storage===0){
   const span=sea?'FDA khuyến nghị dùng trong vòng 2 ngày sau mua nếu giữ liên tục ở ngăn mát ≤ 4°C.':'Mốc tham khảo tại ≤ 4°C cho '+foods[i][0].toLowerCase()+' sống là '+from+'–'+to+' ngày.'
-  note=span+' '+(past>to?'Đã vượt mốc bảo quản tham khảo. Đây không phải kết luận món bị hỏng.':past>=to?'Đã đến mốc bảo quản tham khảo nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Đây không phải hạn sử dụng.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
+  note=span+' '+(past>to?'Đã vượt mốc bảo quản tham khảo. Hãy kiểm tra điều kiện bảo quản thực tế.':past>=to?'Đã đến mốc bảo quản tham khảo nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Hạn dùng xem riêng trên bao bì.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
  }
  const next=d!==null&&d<=0?'Kiểm tra lại hạn in trên bao bì và hướng dẫn của nhà sản xuất.':d===null?'Xem hạn trên nhãn nếu còn bao bì.':p.storage===4?'Kiểm tra lại cách bảo quản trên nhãn.':'Đối chiếu nhiệt độ bảo quản với hướng dẫn trên nhãn.'
  return `<article class="surface storage"><h2>Theo dõi &amp; bảo quản</h2><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
@@ -290,18 +290,18 @@ function sampleSource(i){
 function sampleSignals(){
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
- <strong>Dữ liệu mô phỏng · Chưa hiệu chuẩn</strong>
- <p>Không phải kết quả món đang xem.</p>
+ <strong>Kịch bản mô phỏng · Chưa hiệu chuẩn</strong>
+ <p>Theo dõi diễn biến tín hiệu màu theo thời gian.</p>
  <h4>Mức đổi màu của giấy thử</h4>
- <p>Ba mẫu giấy độc lập, mỗi mẫu chỉ đọc một lần.</p>
+ <p>Ba giấy thử độc lập, mỗi giấy đọc một lần.</p>
  <ul aria-label="Mức đổi màu giả định của ba mẫu giấy độc lập">
- <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Có</li><li><span>48 giờ</span>Rõ</li>
+ <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Vừa</li><li><span>48 giờ</span>Rõ</li>
  </ul>
- <p>Giả sử giấy đổi màu sớm hơn khi cá hồi được giữ ở nơi ít lạnh hơn. Với loại thực phẩm khác, tín hiệu có thể khác.</p>
- <h4>Dự báo mốc theo dõi</h4>
- <p>Nếu tủ kém lạnh, lời nhắc kiểm tra có thể đến ở mốc 24 giờ thay vì 48 giờ. Đây không phải hạn sử dụng.</p>
- <h4>Việc có thể làm tiếp</h4>
- <p>Kiểm tra nhiệt độ tủ và đọc lại hướng dẫn bảo quản trên nhãn.</p>
+ <p>Nhiệt độ bảo quản và loại thực phẩm là hai yếu tố cần xem xét khi đối chiếu tín hiệu đổi màu.</p>
+ <h4>Mốc kiểm tra dự kiến</h4>
+ <p>Khi nhiệt độ tủ cao hơn, mốc nhắc kiểm tra trong kịch bản chuyển từ 48 giờ xuống 24 giờ. Hạn dùng được theo dõi riêng theo bao bì.</p>
+ <h4>Việc nên làm</h4>
+ <p>Kiểm tra nhiệt độ tủ và xem hướng dẫn bảo quản trên nhãn.</p>
  </aside>`
 }
 function resultPanel(i,r,saved){

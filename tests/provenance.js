@@ -154,19 +154,19 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
  const box=document.querySelector('.meter .sampleSignals')
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
-  box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
+  box.querySelector('strong').textContent!=='Kịch bản mô phỏng · Chưa hiệu chuẩn'||
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
-  box.querySelector('p').textContent!=='Không phải kết quả món đang xem.'||
-  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờCó|48 giờRõ'||
-  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Dự báo mốc theo dõi|Việc có thể làm tiếp'||
-  !box.innerText.includes('Ba mẫu giấy độc lập')||!box.innerText.includes('Kiểm tra nhiệt độ')||
+  box.querySelector('p').textContent!=='Theo dõi diễn biến tín hiệu màu theo thời gian.'||
+  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
+  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Mốc kiểm tra dự kiến|Việc nên làm'||
+  !box.innerText.includes('Ba giấy thử độc lập')||!box.innerText.includes('Kiểm tra nhiệt độ')||
   !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
   document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
   [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
