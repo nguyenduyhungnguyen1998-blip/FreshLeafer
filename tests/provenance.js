@@ -32,7 +32,8 @@ async function checkColors(){
  for(const [i,label] of ['Chưa rõ cách đọc màu','Màu minh họa','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
-  example.push(checkSampleSignals())
+  checkSampleSignals();example.push($('.sampleSignals ul').outerHTML)
+  check($('.exampleTime').textContent===(['2 ngày','1 ngày','Đến mốc kiểm tra','2 ngày'][i]),'sample forecast follows selected scenario color')
   await help(label)
  }
  check(new Set(example).size===1,'fixed independent illustration')
@@ -60,6 +61,7 @@ async function checkColors(){
   check($('.sourceLabel').textContent===label&&$('.resultcard h2').textContent===(i===0?'Hồng san hô':'Hồng'),'name/source '+i)
   check(!facts.open&&!facts.textContent.includes(p.result.hex)&&packages[index].result.hex===p.result.hex&&facts.textContent.includes(label)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
   check(!$('.chosenPhoto,[data-act=seal],[data-act=livePhoto]')&&card.querySelector('.colorLimit')&&!card.querySelector('.reference52'),'saved immutable')
+  check(!!card.querySelector('.qualityEstimate')&&!card.querySelector('.exampleForecast')&&card.querySelector('.estimateValue').textContent==='Xem cách bảo quản','unknown buy date cannot invent time')
   check(colorView('personal',p.result).quality==='unknown'&&feedback.length===0,'no replay')
   if(i>=2)check(!/ảnh|tự chọn/i.test(card.innerText),'no guessed source')
   if(i<2){
@@ -172,7 +174,9 @@ function checkSampleSignals(){
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
   box.querySelector('strong').textContent!=='Kịch bản minh họa'||
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
-  box.querySelector('p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
+  box.querySelector(':scope > p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
+  !box.querySelector('.exampleForecast').textContent.includes('Mốc minh họa, không áp dụng cho món thật')||
+  !['2 ngày','1 ngày','Đến mốc kiểm tra'].includes(box.querySelector('.exampleTime').textContent)||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
   [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Theo dõi tiếp|Bạn nên làm gì?'||
   !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Xem tủ có đủ lạnh không')||
@@ -188,6 +192,10 @@ function checkSampleSignals(){
 function checkSampleIsolation(){
  const real=()=>JSON.stringify([Object.keys(localStorage).sort().filter(k=>k!==KEY).map(k=>[k,localStorage.getItem(k)]),sessionStorage])
  const snapshot=real(),openSample=localStorage.getItem(KEY)
+ const today=Date.UTC(2026,11,25),ref={type:2,storage:0,bought:'2026-12-25',exp:null}
+ const tests=[[ref,'Còn 1–2 ngày'],[{...ref,bought:'2026-12-24'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-22'},'Đến mốc sớm · tối đa 2 ngày'],[{...ref,type:0,bought:'2026-12-21'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-20'},'Đến mốc bảo quản'],[{...ref,type:5},'Mốc tối đa: 2 ngày'],[{...ref,bought:'2026-12-26'},'Xem lại ngày mua'],[{...ref,exp:'2026-12-25'},'Đến hạn trên bao bì'],[{...ref,bought:'2026-12-23'},'Đến mốc bảo quản'],[{...ref,bought:'2026-12-22'},'Đã qua mốc bảo quản'],[{...ref,exp:'2026-12-26'},'Còn 1 ngày'],[{...ref,exp:'2026-12-24'},'Đã quá hạn trên bao bì'],[{...ref,storage:1},'Đang cấp đông'],[{...ref,storage:2},'Xem cách bảo quản'],[{...ref,bought:null},'Xem cách bảo quản'],[{...ref,type:9},'Xem cách bảo quản']]
+ for(const [p,want] of tests)if(remainingStorage(p,today).value!==want)throw Error('remaining storage reference '+want)
+ if([1,2,3].map(k=>exampleForecast(k).value).join('|')!=='2 ngày|1 ngày|Đến mốc kiểm tra')throw Error('sample scenarios')
  if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#A871AB',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
  const mutations=[]
  const proto=Storage.prototype,methods=['setItem','removeItem','clear']
