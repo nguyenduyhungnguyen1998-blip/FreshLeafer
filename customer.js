@@ -290,14 +290,14 @@ function sampleSource(i){
 function sampleSignals(){
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
- <strong>Ví dụ minh họa · Chưa kiểm chứng thực nghiệm</strong>
+ <strong>Kịch bản minh họa</strong>
  <p>Xem màu giấy thử thay đổi qua các thời điểm.</p>
  <h4>Giấy thử đổi màu thế nào?</h4>
- <p>Mỗi cột là một giấy thử riêng.</p>
+ <p>Mỗi cột là một giấy thử riêng trong ví dụ.</p>
  <ul aria-label="Mức đổi màu giả định của ba mẫu giấy độc lập">
  <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Vừa</li><li><span>48 giờ</span>Rõ</li>
  </ul>
- <p>Khi xem màu, cần biết món gì và được bảo quản ra sao.</p>
+ <p>Để hiểu màu giấy thử, hãy xem cả loại thực phẩm và cách bảo quản.</p>
  <h4>Khi nào nên kiểm tra lại?</h4>
  <p>Ví dụ: tủ kém lạnh, lời nhắc đến sau 24 giờ thay vì 48 giờ. Hạn dùng xem trên bao bì.</p>
  <h4>Bạn nên làm gì?</h4>
