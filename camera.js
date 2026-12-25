@@ -50,13 +50,13 @@ function cameraError(s,e){
 }
 async function openCamera(qr=false){
  stopCamera()
- if(location.protocol==='file:')return cameraFallback(qr,'Bạn đang mở bản tải về. Để chụp trực tiếp, hãy mở Freshleaf trên trang web bảo mật.')
+ if(location.protocol==='file:')return cameraFallback(qr,'Bạn đang mở bản tải về. Để chụp trực tiếp, hãy mở DOPFRESH trên trang web bảo mật.')
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return cameraFallback(qr,'Trang này chưa mở được camera. Hãy chọn cách khác bên dưới.')
  const alt=qr?btn('typeSerial','Nhập mã in dưới mã QR','outline'):btn('uploadReal','Chọn ảnh có sẵn','outline')
  pop('<div role="dialog" aria-modal="true" aria-labelledby="liveTitle" class="popup live">'+
  '<h2 id="liveTitle">'+(qr?'Quét mã QR trên giấy thử':'Chụp ô đổi màu')+'</h2>'+
  '<div class="finder"><video muted autoplay playsinline aria-label="Hình trực tiếp từ camera"></video></div>'+
- inlineGuide('<span id="liveHint" role="status">Cho phép Freshleaf dùng camera để tiếp tục.</span>',qr?'Đặt một mã vào khung. Nếu chưa quét được, nhập mã in dưới mã QR.':'Giữ ô đổi màu trong khung. Nếu bị lóa, đổi góc chụp hoặc chọn ảnh có sẵn.')+
+ inlineGuide('<span id="liveHint" role="status">Cho phép DOPFRESH dùng camera để tiếp tục.</span>',qr?'Đặt một mã vào khung. Nếu chưa quét được, nhập mã in dưới mã QR.':'Giữ ô đổi màu trong khung. Nếu bị lóa, đổi góc chụp hoặc chọn ảnh có sẵn.')+
  (qr?'':'<button class="mainbutton" data-act="shutter" disabled>Chụp ảnh</button>')+alt+btn('cancel','Hủy','textbtn')+'</div>')
  const s=cameraSession={qr,video:$('.live video'),hint:$('#liveHint'),code:tag}
  const v=s.video

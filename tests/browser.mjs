@@ -63,11 +63,13 @@ async function evaluate(expression){
  if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text)
  return r.result.value
 }
-async function open(url){
+async function open(url,earlySample=false){
  await command('Page.navigate',{url:'about:blank'})
  await until(()=>evaluate("location.href==='about:blank'"),'clear old document')
  const r=await command('Page.navigate',{url})
  assert(!r.errorText,r.errorText)
+ // The shelf and scanner now share the same image. Exercise the scanner while that request is pending.
+ if(earlySample)return until(()=>evaluate("document.querySelector('.sampleIntro img')?.complete===false&&!!document.querySelector('[data-act=quickScan]')"),'cold shelf image')
  await until(()=>evaluate("document.readyState==='complete'&&typeof go==='function'&&!!document.querySelector('main>*')"),'load '+url)
 }
 async function viewport(width,height){
@@ -175,6 +177,28 @@ async function run(){
    assert(await evaluate('failedWrite()'))
    console.log('8B1b temporary, drawer code OK',w)
   }
+  // A disposable personal code. Feed the actual WebP through the file input, not the sample picker.
+  const id='FL-DA110001',receipt=url.replace('#tu','#'+id)
+  await viewport(390,844);await open(receipt)
+  assert(await evaluate("document.title.includes('DOPFRESH')&&$('header svg').getAttribute('aria-label')==='DOPFRESH'&&$('.paperEntry').textContent.includes('Kích hoạt giấy thử')"))
+  await evaluate("$('#foodGroup').value='seafood';$('#foodGroup').onchange();$('#which').value=5;$('#which').onchange();$('#condition').value=0;$('#buy').value=iso(base-dayms);$('#expire').value=iso(base+dayms);$('#paper').requestSubmit()")
+  assert.equal(await evaluate("$('[data-act=bind]').innerText"),'Kích hoạt giấy thử')
+  await tap('bind');await open(receipt)
+  assert(await evaluate("$('.readStep').textContent.includes('Đã kích hoạt')&&!packages[index].result"))
+  const picker=await command('Runtime.evaluate',{expression:"(()=>{const old=HTMLInputElement.prototype.click;let picker;try{HTMLInputElement.prototype.click=function(){picker=this};$('[data-act=uploadReal]').click();return picker}finally{HTMLInputElement.prototype.click=old}})()"})
+  await command('DOM.setFileInputFiles',{objectId:picker.result.objectId,files:[resolve('assets/salmon.webp')]})
+  await until(()=>evaluate("!!$('#aim canvas')"),'DOPFRESH WebP')
+  const spot=(x,y)=>evaluate(`(()=>{const c=$('#aim canvas'),r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.x+r.width*${x},clientY:r.y+r.height*${y}}));return [candidate,$('[data-act=takeColor]').disabled]})()`)
+  assert.deepEqual(await spot(.385,.47),[null,true])
+  const [hex,disabled]=await spot(.618,.44)
+  assert(!disabled&&hex&&hex!=='#9861B1')
+  assert(await evaluate("hueFamily(candidate)==='Tím'&&!$('#observed').innerText.includes('#')"))
+  await tap('takeColor')
+  await until(()=>evaluate("!!$('.sealNotice')"),'DOPFRESH preview')
+  assert(await evaluate("$('.storage .badge').innerText==='Còn 1 ngày'&&$('.storage a').hostname==='www.fda.gov'&&$('.sourceLabel').innerText==='Từ ảnh bạn chọn'&&!$('.sampleSignals')"))
+  await tap('seal');await open(receipt)
+  assert.deepEqual(await evaluate("[packages[index].result.hex,packages[index].result.manual,!!$('.chosenPhoto,.sampleSignals,[data-act=seal]'),$('.meter').textContent.includes('#')]"),[hex,false,false,false])
+  console.log('DOPFRESH activation / WebP / QR rejection / label vs reference / saved raw',hex)
  }finally{colors.close()}
  const isolated=[]
  try{
@@ -318,7 +342,7 @@ async function run(){
   await viewport(w,h)
   for(const [response,target] of [['delay','ready'],['error','error']]){
    sampleResponse=response
-   await open(base+'#tu')
+   await open(base+'#tu',true)
    await tap('quickScan')
    const geometry=()=>evaluate("(()=>{const f=$('.frame').getBoundingClientRect(),b=$('[data-act=match]').getBoundingClientRect();return {state:$('.frame').dataset.image,disabled:$('[data-act=match]').disabled,rect:[f.width,f.height,b.left,b.top]}})()")
    const before=await geometry()

@@ -1,6 +1,6 @@
 // Only loaded by the runner on an isolated loopback origin. No production keys are touched.
 const cases=[true,false,undefined,null,'false',1]
-const legacyLabels=['Bạn tự chọn','Màu ước tính từ ảnh','Nguồn màu chưa được ghi nhận']
+const legacyLabels=['Bạn tự chọn','Từ ảnh bạn chọn','Chưa ghi nguồn màu']
 const sampleLog={0:{hue:1,extra:'retain'},1:{hue:2,source:'Ảnh mẫu'},2:{hue:3,source:'Tự đối chiếu'},3:{hue:1,source:'khác'}}
 function fixture(n){
  return {version:2,code:'FL-8C01000'+n,type:0,kind:1,foodId:'pork.cut',groupId:'meat',description:'Món ăn cho gia đình '.repeat(3).slice(0,60),
@@ -29,7 +29,7 @@ async function checkColors(){
  }
  const example=[]
  const original=localStorage.getItem(KEY)
- for(const [i,label] of ['Nguồn màu chưa được ghi nhận','Màu mô phỏng','Bạn tự chọn','Nguồn màu chưa được ghi nhận'].entries()){
+ for(const [i,label] of ['Chưa ghi nguồn màu','Màu mô phỏng','Bạn tự chọn','Chưa ghi nguồn màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
   example.push(checkSampleSignals())
@@ -45,7 +45,7 @@ async function checkColors(){
  feedback.length=0
  go('tu');go('FL-01')
  check($('.sourceLabel').innerText==='Bạn tự chọn'&&$('[data-act=scan]')&&!feedback.length,'saved sample replay available, no auto animation')
- go('tu');check($('#rows').textContent.includes('Nguồn màu chưa được ghi nhận'),'sample shelf')
+ go('tu');check($('#rows').textContent.includes('Chưa ghi nguồn màu'),'sample shelf')
  for(let i=0;i<cases.length;i++){
   const p=fixture(i),label=legacyLabels[Math.min(i,2)],key=prefix+p.code
   const raw=()=>localStorage.getItem(key)
@@ -58,7 +58,7 @@ async function checkColors(){
   go(p.code);assertPersonalOnly()
   const card=$('.meter'),facts=$('.colorFacts')
   check($('.sourceLabel').textContent===label&&$('.resultcard h2').textContent===(i===0?'Hồng san hô':'Hồng'),'name/source '+i)
-  check(!facts.open&&facts.textContent.includes(p.result.hex)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
+  check(!facts.open&&!facts.textContent.includes(p.result.hex)&&packages[index].result.hex===p.result.hex&&facts.textContent.includes(label)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
   check(!$('.chosenPhoto,[data-act=seal],[data-act=livePhoto]')&&card.querySelector('.colorLimit')&&!card.querySelector('.reference52'),'saved immutable')
   check(colorView('personal',p.result).quality==='unknown'&&feedback.length===0,'no replay')
   if(i>=2)check(!/ảnh|tự chọn/i.test(card.innerText),'no guessed source')
@@ -87,7 +87,11 @@ async function checkColors(){
 // Visibility must hold with details closed. Scroll naturally on short screens and check for overlays.
 function checkWarning(){
  assertPersonalOnly()
+ const caption=getComputedStyle($('.meter .resultcard h2'),'::before')
+ if(caption.display==='none'||!caption.content.includes('Màu ghi nhận')||$('#tip').innerText.includes('Chưa đọc màu'))
+  throw Error('missing color caption or stale activation toast')
  const notice=$('.sealNotice'),seal=$('[data-act=seal]'),limit=$('.meter .colorLimit')
+ if(seal.getBoundingClientRect().height<48)throw Error('seal touch size')
  if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
  if($('.meterContext').innerText!=='Phiếu của tôi · Mã chưa xác thực'||!$('.breadcrumb').innerText.includes(packages[index].code))
@@ -150,17 +154,22 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Ví dụ phân tích độ tươi|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|Dữ liệu mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
  const box=document.querySelector('.meter .sampleSignals')
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
-  box.querySelector('h3').textContent!=='Ví dụ phân tích độ tươi'||
+  box.querySelector('h3').textContent!=='Phân tích chất lượng'||
   box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
-  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Ba ví dụ giả định'||
-  box.querySelector('p').textContent!=='Ví dụ này không phải kết quả của món đang xem.'||
-  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='Ví dụ A|Ví dụ B|Ví dụ C'||
+  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
+  box.querySelector('p').textContent!=='Không phải kết quả món đang xem.'||
+  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờCó|48 giờRõ'||
+  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Dự báo mốc theo dõi|Việc có thể làm tiếp'||
+  !box.innerText.includes('Ba mẫu giấy độc lập')||!box.innerText.includes('Kiểm tra nhiệt độ')||
+  !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
+  document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
+  [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
   box.querySelector('.active,.on,[aria-current],[aria-selected]')||
   new Set([...box.querySelectorAll('li')].map(el=>getComputedStyle(el,'::before').backgroundColor)).size!==1||
   box.querySelector('a,button,input,select,[data-act],[tabindex]')||!box.offsetHeight)
@@ -198,6 +207,8 @@ function checkSampleIsolation(){
 }
 // Observe the actual Enter transition without stopping animations or scrolling the result.
 function observeDecision(){
+ // Reproduce the fast activation → preview path even on a slow CI runner.
+ toast('Đã kích hoạt · Chưa đọc màu')
  const frames=[]
  let start,initial
  const targets=['.meter .colorLimit','.meter .sealNotice','.meter [data-act=seal]']

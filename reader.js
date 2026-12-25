@@ -79,7 +79,7 @@ function readImage(file){
  if(file.size>16*1024*1024)return fail('Ảnh lớn hơn 16 MB.')
  const type=(file.type||'').toLowerCase()
  if(!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif|bmp)$/.test(type)&&
- !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('Freshleaf chưa mở được loại ảnh này.')
+ !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('DOPFRESH chưa mở được loại ảnh này.')
  const img=new Image(),url=URL.createObjectURL(file)
  revokePhoto=()=>URL.revokeObjectURL(url)
  img.onerror=()=>fail('Máy chưa mở được ảnh này.')
@@ -139,7 +139,7 @@ function editPhoto(canvas){
   zoom.fillStyle='#15382f';zoom.fillRect(0,0,168,168)
   zoom.drawImage(canvas,x+.5-span/2,y+.5-span/2,span,span,0,0,168,168)
   out.classList.toggle('invalid',!candidate)
-  out.innerHTML=result.error||dot(candidate)+'<b>'+hueFamily(candidate)+'</b> · '+candidate+' · Màu ước tính'
+  out.innerHTML=result.error||dot(candidate)+'<b>Màu ghi nhận: '+hueFamily(candidate)+'</b> · Từ ảnh bạn chọn'
   accept.disabled=!candidate
  }
  function move(e,now){
@@ -182,7 +182,7 @@ function takeColor(e){
  const canvas=$('#aim .sourcePhoto'),ring=$('#ring')
  $('#aim').classList.add('accepted')
  $('[data-act="takeColor"]').disabled=true
- $('#observed').textContent='✓ Đã chọn '+hueFamily(candidate)+' · '+candidate
+ $('#observed').textContent='✓ Đã chọn màu '+hueFamily(candidate)
  if(!lightMode()&&prefs.buzz&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(30)}catch{}
  timer=setTimeout(()=>{
   const box=canvas.getBoundingClientRect(),point=ring.getBoundingClientRect()

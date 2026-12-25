@@ -18,7 +18,7 @@ function updateMotionNote(){
  const note=$('#motionNote'),state=$('#buzzState')
  if(!note||!state)return
  state.textContent=!prefs.buzz?'Đang tắt':lightMode()?'Tạm tắt khi giảm hiệu ứng':'Đã bật (nếu máy hỗ trợ)'
- note.textContent=systemMotion.matches?'Máy đang bật giảm chuyển động. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':lightMode()?'Đã giảm hiệu ứng. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':prefs.level==='full'?'Đã bật hiệu ứng. Nếu máy bật giảm chuyển động, Freshleaf vẫn tôn trọng cài đặt đó.':'Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'
+ note.textContent=systemMotion.matches?'Máy đang bật giảm chuyển động. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':lightMode()?'Đã giảm hiệu ứng. Dấu tích và thông báo vẫn còn; máy sẽ không rung.':prefs.level==='full'?'Đã bật hiệu ứng. Nếu máy bật giảm chuyển động, DOPFRESH vẫn tôn trọng cài đặt đó.':'Chế độ tự động giảm hiệu ứng khi máy chạy chậm.'
 }
 applyMotion()
 if(systemMotion.addEventListener)systemMotion.addEventListener('change',applyMotion)
@@ -46,16 +46,16 @@ function currentTip(){
  if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Tìm mã bắt đầu bằng FL- dưới QR trên giấy thử. Sau FL- là 8 ký tự gồm chữ A–F và số 0–9. Nhập mã hoặc dùng camera. Mã đúng dạng chưa có nghĩa là đã được xác minh.']
  if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở tab khác. Đóng hướng dẫn và sao chép phần vừa nhập nếu muốn giữ lại.']
  if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm rồi chọn món. Có thể ghi thêm “thịt heo xay” để dễ tìm lại.']
- if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Sau khi lưu phiếu, bạn mới chuyển sang đọc màu.']
+ if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Chọn “Kích hoạt giấy thử” để gắn mã với món. Sau đó bạn mới đọc màu.']
  if($('#activateForm')||$('[data-act=activate]'))return ['Đây là phiếu mẫu','Bạn có thể dùng thông tin điền sẵn để thử. Món này chỉ nằm trong Tủ mẫu.']
  if($('article.empty'))return ['Không còn phiếu này?','Về Tủ của tôi để xem các phiếu còn lại. Nếu đã dùng giấy, hãy lấy giấy mới có mã khác cho lần thử sau.']
  if($('.emptyShelf'))return ['Thêm món đầu tiên','Có giấy thử? Chọn “Đọc giấy thử”. Nếu muốn làm quen trước, chọn “Xem tủ mẫu”.']
  if(index<0&&$('.inventory')){
   if($('#reset button'))return ['Chưa thấy món cần tìm?','Chọn “Xóa bộ lọc” để xem lại cả tủ. Nhóm, hạn trên bao bì và từ khóa được áp dụng cùng lúc. Các biểu đồ tính cả tủ; số giữa vòng tròn đổi khi xem một nhóm.']
   return personal?['Tủ của tôi','Chạm tên món để xem lại phiếu. Chọn “Đọc giấy thử” để mở phiếu bằng mã trên giấy hoặc “Xem tủ mẫu”.']:
-   ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Đọc giấy thử”. Nếu chưa có, chọn “Thử với mẫu” để tập đọc màu với ảnh có sẵn.']
+   ['Bạn có giấy thử chưa?','Nếu có giấy thử, chọn “Đọc giấy thử”. Nếu chưa có, chọn “Thử đọc giấy mẫu” để tập đọc màu với ảnh có sẵn.']
  }
- if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. Freshleaf sẽ không ghi màu khi bạn chưa chọn được.']
+ if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. DOPFRESH sẽ không ghi màu khi bạn chưa chọn được.']
  if(mode==='manual')return ['Tự chọn màu','Nhìn ô đổi màu trên giấy thử và chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
  if(personal&&mode==='result')return ['Màu này chưa lưu', (measurement?'Bạn đang xem màu từ điểm đã chọn trên ảnh. Có thể chọn lại vùng đo. ':'Đây là màu bạn tự chọn. Bạn có thể chọn lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
  if(personal&&mode==='saved'){
@@ -112,12 +112,12 @@ function help(opener,settings=false){
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Giữ bản nháp”. Mở phần “Đang nhập” trong Tủ của tôi trên tab này trước khi đóng tab. Nếu chưa lưu được bản nháp, tải lại trang có thể làm mất dữ liệu.']:
  $('.inventory')&&index<0?['Tìm lại món đã lưu ở đâu?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên bạn đặt, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
- ['Màu này nói lên điều gì?','Freshleaf đang kiểm chứng bảng màu. Màu giấy thử chưa cho biết thực phẩm còn tươi hay có an toàn để ăn không. Hãy xem riêng hạn trên bao bì.'],
+ ['Màu này nói lên điều gì?','DOPFRESH đang kiểm chứng bảng màu. Màu giấy thử chưa xác định món còn tươi hay có an toàn để ăn không. Hãy xem riêng hạn trên bao bì.'],
  ['Phiếu đã lưu nằm ở đâu?',personal?'Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.':'Phiếu mẫu nằm riêng tại “Tủ mẫu”. Mở tủ mẫu, tìm món hoặc mã mẫu để xem lại. Dữ liệu mẫu không vào Tủ của tôi.'],
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã mẫu.']
  ]
  pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">${settings?'Cài đặt':'Hướng dẫn'}</h2>${btn('cancel','Đóng','dismissGuide')}</div>
- ${settings?'':`<div class="guideFaq">${tourAllowed?'<div class="tourIntro"><div><strong>Lần đầu dùng Freshleaf?</strong><p>Làm quen qua 5 bước, không dùng camera và không lưu phiếu.</p></div><button type="button" class="mainbutton" data-tour-open>Khám phá từng bước '+nextIcon+'</button></div>':''}${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}</div><div class="guidedPractice" hidden></div>`}
+ ${settings?'':`<div class="guideFaq">${tourAllowed?'<div class="tourIntro"><div><strong>Lần đầu dùng DOPFRESH?</strong><p>Làm quen qua 5 bước, không dùng camera và không lưu phiếu.</p></div><button type="button" class="mainbutton" data-tour-open>Khám phá từng bước '+nextIcon+'</button></div>':''}${tips.map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')}</div><div class="guidedPractice" hidden></div>`}
  ${settings?`<fieldset><legend>Chuyển động và rung</legend>
  <label class="preference">Hiệu ứng chuyển động<select id="motion"><option value="auto">Tự động</option><option value="lite">Giảm hiệu ứng</option><option value="full">Bật hiệu ứng</option></select></label>
  <label class="preference"><span>Rung khi đọc màu<small id="buzzState"></small></span><input type="checkbox" id="buzz" ${prefs.buzz?'checked':''}></label><small id="motionNote" role="status"></small></fieldset>` : ''}</div>`)
@@ -141,10 +141,10 @@ function installPractice(guide){
  const photoStage=(kind,label)=>'<div class="practicePhoto"><img src="'+photo+'" width="1254" height="1254" alt="Ảnh mẫu: mã QR cạnh ô màu tím trên khay cá hồi"><button type="button" class="practiceTarget '+kind+'" hidden data-practice="next" aria-label="'+label+'"></button><div class="practicePhotoLoad" role="status">Đang mở ảnh mẫu…</div><div class="practicePhotoFail" hidden><p>Chưa mở được ảnh mẫu. Bạn có thể đọc tiếp hướng dẫn.</p><button class="mainbutton" type="button" data-practice="next">Tiếp tục</button></div></div>'
  const stages=[
   {title:'Bắt đầu từ tủ',copy:'Tủ của tôi là nơi xem lại những món đã lưu. Có giấy thử? Chọn “Đọc giấy thử” để mở phiếu bằng mã QR hoặc nhập mã.',visual:'<div class="practiceDish"><img src="assets/dish-salmon.webp" alt="Cá hồi phi lê"><div><small>Ví dụ trong tủ</small><strong>Cá hồi phi lê</strong><span>Mở phiếu bằng mã trên giấy</span></div></div>',next:'Tiếp: mở đúng phiếu'},
-  {title:'Quét mã để mở đúng phiếu',copy:'Mỗi giấy thử có một mã QR. Quét mã để mở phiếu, chưa phải đọc màu. Chạm khung mã trong ảnh để tập.',visual:photoStage('practiceQR','Tập chạm vào mã QR trên ảnh mẫu')},
+  {title:'Quét mã để mở đúng phiếu',copy:'Mỗi giấy thử có một mã QR. Quét mã để mở phiếu. Kích hoạt để gắn mã với món trước khi đọc màu. Chạm khung mã trong ảnh để tập.',visual:photoStage('practiceQR','Tập chạm vào mã QR trên ảnh mẫu')},
   {title:'Đọc ô đổi màu',copy:'Khi đến lúc đọc theo hướng dẫn trên giấy, chụp rõ ô đổi màu. Tập chạm vào ô tím trên ảnh.',visual:photoStage('practiceColor','Tập chạm vào ô tím trên ảnh mẫu')},
-  {title:'Xem màu ghi nhận',copy:'Ví dụ màu tím, không phải phép đo của bạn. Màu chưa cho biết món còn tươi hay an toàn. Phiếu mẫu có thêm mục “Dữ liệu mô phỏng · Chưa hiệu chuẩn”.',visual:'<div class="practiceResult"><div class="practiceObservation"><i style="background:'+tones[1]+'"></i><div><small>Ví dụ từ ảnh mẫu</small><strong>'+names[1]+'</strong></div></div>'+palette(1).replace('Hiện tại','Màu ví dụ')+'</div>',next:'Tiếp: xem lại trong tủ'},
-  {title:'Xem lại món của bạn',copy:'Sau khi đọc màu, chọn “Lưu vào tủ mẫu” hay “Lưu vào tủ của tôi” tùy phiếu. Muốn tập lưu? Kết thúc, mở Tủ mẫu rồi chọn “Thử với mẫu”.',visual:'<div class="practiceDone"><span aria-hidden="true">'+checkmark+'</span><div><strong>Đã làm quen!</strong><small>Không có phiếu nào được lưu trong bài hướng dẫn này.</small></div></div>',next:'Kết thúc'}
+  {title:'Xem màu ghi nhận',copy:'Ví dụ màu tím, không phải phép đo của bạn. Màu chưa cho biết món còn tươi hay an toàn. “Phân tích chất lượng” chỉ có ở phiếu mẫu, dùng dữ liệu mô phỏng chưa hiệu chuẩn.',visual:'<div class="practiceResult"><div class="practiceObservation"><i style="background:'+tones[1]+'"></i><div><small>Ví dụ từ ảnh mẫu</small><strong>'+names[1]+'</strong></div></div>'+palette(1).replace('Hiện tại','Màu ví dụ')+'</div>',next:'Tiếp: xem lại trong tủ'},
+  {title:'Xem lại món của bạn',copy:'Sau khi đọc màu, chọn “Lưu vào tủ mẫu” hay “Lưu vào tủ của tôi” tùy phiếu. Muốn tập lưu? Kết thúc, mở Tủ mẫu rồi chọn “Thử đọc giấy mẫu”.',visual:'<div class="practiceDone"><span aria-hidden="true">'+checkmark+'</span><div><strong>Đã làm quen!</strong><small>Không có phiếu nào được lưu trong bài hướng dẫn này.</small></div></div>',next:'Kết thúc'}
  ]
  // On short/zoomed screens keep the next step's instructions in view.
  // If its action is clipped, focus the heading; Tab reveals the action
