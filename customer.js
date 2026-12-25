@@ -331,10 +331,10 @@ function remainingStorage(p,now=dayNow()){
  if(!from||!to||p.storage!==0||!validDay(p.bought))return {value:'Xem cách bảo quản',note:'Mốc còn lại cần loại thực phẩm cụ thể, ngày mua và bảo quản ngăn mát liên tục.',source:false}
  const age=(now-Date.parse(p.bought))/dayms
  if(!Number.isInteger(age)||age<0||(validDay(p.exp)&&p.exp<p.bought))return {value:'Xem lại ngày mua',note:'Ngày mua cần đúng để tính thời gian bảo quản.',source:false}
- const high=Math.min(Math.max(0,to-age),expiry===null?Infinity:expiry),low=Math.min(Math.max(0,from-age),high)
+ const seafood=row[2]===1,high=Math.min(Math.max(0,to-age),expiry===null?Infinity:expiry),low=Math.min(Math.max(0,(seafood?to:from)-age),high)
  const note=(low===0&&high>0?'Đã tới đầu khoảng khuyến nghị. ':'')+'Tính theo ngày mua, nếu giữ lạnh liên tục ở 4°C trở xuống. Không vượt hạn trên bao bì.'
  if(high===0)return {value:age>to?'Đã qua mốc bảo quản':'Đến mốc bảo quản',note:'Không dựa vào màu để kéo dài thời gian bảo quản. '+note,source:true}
- return {value:'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true}
+ return {value:seafood?'Mốc tối đa: '+high+' ngày':low===0?'Đến mốc sớm · tối đa '+high+' ngày':'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true}
 }
 function remainingCard(p){
  const e=remainingStorage(p),sea=p.groupId==='seafood'
@@ -344,14 +344,14 @@ function remainingCard(p){
 // Three fixed hypothetical time outputs for a contest demonstration only.
 // They never run for a personal record or affect safety, real dates, or storage.
 function exampleForecast(k){
- return k===1?{value:'Còn 2 ngày',next:'Hệ thống tiếp tục theo dõi.'}:k===2?{value:'Còn 1 ngày',next:'Hệ thống nhắc kiểm tra sớm hơn.'}:{value:'Đến mốc kiểm tra',next:'Hệ thống ưu tiên nhắc kiểm tra ngay.'}
+ return k===1?{value:'2 ngày',next:'Hệ thống tiếp tục theo dõi.'}:k===2?{value:'1 ngày',next:'Hệ thống nhắc kiểm tra sớm hơn.'}:{value:'Đến mốc kiểm tra',next:'Hệ thống ưu tiên nhắc kiểm tra ngay.'}
 }
 function sampleSignals(v){
  const forecast=exampleForecast(v.swatch)
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
  <strong>Kịch bản minh họa</strong>
- <div class="exampleForecast"><small>Thời gian sử dụng dự kiến</small><b class="exampleTime">${forecast.value}</b><p>${forecast.next} Mốc minh họa, không áp dụng cho món thật.</p></div>
+ <div class="exampleForecast"><small>Thời gian còn lại dự kiến</small><b class="exampleTime">${forecast.value}</b><p>${forecast.next} Mốc minh họa, không áp dụng cho món thật.</p></div>
  <p>Xem màu giấy thử thay đổi qua các thời điểm.</p>
  <h4>Giấy thử đổi màu thế nào?</h4>
  <p>Mỗi cột là một giấy thử riêng trong ví dụ.</p>
