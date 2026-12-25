@@ -279,7 +279,7 @@ const photoView=colorView('personal',{manual:false,hex:measurement},true,!!activ
 ok(photoView.roiMode==='user_selected'&&photoView.quality==='passed_image_checks'&&photoView.swatch<0,'live measured photo only')
 ok($('.sealNotice').offsetHeight>0&&$('.sealNotice').nextElementSibling===$('[data-act=seal]'),'irreversible notice outside details')
 ok($('.resultcard').textContent.includes('Tím')&&$('.comparison').textContent.includes('Màu ô bạn chọn trong ảnh')&&$('.active16 .colorLimit').textContent.includes('an toàn'),'photo label')
-await checkGuide('điểm đã chọn')
+await checkGuide('ô bạn chọn')
  history.forward();await sleep(180)
  ok(mode==='result'&&measurement==='#AB70AC'&&activePhoto===node&&$('.chosenPhoto canvas')===node,'unsaved photo result survives Forward')
  history.back();await sleep(180)
