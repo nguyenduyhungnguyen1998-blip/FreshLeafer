@@ -596,3 +596,24 @@ header>svg{width:166px}
  #paper .mainbutton{margin-top:2px}
  #paper #problem:empty{margin:0}
 }
+
+/* A compact, interactive color comparison, below the existing decision controls. */
+.signalPanel{margin:14px 0;padding:14px;background:#f4f7f1;border:1px solid #d9e6d9;border-radius:16px;color:#214c40}
+.signalHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.signalHeading small{font-size:12px;color:#426657}.signalHeading h3{font:700 19px/1.25 Lora,serif;margin:2px 0}
+.signalPill{font-size:12px;font-weight:700;color:#0b6656;background:#e0eee4;border-radius:12px;padding:5px 9px;white-space:nowrap}
+.meter .signalPanel p{font-size:13px;line-height:1.42;margin:0;overflow-wrap:anywhere}
+.signalPair{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;text-align:center;gap:5px;margin:12px 0 8px}
+.signalPair>div{display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}
+.signalSwatch{display:block;width:100%;height:43px;border-radius:9px;box-shadow:inset 0 0 0 1px #123c3028}
+.signalInitial{background:repeating-linear-gradient(135deg,#ecf0eb 0,#ecf0eb 6px,#fff 6px,#fff 12px)}
+.signalPair small{font-size:12px;color:#426657}.signalPair b{font-size:13px;overflow-wrap:anywhere}.signalArrow{color:#527467;font-weight:700}
+.signalChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.meter .signalChoices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:white;border:1px solid #cbded0;border-radius:10px;font-family:inherit;font-size:12px;line-height:1.2;color:#214c40;padding:5px 3px;margin:0;min-width:0;overflow-wrap:anywhere;min-height:48px;cursor:pointer}
+.signalChoices button span{display:block;width:20px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #123c3020}
+.signalChoices button[aria-pressed=true]{border:2px solid #0b6656;background:#e4f2e8;padding:4px 2px}
+.signalChoices button:focus-visible{outline:3px solid #0b6656;outline-offset:2px}
+.signalOutcome{margin:10px 0 8px;padding:10px;background:white;border-radius:10px;border-left:3px solid #719889;min-height:62px}
+.signalOutcome strong{display:block;font-size:15px;line-height:1.3;margin-bottom:4px;color:#134d37}
+.signalOutcome[data-kind=changed]{border-left-color:#c08a4b}.signalPanel .signalLimit{color:#4b6559;font-size:12px!important}
+@media(max-width:360px){.signalPanel{padding:11px}.signalHeading h3{font-size:18px}.signalChoices button{font-size:11px!important}}
