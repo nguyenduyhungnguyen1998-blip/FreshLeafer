@@ -77,8 +77,8 @@ function pop(html){
  overlay.querySelector('button:not(:disabled)').focus({preventScroll:true})
 }
 function examples(){
- const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Mở phiếu mẫu đã lưu':'Thử từ đầu',added?'Mở lại đúng gói FL-07':'Tập điền phiếu cho mã FL-07'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
- pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Mô phỏng · 23/12/2026</div><h2>Trải nghiệm mã QR mẫu</h2><p class="muted">Chọn một tình huống để thử. Dữ liệu mẫu được lưu riêng với tủ của bạn.</p>${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}${btn('customer','Chuyển sang đọc giấy thử thật','textbtn realExit')}</div>`)
+ const list=[['FL-01','Cá hồi phi lê','Xem phiếu thử có sẵn'],['FL-07',added?'Mở phiếu mẫu đã lưu':'Thử từ đầu',added?'Xem lại món bạn đã thêm':'Điền thông tin và đọc giấy thử'],['FL-03','Gói đã quá hạn','Xem cách hiển thị cảnh báo'],['loi','Mã QR không hợp lệ','Xem cách nhập lại mã']]
+ pop(`<div class="popup enter" role="dialog" aria-modal="true" aria-label="Thử các mã QR"><div class="cap">Tủ mẫu · 23/12/2026</div><h2>Thử với một món ăn</h2><p class="muted">Chọn món hoặc tình huống bạn muốn thử. Kết quả sẽ nằm riêng trong Tủ mẫu.</p>${list.map(([key,n,d])=>btn('link:'+key,'<span>'+n+'<small>'+d+'</small></span>'+nextIcon,'case')).join('')}${btn('cancel','Quay lại','textbtn')}${added||Object.keys(personal?demoSnapshot.labels:labels).length||Object.keys(personal?demoSnapshot.readings:readings).length?btn('askreset','Đặt lại dữ liệu mẫu','textbtn'):''}${btn('customer','Tôi có giấy thử riêng','textbtn realExit')}</div>`)
 }
 // Reserve the actual square image before it loads. A missing image never gives a simulated reading.
 function sampleFrame(failed=false){
@@ -101,7 +101,7 @@ function watchSampleFrame(){
  set(img.complete?(img.naturalWidth?'ready':'error'):'loading')
 }
 function openScan(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Tập đọc ô màu"><h2 aria-live="polite">Ô màu nằm cạnh mã QR</h2>${sampleFrame()}<p>Mô phỏng · Không mở camera</p>${btn('match','Đọc màu trên ảnh mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Tập đọc ô màu"><h2 aria-live="polite">Ô màu nằm cạnh mã QR</h2>${sampleFrame()}<p>Ảnh mẫu có sẵn</p>${btn('match','Đọc màu trên ảnh mẫu','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
  watchSampleFrame();monitorFrames()
 }
 function glare(){
@@ -155,11 +155,11 @@ function result(k,source){
 function actionArea(i){
  if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
- if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Trải nghiệm mẫu')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử mẫu.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
+ if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Phiếu mẫu')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử mẫu.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu thử mẫu')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử mẫu')+'</h2>'+
- (i===0?'<p class="muted">Bạn sẽ tập đọc màu trên ảnh có sẵn.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
+ (i===0?'<p class="muted">Hãy thử đọc màu trên ảnh bên dưới.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
  (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
 }
 function paint(){

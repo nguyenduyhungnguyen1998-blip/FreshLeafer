@@ -1,6 +1,6 @@
 // Only loaded by the runner on an isolated loopback origin. No production keys are touched.
 const cases=[true,false,undefined,null,'false',1]
-const legacyLabels=['Bạn tự chọn','Từ ảnh bạn chọn','Chưa ghi nguồn màu']
+const legacyLabels=['Bạn tự chọn','Từ ảnh bạn chọn','Chưa rõ cách đọc màu']
 const sampleLog={0:{hue:1,extra:'retain'},1:{hue:2,source:'Ảnh mẫu'},2:{hue:3,source:'Tự đối chiếu'},3:{hue:1,source:'khác'}}
 function fixture(n){
  return {version:2,code:'FL-8C01000'+n,type:0,kind:1,foodId:'pork.cut',groupId:'meat',description:'Món ăn cho gia đình '.repeat(3).slice(0,60),
@@ -29,7 +29,7 @@ async function checkColors(){
  }
  const example=[]
  const original=localStorage.getItem(KEY)
- for(const [i,label] of ['Chưa ghi nguồn màu','Màu mô phỏng','Bạn tự chọn','Chưa ghi nguồn màu'].entries()){
+ for(const [i,label] of ['Chưa rõ cách đọc màu','Màu minh họa','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
   example.push(checkSampleSignals())
@@ -45,7 +45,7 @@ async function checkColors(){
  feedback.length=0
  go('tu');go('FL-01')
  check($('.sourceLabel').innerText==='Bạn tự chọn'&&$('[data-act=scan]')&&!feedback.length,'saved sample replay available, no auto animation')
- go('tu');check($('#rows').textContent.includes('Chưa ghi nguồn màu'),'sample shelf')
+ go('tu');check($('#rows').textContent.includes('Chưa rõ cách đọc màu'),'sample shelf')
  for(let i=0;i<cases.length;i++){
   const p=fixture(i),label=legacyLabels[Math.min(i,2)],key=prefix+p.code
   const raw=()=>localStorage.getItem(key)
@@ -154,14 +154,14 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn|Kịch bản minh họa · Chưa kiểm chứng/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
  const box=document.querySelector('.meter .sampleSignals')
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
-  box.querySelector('strong').textContent!=='Kịch bản mô phỏng · Chưa hiệu chuẩn'||
+  box.querySelector('strong').textContent!=='Kịch bản minh họa · Chưa kiểm chứng'||
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
   box.querySelector('p').textContent!=='Theo dõi diễn biến tín hiệu màu theo thời gian.'||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
