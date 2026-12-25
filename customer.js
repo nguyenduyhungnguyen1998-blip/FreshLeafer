@@ -151,7 +151,7 @@ function landing(){
  <form id="codeInput"><label>Nhập mã trên giấy<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Mã in dưới QR" aria-describedby="serialExample problem"></label>
  <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
  <p class="shortnote">Phiếu lưu trên trình duyệt này. DOPFRESH chưa xác minh nơi cấp mã.</p></article></div>
- <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy cho một lần thử</h1><p>Quét mã QR để mở phiếu. Kích hoạt để gắn giấy với món của bạn. Khi đến lúc đọc, hãy chụp ô đổi màu.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
+ <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy cho một lần thử</h1><p>Quét QR trên giấy thử, chọn món rồi kích hoạt. Khi đến lúc đọc, chụp ô đổi màu.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
  <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Thử đọc ô màu trên khay cá hồi hoặc tập điền phiếu và tự chọn màu.</p>${btn('quickScan','Thử đọc giấy mẫu','outline')}${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Thử từ đầu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ mẫu','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
  serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
@@ -172,7 +172,7 @@ function register(){
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Chưa kích hoạt</span></div><div class="flow">
  <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Minh họa</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp · Mã chưa xác thực':'Mã chưa xác thực · Tủ của tôi'}</p></div></div></div>
- <article class="surface form"><div class="cap">Kích hoạt giấy thử</div><h2>Gắn mã giấy này với món của bạn</h2>
+ <article class="surface form"><div class="cap">Kích hoạt giấy thử</div><h2>Bạn muốn kiểm tra món gì?</h2>
  <form id="paper" novalidate>
  <div class="double foodPair"><label>Nhóm thực phẩm<select id="foodGroup">${namedOptions(groupIds.map((id,k)=>[id,groupNames[k]]))}</select></label>
  <label>Loại thực phẩm<select id="which"></select></label></div>
@@ -232,7 +232,7 @@ function register(){
 }
 function review(p){
  const entries=[['Thực phẩm',groupNames[catalog[p.type][2]]+' · '+catalog[p.type][0]],...(p.description?[['Mô tả',p.description]]:[]),['Ngày mua',dayText(p.bought)],['Nơi mua',originLabel(p)],['Bảo quản',conditions[p.storage]],['Khối lượng',p.weight?p.weight+' g':'Chưa ghi'],['Hạn trên bao bì',dayText(p.exp)]]
- main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa kích hoạt · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Kích hoạt để gắn mã với món và lưu phiếu vào tủ. Bạn có thể mở lại mã để đọc màu sau.</p>${btn('bind','Kích hoạt giấy thử')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
+ main.innerHTML=`<div class="wrap"><article class="surface review confirm52"><div class="cap">${p.code} · Chưa kích hoạt · Chưa đọc màu</div><h2>Kiểm tra lại thông tin</h2><dl>${entries.map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl><p class="note">Kích hoạt để lưu giấy thử với món này. Khi cần đọc màu, bạn chỉ việc quét lại mã.</p>${btn('bind','Kích hoạt giấy thử')}${btn('change','Sửa thông tin','textbtn')}${btn('cancelForm','Hủy nhập','textbtn')}</article></div>`
  window.scrollTo(0,0)
 }
 function packageCard(i){
@@ -249,18 +249,18 @@ function storageCard(i){
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  let note=p.storage===1?'Đông liên tục nên mốc dành cho ngăn mát không áp dụng ở đây.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
- if(!to)note='DOPFRESH chưa có mốc bảo quản tham khảo cho loại này.'
- else if(p.storage===0&&past===null)note='Chưa ghi ngày mua nên chưa thể so với mốc bảo quản.'
+ if(!to)note='Hãy xem hướng dẫn bảo quản trên bao bì của món này.'
+ else if(p.storage===0&&past===null)note='Chưa có ngày mua để tính thời gian đã bảo quản.'
  else if(p.storage===0){
-  const span=sea?'FDA khuyến nghị dùng trong vòng 2 ngày sau mua nếu giữ liên tục ở ngăn mát ≤ 4°C.':'Mốc tham khảo tại ≤ 4°C cho '+foods[i][0].toLowerCase()+' sống là '+from+'–'+to+' ngày.'
-  note=span+' '+(past>to?'Đã vượt mốc bảo quản tham khảo. Hãy kiểm tra điều kiện bảo quản thực tế.':past>=to?'Đã đến mốc bảo quản tham khảo nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Hạn dùng xem riêng trên bao bì.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
+  const span=sea?'FDA khuyến nghị dùng trong vòng 2 ngày sau mua nếu giữ liên tục ở ngăn mát ≤ 4°C.':'Bảo quản ở 4°C trở xuống, '+foods[i][0].toLowerCase()+' sống nên dùng trong '+from+'–'+to+' ngày.'
+  note=span+' '+(past>to?'Đã qua thời gian bảo quản khuyến nghị. Hãy kiểm tra điều kiện bảo quản thực tế.':past>=to?'Đã đến mốc bảo quản khuyến nghị nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Hạn dùng xem riêng trên bao bì.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
  }
  const next=d!==null&&d<=0?'Kiểm tra lại hạn in trên bao bì và hướng dẫn của nhà sản xuất.':d===null?'Xem hạn trên nhãn nếu còn bao bì.':p.storage===4?'Kiểm tra lại cách bảo quản trên nhãn.':'Đối chiếu nhiệt độ bảo quản với hướng dẫn trên nhãn.'
  return `<article class="surface storage"><h2>Theo dõi &amp; bảo quản</h2><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
  ${d===null?'':past===null?'<small>Hạn '+date(d)+'</small>':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
 
  <div class="careInfo"><b>${cold(i)}</b> · ${past===null?'Chưa ghi ngày mua':'Mua ngày '+dayText(p.bought)}</div>
- <div class="note"><b>Mốc tham khảo</b><br>${note}${reference?'<div class="reference52">'+reference+'</div>':''}</div>
+ <div class="note"><b>Thời gian bảo quản khuyến nghị</b><br>${note}${reference?'<div class="reference52">'+reference+'</div>':''}</div>
  <p class="careNext"><b>Việc nên làm</b> · ${next}</p>${personalDetails(i)}</article>`
 }
 // Only interpret explicit provenance. The view and current selection never enter storage.
@@ -270,7 +270,7 @@ function colorView(context,r,live=false,checked=false){
   r.manual===true?'manual':r.manual===false?'photo':'unknown'
  const hex=sample?tones[r.hue]:r.hex
  const swatch=sample?r.hue:source==='manual'?tones.indexOf(hex.toLowerCase()):-1
- const label={simulated:'Màu mô phỏng',manual:'Bạn tự chọn',photo:'Từ ảnh bạn chọn',unknown:'Chưa ghi nguồn màu'}[source]
+ const label={simulated:'Màu minh họa',manual:'Bạn tự chọn',photo:'Từ ảnh bạn chọn',unknown:'Chưa rõ cách đọc màu'}[source]
  const measured=live&&source==='photo'&&checked
  return {context,source,label,hex:hex.toUpperCase(),name:swatch>0?names[swatch]:hueFamily(hex),swatch,
   roiMode:measured?'user_selected':source==='photo'||source==='unknown'?'unknown':'not_applicable',
@@ -290,7 +290,7 @@ function sampleSource(i){
 function sampleSignals(){
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
- <strong>Kịch bản mô phỏng · Chưa hiệu chuẩn</strong>
+ <strong>Kịch bản minh họa · Chưa kiểm chứng</strong>
  <p>Theo dõi diễn biến tín hiệu màu theo thời gian.</p>
  <h4>Mức đổi màu của giấy thử</h4>
  <p>Ba giấy thử độc lập, mỗi giấy đọc một lần.</p>
@@ -299,7 +299,7 @@ function sampleSignals(){
  </ul>
  <p>Nhiệt độ bảo quản và loại thực phẩm là hai yếu tố cần xem xét khi đối chiếu tín hiệu đổi màu.</p>
  <h4>Mốc kiểm tra dự kiến</h4>
- <p>Khi nhiệt độ tủ cao hơn, mốc nhắc kiểm tra trong kịch bản chuyển từ 48 giờ xuống 24 giờ. Hạn dùng được theo dõi riêng theo bao bì.</p>
+ <p>Trong ví dụ này, tủ kém lạnh hơn sẽ nhắc kiểm tra sớm hơn (24 giờ thay vì 48 giờ). Hạn dùng xem trên bao bì.</p>
  <h4>Việc nên làm</h4>
  <p>Kiểm tra nhiệt độ tủ và xem hướng dẫn bảo quản trên nhãn.</p>
  </aside>`
@@ -313,13 +313,13 @@ function resultPanel(i,r,saved){
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
   '<p>DOPFRESH chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
-  '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Màu đối chiếu · Chưa hiệu chuẩn')+'</div>'+palette(v.swatch):
+  '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
  const practice=sample&&saved&&mode==='start'
  const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
  const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
-  saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chỉnh vùng hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
+  saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chọn lại ô màu hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
  <div class="meterContext">${context}${sample?' · '+short(i)+' · Mốc mẫu: 23/12':''}</div>
  ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
@@ -345,12 +345,12 @@ function timing(p){
  if(!limit||!p.bought)return ''
  const age=-offset(p.bought)
  if(p.storage!==0)return 'Không áp dụng mốc ngăn mát'
- return (age>limit?'Đã vượt mốc bảo quản tham khảo':age===limit?'Đã đến mốc bảo quản tham khảo':'Chưa vượt mốc tham khảo')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
+ return (age>limit?'Đã qua thời gian bảo quản khuyến nghị':age===limit?'Đã đến mốc bảo quản khuyến nghị':'Chưa đến mốc bảo quản khuyến nghị')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
 }
 function readingCard(i){
  const p=packages[i],saved=p.result
  if(saved||mode==='result')return resultPanel(i,saved||{hex:measurement||tones[selected],manual:!measurement},!!saved)
- return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Chờ đúng lúc ghi trên giấy thử. Chụp rõ ô màu, tránh chỗ lóa.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh được đọc trên máy, không lưu vào phiếu.</p>`
+ return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">DOPFRESH chỉ lưu màu, không lưu ảnh của bạn.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
