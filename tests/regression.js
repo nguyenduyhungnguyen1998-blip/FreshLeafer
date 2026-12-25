@@ -2,6 +2,7 @@ const click=a=>{let b=(overlay.firstChild||panel.firstChild||document).querySele
 let assertions=0,failures=0
 function ok(x,t){assertions++;if(!x){console.error('FAIL '+t);failures++}}
 function fit(t){ok(document.body.scrollWidth<=innerWidth&&(!$('.detail16')||$('.detail16').clientWidth>=$('.detail16').scrollWidth)&&(!$('table')||$('table').offsetWidth<=$('.inventory').clientWidth+1),t+' width')}
+function naturalCopy(t){ok(!/mẫu/i.test(document.body.innerText)&&![...document.querySelectorAll('[aria-label],img[alt]')].some(el=>/mẫu/i.test((el.getAttribute('aria-label')||'')+' '+(el.getAttribute('alt')||''))),'no old wording '+t)}
 async function sampleReady(){
  for(let i=0;i<120&&$('.sheet .frame')?.dataset.image==='loading';i++)await sleep(25)
  ok($('.sheet .frame')?.dataset.image==='ready'&&!$('[data-act=match]')?.disabled,'sample image decoded before capture')
@@ -14,7 +15,7 @@ async function checkGuide(text,close='cancel'){
  opener.click()
  const guide=$('.guide')
  ok(guide?.querySelector('details[open]')?.textContent.includes(text),'relevant guide '+text)
- ok(guide.contains(document.activeElement)&&guide.scrollWidth<=guide.clientWidth,'focus and fit '+text)
+ ok(guide.contains(document.activeElement)&&guide.scrollWidth<=guide.clientWidth,'focus and fit '+text);naturalCopy('help')
  if(close==='back')history.back()
  else if(close==='escape')document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
  else click('cancel')
@@ -27,7 +28,7 @@ await document.fonts.ready;
 prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
 Element.prototype.animate=function(frames,options){calls.push([this,options,frames,this.getBoundingClientRect()]);return animate.call(this,frames,options)}
 ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
-fit('cold dashboard')
+fit('cold dashboard');naturalCopy('shelf')
 ok($('header .help').textContent==='Hướng dẫn'&&!$('#q').getAttribute('aria-label').includes('nơi mua'),'sample search scope')
 await checkGuide('Bạn có giấy thử')
 for(const id of ['header .help','#q','#type','#expiry','[data-act=customer]','[data-act=quickScan]']){
@@ -44,15 +45,15 @@ click('g1');ok(all('[data-item]').length===2,'cold donut');click('reset')
 click('shelf');ok(state()==='my'&&$('.emptyShelf')&&!$('#codeInput')&&foods.length===0,'empty personal dashboard')
 fit('empty personal')
 await checkGuide('Thêm món đầu tiên','escape')
-ok($('.dashActions [data-act=demoShelf]').textContent==='Xem tủ mẫu'&&all('[data-act=demoShelf]').length===1,'two routes on empty shelf')
+ok($('.dashActions [data-act=demoShelf]').textContent==='Xem tủ trải nghiệm'&&all('[data-act=demoShelf]').length===1,'two routes on empty shelf')
 ok(!main.innerHTML.includes('NaN'),'empty math')
 click('customer');ok(state()==='home'&&$('#serial'),'add')
 click('shelf');ok(!!$('.emptyShelf')&&!$('#serial'),'shelf exits landing')
 click('demoShelf');ok(!!$('.inventory')&&foods.length===6,'restore demo')
-click('quickScan');ok($('.frame .beam')&&index===0,'quick scan starts');click('cancel');ok(state()==='tu'&&!!$('.inventory'),'quick cancel returns');go('FL-01')
+click('quickScan');ok($('.frame .beam')&&index===0,'quick scan starts');naturalCopy('reader');click('cancel');ok(state()==='tu'&&!!$('.inventory'),'quick cancel returns');go('FL-01')
 click('help');ok(all('.guide details').length===5,'guide')
 const savedHelp=all('.guide details').find(d=>d.querySelector('summary').textContent==='Phiếu đã lưu nằm ở đâu?')
-ok(savedHelp.textContent.includes('Tủ mẫu')&&savedHelp.textContent.includes('không vào Tủ của tôi'),'sample guide destination')
+ok(savedHelp.textContent.includes('Tủ trải nghiệm')&&savedHelp.textContent.includes('không vào Tủ của tôi'),'sample guide destination')
 ok(!$('#motion'),'settings separate from help')
 click('cancel');await sleep(150);click('settings')
 ok(!$('.guide details')&&!!$('#motion'),'settings only')
@@ -71,13 +72,13 @@ ok(has('.comparison .on',250)!==quiet,'highlight motion')
 ok(has('.resultcard i',340)!==quiet,'chip motion')
 ok(!document.body.classList.contains('inflight'),'cleanup')
 ok(all('.comparison .sample').length===3&&$('.comparison .on').textContent.includes('Tím'),'palette')
-;ok(mode==='result'&&selected===1&&via==='Ảnh mẫu','scan');fit('result')
+;ok(mode==='result'&&selected===1&&via==='Ảnh mẫu','scan');fit('result');naturalCopy('result')
 ok(!$('.colorFacts').open&&$('.resultcard i').offsetWidth>=72&&$('.comparison .on').offsetHeight>0&&$('.sourceLabel').innerText==='Màu minh họa','visible sample targets')
 const compareLayout=$('.signalPanel'),rr=compareLayout.getBoundingClientRect(),children=[...compareLayout.children],buttons=[...compareLayout.querySelectorAll('[data-reference]')]
 ok(getComputedStyle(compareLayout).display==='block'&&children.every((el,i)=>{const r=el.getBoundingClientRect();return r.left>=rr.left-.5&&r.right<=rr.right+.5&&(!i||r.top>=children[i-1].getBoundingClientRect().bottom-.5)&&el.scrollWidth<=el.clientWidth+1})&&buttons.every((el,i)=>{const r=el.getBoundingClientRect();return r.height>=48&&r.width>=50&&(!i||r.left>=buttons[i-1].getBoundingClientRect().right-.5)&&el.scrollWidth<=el.clientWidth+1}),'signal mobile layout no horizontal sibling overlap')
 ok($('.sampleSignals .exampleForecast .exampleTime').offsetHeight>0&&$('.sampleSignals').getBoundingClientRect().bottom<=rr.top+.5,'sample forecast before color comparison')
 click('record');ok(foods[0][3]===1,'saved')
-ok($('.meterContext').innerText.includes('Phiếu mẫu')&&$('.sourceLabel').innerText==='Màu minh họa'&&has('.saveState',200)!==quiet,'sample save feedback')
+ok($('.meterContext').innerText.includes('Phiếu trải nghiệm')&&$('.sourceLabel').innerText==='Màu minh họa'&&has('.saveState',200)!==quiet,'sample save feedback')
 click('metadata');$('#meta-title').value='Bữa tối';$('#meta-slot').value='Kệ trên';$('#meta-source').value='Chợ A';click('applyMeta')
 ok($('.meta').textContent.includes('Chợ A')&&$('.meta').textContent.includes('Kệ trên'),'metadata')
 click('view');fit('shelf');$('#q').value='bua toi';$('#q').dispatchEvent(new Event('input'));ok(all('[data-item]').length===1,'alias');click('reset');ok(all('[data-item]').length===6,'6 items')
@@ -112,7 +113,7 @@ go('home');fit('home')
 ok($('#serial').value===''&&$('#serialExample').textContent.includes('Ví dụ:'),'real placeholder distinct from example')
 $('#codeInput').requestSubmit();ok($('#problem').textContent.includes('chưa nhập')&&$('#serial').getAttribute('aria-invalid')==='true','empty code separate')
 for(const sample of ['FL-01','https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07']){
- $('#serial').value=sample;$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('mã mẫu')&&state()==='home'&&!$('#paper')&&!parseLabel(sample),'sample code cannot register real')
+ $('#serial').value=sample;$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('mã thực hành')&&state()==='home'&&!$('#paper')&&!parseLabel(sample),'sample code cannot register real')
 }
 ok(!sampleLabel('https://invalid.example/#FL-07')&&!sampleLabel('https://nguyenduyhungnguyen1998-blip.github.io/other/#FL-07'),'foreign sample link rejected')
 $('#serial').value='bad';$('#codeInput').requestSubmit()
@@ -335,7 +336,7 @@ click('link:FL-FF001122');ok($('#place').value==='Chợ Cũ'&&!$('#buy').value,'
 editInput('place','Chợ Mới');click('leaveForm');click('dropDraft')
 ok(!drafts['FL-FF001122']&&!$('.draftBox'),'explicit discard')
 go('tu')
-ok($('[data-act=quickScan]').textContent==='Thử đọc giấy mẫu'&&$('[data-act=customer]').textContent==='Đọc giấy thử','two distinct paths')
+ok($('[data-act=quickScan]').textContent==='Thử đọc màu'&&$('[data-act=customer]').textContent==='Đọc giấy thử','two distinct paths')
 go('FL-AA010001')
 foodChoice('seafood',7)
 editInput('description','Tôm sú bóc vỏ');editInput('placeKind','market');editInput('place','Chợ Đông')
@@ -392,7 +393,7 @@ for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[
 }
 click('seal')
 ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
-go('tu');ok($('.deadlineScope').textContent==='Mốc mẫu: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
+go('tu');ok($('.deadlineScope').textContent==='Ngày minh họa: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
 $('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
 await checkGuide('Xóa bộ lọc','back')

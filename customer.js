@@ -142,7 +142,7 @@ function customerRoute(r,was){
  index=i;if(packages[i].result)mode='saved';paint();return true
 }
 function landing(){
- main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Xem tủ mẫu':'Quay lại'),'back')}<span>Đọc giấy thử</span></div>
+ main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Xem tủ trải nghiệm':'Quay lại'),'back')}<span>Đọc giấy thử</span></div>
  <div class="flow">
  <div class="paperMain"><article class="surface form">
  <h2>Mở phiếu thử</h2>
@@ -152,14 +152,14 @@ function landing(){
  <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
  <p class="shortnote">Phiếu lưu trên trình duyệt này. DOPFRESH chưa xác minh nơi cấp mã.</p></article></div>
  <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy cho một lần thử</h1><p>Quét QR trên giấy thử, chọn món rồi kích hoạt. Khi đến lúc đọc, chụp ô đổi màu.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
- <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Thử đọc ô màu trên khay cá hồi hoặc tập điền phiếu và tự chọn màu.</p>${btn('quickScan','Thử đọc giấy mẫu','outline')}${btn('link:FL-07',added?'Mở phiếu mẫu đã lưu':'Thử từ đầu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ mẫu','textbtn')}</div></div></div></div>`
+ <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Thử đọc ô màu trên khay cá hồi hoặc tập điền phiếu và tự chọn màu.</p>${btn('quickScan','Thử đọc màu','outline')}${btn('link:FL-07',added?'Mở phiếu trải nghiệm đã lưu':'Thử từ đầu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ trải nghiệm','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
  serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
  $('#codeInput').onsubmit=e=>{
   e.preventDefault()
   const raw=serial.value.trim(),c=parseLabel(raw)
   if(tagPattern.test(c)){go(c);return}
-  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':sampleLabel(raw)?'Đây là mã mẫu. Hãy mở tủ mẫu.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
+  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':sampleLabel(raw)?'Đây là mã thực hành. Hãy mở tủ trải nghiệm.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
   serial.setAttribute('aria-invalid','true');serial.focus({preventScroll:true})
  }
  window.scrollTo(0,0)
@@ -284,7 +284,7 @@ function colorBadge(i){
  return dot(v.hex)+v.name+'<small>'+v.label+'</small>'
 }
 function sampleSource(i){
- return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu mẫu'
+ return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu trải nghiệm'
 }
 // Compare the recorded digital color with a user-selected initial swatch. This is
 // a descriptive color comparison, not an indicator chemistry or freshness model.
@@ -332,30 +332,50 @@ function remainingStorage(p,now=dayNow()){
  const age=(now-Date.parse(p.bought))/dayms
  if(!Number.isInteger(age)||age<0||(validDay(p.exp)&&p.exp<p.bought))return {value:'Xem lại ngày mua',note:'Ngày mua cần đúng để tính thời gian bảo quản.',source:false}
  const seafood=row[2]===1,high=Math.min(Math.max(0,to-age),expiry===null?Infinity:expiry),low=Math.min(Math.max(0,(seafood?to:from)-age),high)
+ const capped=expiry!==null&&expiry<Math.max(0,to-age)
  const note=(low===0&&high>0?'Đã tới đầu khoảng khuyến nghị. ':'')+'Tính theo ngày mua, nếu giữ lạnh liên tục ở 4°C trở xuống. Không vượt hạn trên bao bì.'
  if(high===0)return {value:age>to?'Đã qua mốc bảo quản':'Đến mốc bảo quản',note:'Không dựa vào màu để kéo dài thời gian bảo quản. '+note,source:true}
- return {value:seafood?'Mốc tối đa: '+high+' ngày':low===0?'Đến mốc sớm · tối đa '+high+' ngày':'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true}
+ return {value:seafood?'Mốc tối đa: '+high+' ngày':low===0?'Đến mốc sớm · tối đa '+high+' ngày':'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true,capped}
+}
+// Actionable guidance uses dates and declared storage, not the color signal.
+// Cooking guidance is conditional, and never suggests salvaging a risky food.
+function careDecision(p,now=dayNow()){
+ const row=catalog[p.type],id=row?.[5],group=row?.[2],from=row?.[3],to=row?.[4]
+ const age=validDay(p.bought)?(now-Date.parse(p.bought))/dayms:null
+ const expiry=validDay(p.exp)?(Date.parse(p.exp)-now)/dayms:null
+ const perishable=[0,1,2,3].includes(group)
+ const fda='https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling'
+ if(expiry!==null&&expiry<=0)return {state:'Ưu tiên kiểm tra hạn',action:expiry<0?'Đã quá hạn ghi trên bao bì. Không cố chế biến để tận dụng.':'Hạn trên bao bì là hôm nay. Xem kỹ giờ và hướng dẫn của nhà sản xuất; không kéo dài hạn theo màu.',source:fda}
+ if(p.storage===2&&perishable)return {state:'Cần xem lại ngay',action:'Thực phẩm dễ hỏng để ngoài quá 2 giờ nên bỏ; nếu trời nóng trên 32°C, giới hạn là 1 giờ. Không dùng màu để kéo dài thời gian này.',source:fda}
+ if(p.storage===1)return {state:'Đang cấp đông',action:'Duy trì ngăn đông ở −18°C hoặc lạnh hơn. Rã đông trong ngăn mát khi cần, theo hướng dẫn trên bao bì.',source:fda}
+ if(p.storage===3)return {state:'Đã rã đông',action:'Giữ lạnh theo hướng dẫn trên bao bì. Nếu rã đông bằng nước lạnh hoặc lò vi sóng, chế biến ngay khi thực phẩm vẫn đủ điều kiện sử dụng.',source:fda}
+ if(p.storage!==0||!from||!to||age===null||!Number.isInteger(age)||age<0||validDay(p.exp)&&p.exp<p.bought)return {state:'Xem lại thông tin bảo quản',action:'Đối chiếu ngày mua, loại món và nhiệt độ tủ với hướng dẫn trên bao bì trước khi quyết định sử dụng.',source:fda}
+ const early=group===1?to:from
+ if(age>=early)return {state:'Ưu tiên kiểm tra',action:'Đã đến khoảng thời gian bảo quản khuyến nghị. Xem lại hạn và điều kiện giữ lạnh; nếu đã quá mốc hoặc không chắc an toàn, không cố chế biến để tận dụng.',source:fda}
+ const action=perishable?'Giữ ở ngăn mát 4°C trở xuống, đậy kín và để riêng khỏi đồ ăn chín. Lên kế hoạch sử dụng theo thời gian bảo quản.':'Giữ theo hướng dẫn trên bao bì.'
+ const cooking=id==='pork.cut'||id==='beef.cut'?'Đo nhiệt độ bên trong đạt ít nhất 63°C, để nghỉ 3 phút.':id==='pork.ground'||id==='beef.ground'?'Nấu đến ít nhất 71°C ở phần giữa món.':id==='chicken'?'Nấu đến ít nhất 74°C ở phần dày nhất.':id==='salmon'||id==='fish.other'?'Nấu cá đến ít nhất 63°C bên trong.':null
+ return {state:'Theo dõi bảo quản',action,cooking,source:fda}
 }
 function remainingCard(p){
- const e=remainingStorage(p),sea=p.groupId==='seafood'
+ const e=remainingStorage(p),care=careDecision(p),sea=p.groupId==='seafood'
  const src=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
- return `<aside class="qualityEstimate" aria-label="Thời gian bảo quản tham khảo"><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong><p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Theo khuyến nghị '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}</aside>`
+ return `<aside class="qualityEstimate" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3><span class="careState">${care.state}</span></div><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong>${e.capped?'<small class="capSource">Mốc rút ngắn theo hạn trên bao bì</small>':''}<p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}<div class="careAction"><h4>Việc nên làm</h4><p>${care.action}</p>${care.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+care.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${care.source}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
 }
 // Three fixed hypothetical time outputs for a contest demonstration only.
 // They never run for a personal record or affect safety, real dates, or storage.
 function exampleForecast(k){
- return k===1?{value:'2 ngày',next:'Hệ thống tiếp tục theo dõi.'}:k===2?{value:'1 ngày',next:'Hệ thống nhắc kiểm tra sớm hơn.'}:{value:'Đến mốc kiểm tra',next:'Hệ thống ưu tiên nhắc kiểm tra ngay.'}
+ return k===1?{value:'2 ngày',state:'Tín hiệu ít đổi màu',next:'Duy trì bảo quản lạnh và theo dõi theo lịch.'}:k===2?{value:'1 ngày',state:'Tín hiệu đã đổi màu',next:'Ưu tiên kiểm tra lại nhiệt độ tủ và giấy thử.'}:{value:'Đến mốc kiểm tra',state:'Tín hiệu đổi màu rõ',next:'Kiểm tra điều kiện bảo quản và hướng dẫn sử dụng ngay.'}
 }
 function sampleSignals(v){
  const forecast=exampleForecast(v.swatch)
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
  <strong>Kịch bản minh họa</strong>
- <div class="exampleForecast"><small>Thời gian còn lại dự kiến</small><b class="exampleTime">${forecast.value}</b><p>${forecast.next} Mốc minh họa, không áp dụng cho món thật.</p></div>
+ <div class="exampleForecast"><small>Thời gian còn lại dự kiến</small><b class="exampleTime">${forecast.value}</b><span class="exampleState">${forecast.state}</span><p><b>Việc nên làm:</b> ${forecast.next} Mốc minh họa, không áp dụng cho món thật.</p></div>
  <p>Xem màu giấy thử thay đổi qua các thời điểm.</p>
  <h4>Giấy thử đổi màu thế nào?</h4>
  <p>Mỗi cột là một giấy thử riêng trong ví dụ.</p>
- <ul aria-label="Mức đổi màu giả định của ba mẫu giấy độc lập">
+ <ul aria-label="Mức đổi màu giả định của ba giấy thử riêng">
  <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Vừa</li><li><span>48 giờ</span>Rõ</li>
  </ul>
  <p>Để hiểu màu giấy thử, hãy xem cả loại thực phẩm và cách bảo quản.</p>
@@ -368,21 +388,21 @@ function sampleSignals(v){
 function resultPanel(i,r,saved){
  const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
- const photo=v.source==='photo',context=sample?'Phiếu mẫu':'Phiếu của tôi · Mã chưa xác thực'
+ const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Mã chưa xác thực'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?'<br>Thời điểm lưu · '+new Date(r.time).toLocaleString('vi-VN'):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
   '<p>DOPFRESH chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
-  '<div class="scaleTitle">'+(sample?'Bảng màu mẫu':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
+  '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
  const practice=sample&&saved&&mode==='start'
- const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ mẫu'):btn('record','Lưu vào tủ mẫu')):
+ const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ trải nghiệm'):btn('record','Lưu vào tủ trải nghiệm')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
- const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ mẫu','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
+ const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ trải nghiệm','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chọn lại ô màu hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
- <div class="meterContext">${context}${sample?' · '+short(i)+' · Mốc mẫu: 23/12':''}</div>
+ <div class="meterContext">${context}${sample?' · '+short(i)+' · Ngày minh họa: 23/12':''}</div>
  ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
  <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
  <h2 aria-label="Màu ghi nhận: ${v.name}">${v.name}</h2><span class="sourceLabel">${v.label}</span>

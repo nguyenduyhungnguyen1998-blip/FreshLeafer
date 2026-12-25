@@ -114,7 +114,7 @@ async function scanLabel(s){
   if(found.length){
    const code=found.length===1&&parseLabel(found[0].rawValue)
    if(code){stopCamera();go(code);return}
-   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':sampleLabel(found[0].rawValue)?'Đây là mã mẫu. Chọn Hủy rồi mở phiếu mẫu để tập.':'Chưa nhận ra mã. Thử quét lại hoặc nhập mã in dưới mã QR.'
+   s.hint.textContent=found.length>1?'Chỉ để một mã trong khung.':sampleLabel(found[0].rawValue)?'Đây là mã thực hành. Chọn Hủy rồi mở phiếu trải nghiệm để tập.':'Chưa nhận ra mã. Thử quét lại hoặc nhập mã in dưới mã QR.'
   }
   s.loop=setTimeout(()=>scanLabel(s),300)
  }catch{

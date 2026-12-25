@@ -31,13 +31,13 @@ async function checkColors(){
  const original=localStorage.getItem(KEY)
  for(const [i,label] of ['Chưa rõ cách đọc màu','Màu minh họa','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
   go('FL-0'+(i+1))
-  check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu mẫu'),'sample '+label)
+  check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu trải nghiệm'),'sample '+label)
   checkSampleSignals();example.push($('.sampleSignals ul').outerHTML)
   check($('.exampleTime').textContent===(['2 ngày','1 ngày','Đến mốc kiểm tra','2 ngày'][i]),'sample forecast follows selected scenario color')
   await help(label)
  }
  check(new Set(example).size===1,'fixed independent illustration')
- go('FL-06');check($('.later').textContent.includes('Dữ liệu mẫu')&&!$('.meter'),'no invented history')
+ go('FL-06');check($('.later').textContent.includes('Dữ liệu trải nghiệm')&&!$('.meter'),'no invented history')
  check(localStorage.getItem(KEY)===original,'open sample read-only')
  tap('metadata');$('#meta-title').value='Bữa trưa';tap('applyMeta')
  check(JSON.stringify(JSON.parse(localStorage.getItem(KEY)).log)===JSON.stringify(sampleLog),'sample log preserved')
@@ -165,7 +165,7 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Mốc mẫu:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn|Kịch bản minh họa/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Ngày minh họa:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn|Kịch bản minh họa/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
@@ -173,15 +173,16 @@ function checkSampleSignals(){
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
   box.querySelector('strong').textContent!=='Kịch bản minh họa'||
-  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
+  box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba giấy thử riêng'||
   box.querySelector(':scope > p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
   !box.querySelector('.exampleForecast').textContent.includes('Mốc minh họa, không áp dụng cho món thật')||
   !['2 ngày','1 ngày','Đến mốc kiểm tra'].includes(box.querySelector('.exampleTime').textContent)||
+  !['Tín hiệu ít đổi màu','Tín hiệu đã đổi màu','Tín hiệu đổi màu rõ'].includes(box.querySelector('.exampleState').textContent)||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
   [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Theo dõi tiếp|Bạn nên làm gì?'||
   !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Xem tủ có đủ lạnh không')||
-  !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
-  document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
+  !document.querySelector('.meterContext').innerText.includes('Ngày minh họa: 23/12')||
+  document.querySelector('.storage .sampleDate')?.innerText!=='Ngày minh họa: 23/12'||
   [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
   box.querySelector('.active,.on,[aria-current],[aria-selected]')||
   new Set([...box.querySelectorAll('li')].map(el=>getComputedStyle(el,'::before').backgroundColor)).size!==1||
@@ -195,6 +196,9 @@ function checkSampleIsolation(){
  const today=Date.UTC(2026,11,25),ref={type:2,storage:0,bought:'2026-12-25',exp:null}
  const tests=[[ref,'Còn 1–2 ngày'],[{...ref,bought:'2026-12-24'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-22'},'Đến mốc sớm · tối đa 2 ngày'],[{...ref,type:0,bought:'2026-12-21'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-20'},'Đến mốc bảo quản'],[{...ref,type:5},'Mốc tối đa: 2 ngày'],[{...ref,bought:'2026-12-26'},'Xem lại ngày mua'],[{...ref,exp:'2026-12-25'},'Đến hạn trên bao bì'],[{...ref,bought:'2026-12-23'},'Đến mốc bảo quản'],[{...ref,bought:'2026-12-22'},'Đã qua mốc bảo quản'],[{...ref,exp:'2026-12-26'},'Còn 1 ngày'],[{...ref,exp:'2026-12-24'},'Đã quá hạn trên bao bì'],[{...ref,storage:1},'Đang cấp đông'],[{...ref,storage:2},'Xem cách bảo quản'],[{...ref,bought:null},'Xem cách bảo quản'],[{...ref,type:9},'Xem cách bảo quản']]
  for(const [p,want] of tests)if(remainingStorage(p,today).value!==want)throw Error('remaining storage reference '+want)
+ const adviceChecks=[[ref,'Theo dõi bảo quản','71°C'],[{...ref,type:0},'Theo dõi bảo quản','63°C'],[{...ref,type:4},'Theo dõi bảo quản','74°C'],[{...ref,type:5},'Theo dõi bảo quản','63°C'],[{...ref,bought:'2026-12-24'},'Ưu tiên kiểm tra',null],[{...ref,exp:'2026-12-24'},'Ưu tiên kiểm tra hạn',null],[{...ref,storage:2},'Cần xem lại ngay',null],[{...ref,storage:1},'Đang cấp đông',null],[{...ref,storage:3},'Đã rã đông',null],[{...ref,bought:null},'Xem lại thông tin bảo quản',null]]
+ for(const [p,label,temp] of adviceChecks){const a=careDecision(p,today);if(a.state!==label||(temp?!a.cooking?.includes(temp):!!a.cooking))throw Error('conditional care advice '+label)}
+ if(!remainingStorage({...ref,type:5,exp:'2026-12-26'},today).capped||remainingStorage({...ref,type:5,exp:'2026-12-27'},today).capped)throw Error('storage source attribution')
  if([1,2,3].map(k=>exampleForecast(k).value).join('|')!=='2 ngày|1 ngày|Đến mốc kiểm tra')throw Error('sample scenarios')
  if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#A871AB',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
  const mutations=[]
