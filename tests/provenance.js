@@ -105,7 +105,7 @@ function checkWarning(){
  if(seal.getBoundingClientRect().height<48)throw Error('seal touch size')
  if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
- if($('.meterContext').innerText!=='Phiếu của tôi · Mã chưa xác thực'||!$('.breadcrumb').innerText.includes(packages[index].code))
+ if($('.meterContext').innerText!=='Phiếu của tôi · Trên trình duyệt này'||!$('.breadcrumb').innerText.includes(packages[index].code))
   throw Error('context or canonical code')
  const dish=measurement?$('.pack h1'):$('.meterDish')
  if(!dish.offsetHeight||dish.innerText!==foods[index][0]||dish.getBoundingClientRect().bottom>innerHeight)throw Error('missing dish identity')

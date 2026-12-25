@@ -43,7 +43,7 @@ function monitorFrames(){
 }
 // Keep the five short topics. Open the one relevant to the current task.
 function currentTip(){
- if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Mã nằm ngay dưới QR trên giấy thử, bắt đầu bằng FL-. Bạn có thể quét QR hoặc nhập đủ mã. DOPFRESH chưa xác minh nơi cấp mã.']
+ if($('#serial')||$('[data-act=retrySerial]'))return ['Mã nằm ở đâu?','Mã nằm ngay dưới QR trên giấy thử, bắt đầu bằng FL-. Bạn có thể quét QR hoặc nhập đủ mã. DOPFRESH chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.']
  if(conflict)return ['Vì sao chưa lưu được?','Phiếu đã thay đổi ở tab khác. Đóng hướng dẫn và sao chép phần vừa nhập nếu muốn giữ lại.']
  if($('#paper'))return ['Bạn chưa biết hạn của món?','Cứ để trống ngày mua hoặc hạn nếu không biết. Chọn “Không rõ” nếu chưa chắc nơi mua hay cách bảo quản. Chọn nhóm thực phẩm rồi chọn món bạn mua. Có thể ghi thêm “thịt heo xay” để dễ tìm lại.']
  if($('.confirm52'))return ['Đã lưu màu chưa?','Chưa. Kiểm tra lại tên món, ngày mua và hạn. Nếu cần, chọn “Sửa thông tin”. Chọn “Kích hoạt giấy thử” để gắn mã với món. Sau đó bạn mới đọc màu.']
@@ -112,8 +112,8 @@ function help(opener,settings=false){
  $('#paper')?['Có thể điền tiếp sau không?','Chọn “Giữ bản nháp”. Mở phần “Đang nhập” trong Tủ của tôi trên tab này trước khi đóng tab. Nếu chưa lưu được bản nháp, tải lại trang có thể làm mất dữ liệu.']:
  $('.inventory')&&index<0?['Tìm lại món đã lưu ở đâu?',personal?'Nhập tên món, mã, mô tả, nơi mua hoặc vị trí. Nếu không thấy món, chọn “Xóa bộ lọc” để bỏ cả nhóm và hạn đang chọn.':'Nhập tên món, tên bạn đặt, mã hoặc vị trí. Muốn xem lại mọi món, chọn “Xóa bộ lọc” khi có lọc.']:
  ['Chụp ô đổi màu thế nào?','Để ô đổi màu trên giấy nằm rõ trong hình. Tránh bóng và chỗ lóa. Trên ảnh, chạm vào giữa ô rồi kéo vòng tròn nếu cần.'],
- ['Màu này nói lên điều gì?','DOPFRESH giúp bạn ghi nhận màu của giấy thử. Chỉ màu sắc chưa đủ để biết món còn tươi hoặc an toàn. Hãy xem thêm hạn và hướng dẫn bảo quản trên bao bì.'],
- ['Phiếu đã lưu nằm ở đâu?',personal?'Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu.':'Phiếu trải nghiệm nằm riêng tại “Tủ trải nghiệm”. Mở tủ trải nghiệm, tìm món hoặc mã thực hành để xem lại. Dữ liệu trải nghiệm không vào Tủ của tôi.'],
+ ['Màu này nói lên điều gì?','Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng. Trước khi sử dụng, kiểm tra hạn và hướng dẫn bảo quản trên bao bì.'],
+ ['Phiếu đã lưu nằm ở đâu?',personal?'Mở “Tủ của tôi” trong cùng trình duyệt. Tìm theo tên món hoặc mã. Xóa dữ liệu trình duyệt có thể làm mất phiếu. DOPFRESH chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.':'Phiếu trải nghiệm nằm riêng tại “Tủ trải nghiệm”. Mở tủ trải nghiệm, tìm món hoặc mã thực hành để xem lại. Dữ liệu trải nghiệm không vào Tủ của tôi.'],
  ['Tôi có thể thử lại không?','Mỗi lần thử mới cần một giấy thử mới có mã khác. Muốn tập lại, bạn có thể dùng mã thực hành.']
  ]
  pop(`<div class="popup enter guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guideTitle"><h2 id="guideTitle">${settings?'Cài đặt':'Hướng dẫn'}</h2>${btn('cancel','Đóng','dismissGuide')}</div>
@@ -143,7 +143,7 @@ function installPractice(guide){
   {title:'Bắt đầu với món của bạn',copy:'Tủ của tôi là nơi xem lại những món đã lưu. Có giấy thử? Chọn “Đọc giấy thử” để mở phiếu bằng mã QR hoặc nhập mã.',visual:'<div class="practiceDish"><img src="assets/dish-salmon.webp" alt="Cá hồi phi lê"><div><small>Ví dụ trong tủ</small><strong>Cá hồi phi lê</strong><span>Mở phiếu bằng mã trên giấy</span></div></div>',next:'Tiếp: mở đúng phiếu'},
   {title:'Quét QR trên giấy thử',copy:'Mỗi giấy thử có một mã riêng. Quét QR, chọn món rồi kích hoạt giấy thử. Chạm vào mã trên ảnh để thử.',visual:photoStage('practiceQR','Tập chạm vào mã QR trên ảnh')},
   {title:'Đọc ô đổi màu',copy:'Khi đến lúc đọc theo hướng dẫn trên giấy, chụp rõ ô đổi màu cạnh QR. Chạm vào ô tím trên ảnh để thử.',visual:photoStage('practiceColor','Tập chạm vào ô tím trên ảnh')},
-  {title:'Xem kết quả đọc màu',copy:'Giấy thử trong ví dụ có màu tím. DOPFRESH ghi nhận màu để bạn theo dõi. Màu giấy thử chưa đủ để đánh giá độ tươi hay an toàn. Biểu đồ trong Tủ trải nghiệm sử dụng dữ liệu giả định.',visual:'<div class="practiceResult"><div class="practiceObservation"><i style="background:'+tones[1]+'"></i><div><small>Màu trong trải nghiệm</small><strong>'+names[1]+'</strong></div></div>'+palette(1).replace('Hiện tại','Màu ví dụ')+'</div>',next:'Tiếp: xem lại trong tủ'},
+  {title:'Xem kết quả đọc màu',copy:'Giấy thử trong bài thực hành có màu tím. Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng. Biểu đồ trong Tủ trải nghiệm sử dụng dữ liệu giả định.',visual:'<div class="practiceResult"><div class="practiceObservation"><i style="background:'+tones[1]+'"></i><div><small>Màu trong trải nghiệm</small><strong>'+names[1]+'</strong></div></div>'+palette(1).replace('Hiện tại','Màu ví dụ')+'</div>',next:'Tiếp: xem lại trong tủ'},
   {title:'Xem lại món của bạn',copy:'Sau khi đọc màu, lưu kết quả để xem lại trong tủ. Muốn thực hành lại? Mở Tủ trải nghiệm rồi chọn “Thử đọc màu”.',visual:'<div class="practiceDone"><span aria-hidden="true">'+checkmark+'</span><div><strong>Đã làm quen!</strong><small>Không có phiếu nào được lưu trong bài hướng dẫn này.</small></div></div>',next:'Kết thúc'}
  ]
  // On short/zoomed screens keep the next step's instructions in view.

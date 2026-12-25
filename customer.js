@@ -150,7 +150,7 @@ function landing(){
  <div class="orCode">hoặc</div>
  <form id="codeInput"><label>Nhập mã trên giấy<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Mã in dưới QR" aria-describedby="serialExample problem"></label>
  <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
- <p class="shortnote">Phiếu lưu trên trình duyệt này. DOPFRESH chưa xác minh nơi cấp mã.</p></article></div>
+ <p class="shortnote">Phiếu lưu trên trình duyệt này.</p></article></div>
  <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy cho một lần thử</h1><p>Quét QR trên giấy thử, chọn món rồi kích hoạt. Khi đến lúc đọc, chụp ô đổi màu.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
  <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Thử đọc ô màu trên khay cá hồi hoặc tập điền phiếu và tự chọn màu.</p>${btn('quickScan','Thử đọc màu','outline')}${btn('link:FL-07',added?'Mở phiếu trải nghiệm đã lưu':'Thử từ đầu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ trải nghiệm','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
@@ -171,7 +171,7 @@ function register(){
  const x=pending||{type:unknownFood,storage:4,bought:'',weight:'',exp:'',placeKind:'unknown',description:'',fields:{source:''}}
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Chưa kích hoạt</span></div><div class="flow">
- <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Hình tham khảo</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp · Mã chưa xác thực':'Mã chưa xác thực · Tủ của tôi'}</p></div></div></div>
+ <div class="pack"><div class="picture wideFood"><span class="food product" id="cover"></span><label>Hình tham khảo</label></div><div class="pair"><div><h1 id="meat">${name}</h1><p>${drafts[tag]?'Bản nháp · Tủ của tôi':'Phiếu mới · Tủ của tôi'}</p></div></div></div>
  <article class="surface form"><div class="cap">Kích hoạt giấy thử</div><h2>Bạn muốn kiểm tra món gì?</h2>
  <form id="paper" novalidate>
  <div class="double foodPair"><label>Nhóm thực phẩm<select id="foodGroup">${namedOptions(groupIds.map((id,k)=>[id,groupNames[k]]))}</select></label>
@@ -224,7 +224,7 @@ function register(){
   p.bought=p.bought||null;p.weight=p.weight?Number(p.weight):null
   p.description=p.description.trim();p.fields.source=p.fields.source.trim()
   if(!validPack(p)||p.bought&&(offset(p.bought)>0||p.exp&&p.exp<p.bought)){
-   $('.extra').open=true;$('#problem').textContent='Hạn trên bao bì không thể trước ngày mua.';$('#expire').focus();return
+   $('.extra').open=true;$('#problem').textContent='Hạn trên bao bì phải từ ngày mua trở đi.';$('#expire').focus();return
   }
   editing=false;pending=p;saveDraftValues(p);review(p);if(conflict)warnConflict()
  }
@@ -248,7 +248,7 @@ function storageCard(i){
  const reference=(p.result||mode==='result')&&p.storage===0&&timing(p)
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
- let note=p.storage===1?'Đông liên tục nên mốc dành cho ngăn mát không áp dụng ở đây.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
+ let note=p.storage===1?'Đang cấp đông liên tục. Xem hướng dẫn bảo quản đông trên bao bì.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
  if(!to)note='Chưa có khuyến nghị riêng cho món này. Hãy xem hướng dẫn bảo quản trên bao bì.'
  else if(p.storage===0&&past===null)note='Chưa có ngày mua để tính thời gian đã bảo quản.'
  else if(p.storage===0){
@@ -387,11 +387,11 @@ function sampleSignals(v){
 function resultPanel(i,r,saved){
  const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
- const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Mã chưa xác thực'
+ const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Trên trình duyệt này'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?'<br>Thời điểm lưu · '+new Date(r.time).toLocaleString('vi-VN'):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
-  '<p>DOPFRESH chưa kiểm tra được mã này đã dùng trên máy khác hay chưa.</p>'
+  '<p>DOPFRESH chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
@@ -425,7 +425,7 @@ function timing(p){
  const limit=catalog[p.type][4]
  if(!limit||!p.bought)return ''
  const age=-offset(p.bought)
- if(p.storage!==0)return 'Không áp dụng mốc ngăn mát'
+ if(p.storage!==0)return 'Xem mốc theo điều kiện bảo quản'
  return (age>limit?'Đã qua thời gian bảo quản khuyến nghị':age===limit?'Đã đến mốc bảo quản khuyến nghị':'Chưa đến mốc bảo quản khuyến nghị')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
 }
 function readingCard(i){
