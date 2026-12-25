@@ -164,6 +164,8 @@ async function run(){
     assert(await evaluate(`(()=>{
      const b=$('.signalPanel [data-reference="1"]')
      if(!b||$('.signalPanel [aria-pressed=true]'))return false
+     const box=$('.signalPanel'),br=box.getBoundingClientRect(),ch=[...box.children]
+     if(getComputedStyle(box).display!=='block'||ch.some((el,i)=>{const r=el.getBoundingClientRect();return r.left<br.left-.5||r.right>br.right+.5||i&&r.top<ch[i-1].getBoundingClientRect().bottom-.5||el.scrollWidth>el.clientWidth+1}))return false
      b.scrollIntoView({block:'center',behavior:'instant'});b.focus({preventScroll:true})
      const r=b.getBoundingClientRect();return r.height>=48&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
     })()`),'signal reference hit target '+w)

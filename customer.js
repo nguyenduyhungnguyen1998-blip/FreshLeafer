@@ -298,14 +298,14 @@ function compareSignal(hex,k){
 function signalPanel(v){
  if(v.source==='unknown')return ''
  const demo=v.context==='sample'
- return `<section class="signalPanel" data-observed="${v.hex}" aria-label="Phân tích màu">
- <div class="signalHeading"><div><small>Giấy thử DOPFRESH</small><h3>Phân tích màu</h3></div><span class="signalPill">So màu</span></div>
- <p>Nếu nhớ màu giấy trước lúc thử, chọn màu gần giống để so sánh.</p>
+ return `<aside class="signalPanel" data-observed="${v.hex}" aria-label="Phân tích màu">
+ <div class="signalHeading"><div><small>Giấy thử DOPFRESH</small><h3>Đối chiếu màu</h3></div><span class="signalPill">So màu</span></div>
+ <p>Chọn màu gần giống với giấy trước khi thử.</p>
  <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu đối chiếu</small><b class="signalInitialName">Chọn bên dưới</b></div><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
  <div class="signalChoices" role="group" aria-label="Chọn màu đối chiếu">${[1,2,3].map(k=>`<button type="button" data-reference="${k}" aria-pressed="false"><span style="background:${tones[k]}" aria-hidden="true"></span>${names[k]}</button>`).join('')}</div>
  <div class="signalOutcome" aria-live="polite"><strong class="signalTitle">Chọn màu đối chiếu</strong><p class="signalAdvice">${demo?'Bạn có thể chọn một màu để thử.':'Nếu chưa nhớ màu trước lúc thử, bạn vẫn có thể lưu kết quả.'}</p></div>
  <p class="signalLimit">Đọc màu ở nơi sáng đều. Lần thử mới dùng giấy mới.</p>
- </section>`
+ </aside>`
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-reference]'),box=b?.closest('.signalPanel')
@@ -321,11 +321,37 @@ document.addEventListener('click',e=>{
  const scenario=box.closest('.meter')?.querySelector('.sampleSignals .signalScenario')
  if(scenario)scenario.textContent=out.scenario+' Lần thử mới dùng giấy mới.'
 })
-// The chart is illustrative. Only its example reminder responds to the comparison.
-function sampleSignals(){
+// Product-facing remaining storage reference, computed from the published food
+// storage window, purchase date and reported storage, never from uncalibrated color.
+function remainingStorage(p,now=dayNow()){
+ const row=catalog[p.type],from=row?.[3],to=row?.[4]
+ const expiry=validDay(p.exp)?(Date.parse(p.exp)-now)/dayms:null
+ if(expiry!==null&&expiry<=0)return {value:expiry<0?'Đã quá hạn trên bao bì':'Đến hạn trên bao bì',note:'Ưu tiên hạn ghi trên bao bì và hướng dẫn của nhà sản xuất.',source:false}
+ if(p.storage===1)return {value:'Đang cấp đông',note:'Thời gian bảo quản tùy nhiệt độ và hướng dẫn trên bao bì.',source:false}
+ if(!from||!to||p.storage!==0||!validDay(p.bought))return {value:'Xem cách bảo quản',note:'Mốc còn lại cần loại thực phẩm cụ thể, ngày mua và bảo quản ngăn mát liên tục.',source:false}
+ const age=(now-Date.parse(p.bought))/dayms
+ if(!Number.isInteger(age)||age<0||(validDay(p.exp)&&p.exp<p.bought))return {value:'Xem lại ngày mua',note:'Ngày mua cần đúng để tính thời gian bảo quản.',source:false}
+ const high=Math.min(Math.max(0,to-age),expiry===null?Infinity:expiry),low=Math.min(Math.max(0,from-age),high)
+ const note=(low===0&&high>0?'Đã tới đầu khoảng khuyến nghị. ':'')+'Tính theo ngày mua, nếu giữ lạnh liên tục ở 4°C trở xuống. Không vượt hạn trên bao bì.'
+ if(high===0)return {value:age>to?'Đã qua mốc bảo quản':'Đến mốc bảo quản',note:'Không dựa vào màu để kéo dài thời gian bảo quản. '+note,source:true}
+ return {value:'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true}
+}
+function remainingCard(p){
+ const e=remainingStorage(p),sea=p.groupId==='seafood'
+ const src=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
+ return `<aside class="qualityEstimate" aria-label="Thời gian bảo quản tham khảo"><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong><p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Theo khuyến nghị '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}</aside>`
+}
+// Three fixed hypothetical time outputs for a contest demonstration only.
+// They never run for a personal record or affect safety, real dates, or storage.
+function exampleForecast(k){
+ return k===1?{value:'Còn 2 ngày',next:'Hệ thống tiếp tục theo dõi.'}:k===2?{value:'Còn 1 ngày',next:'Hệ thống nhắc kiểm tra sớm hơn.'}:{value:'Đến mốc kiểm tra',next:'Hệ thống ưu tiên nhắc kiểm tra ngay.'}
+}
+function sampleSignals(v){
+ const forecast=exampleForecast(v.swatch)
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
  <strong>Kịch bản minh họa</strong>
+ <div class="exampleForecast"><small>Thời gian sử dụng dự kiến</small><b class="exampleTime">${forecast.value}</b><p>${forecast.next} Mốc minh họa, không áp dụng cho món thật.</p></div>
  <p>Xem màu giấy thử thay đổi qua các thời điểm.</p>
  <h4>Giấy thử đổi màu thế nào?</h4>
  <p>Mỗi cột là một giấy thử riêng trong ví dụ.</p>
@@ -334,7 +360,7 @@ function sampleSignals(){
  </ul>
  <p>Để hiểu màu giấy thử, hãy xem cả loại thực phẩm và cách bảo quản.</p>
  <h4>Theo dõi tiếp</h4>
- <p class="signalScenario" aria-live="polite">Chọn màu đối chiếu ở trên để xem gợi ý cho bước tiếp theo.</p>
+ <p class="signalScenario" aria-live="polite">Bạn có thể đối chiếu màu bên dưới để xem gợi ý tiếp theo.</p>
  <h4>Bạn nên làm gì?</h4>
  <p>Xem tủ có đủ lạnh không và làm theo hướng dẫn trên bao bì.</p>
  </aside>`
@@ -365,8 +391,8 @@ function resultPanel(i,r,saved){
  ${colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
  ${!sample&&!saved?'<p class="sealNotice">Màu đã lưu không sửa được. Mỗi mã chỉ dùng một lần trên trình duyệt này.</p>':''}
  ${primary}${sample?'<div class="sampleChoices">'+secondary+'</div>':secondary}
+ ${sample?sampleSignals(v):remainingCard(packages[i])}
  ${signalPanel(v)}
- ${v.context==='sample'&&sample?sampleSignals():''}
  <details class="colorFacts"><summary>Chi tiết lần đọc</summary><b>${v.label}</b> · ${status}${detail}</details></div>`
 }
 function savedFeedback(){
