@@ -249,7 +249,7 @@ function storageCard(i){
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  let note=p.storage===1?'Đông liên tục nên mốc dành cho ngăn mát không áp dụng ở đây.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
- if(!to)note='Hãy xem hướng dẫn bảo quản trên bao bì của món này.'
+ if(!to)note='Chưa có khuyến nghị riêng cho món này. Hãy xem hướng dẫn bảo quản trên bao bì.'
  else if(p.storage===0&&past===null)note='Chưa có ngày mua để tính thời gian đã bảo quản.'
  else if(p.storage===0){
   const span=sea?'FDA khuyến nghị dùng trong vòng 2 ngày sau mua nếu giữ liên tục ở ngăn mát ≤ 4°C.':'Bảo quản ở 4°C trở xuống, '+foods[i][0].toLowerCase()+' sống nên dùng trong '+from+'–'+to+' ngày.'

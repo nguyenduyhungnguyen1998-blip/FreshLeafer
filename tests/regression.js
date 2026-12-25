@@ -152,7 +152,7 @@ const submitPaper=()=>$('#paper').dispatchEvent(new Event('submit',{cancelable:t
 $('#buy').value=iso(dayNow()+dayms);submitPaper();ok(!!$('#problem').textContent,'future')
 $('#buy').value=iso(dayNow()-dayms*3);$('#condition').value=0;foodChoice('meat',3);$('#place').value='<img src=x>';submitPaper();fit('review')
 ok(!$('.review img'),'escape');click('change');ok($('#which').value==='3','edit paper');submitPaper();click('bind')
-fit('paper');ok(!!$('.noDate')&&$('.storage').textContent.includes('vượt mốc'),'over reference only')
+fit('paper');ok(!!$('.noDate')&&$('.storage').textContent.includes('Đã qua thời gian bảo quản khuyến nghị'),'over reference only')
 ok(parseLabel('https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-abcdef12')==='FL-ABCDEF12','in-project QR')
 for(const bad of ['https://invalid.example/#FL-ABCDEF12','javascript:alert(1)#FL-12345678','FL-123','FL-12345678/','https://nguyenduyhungnguyen1998-blip.github.io/other/#FL-ABCDEF12']){
  ok(!parseLabel(bad),'reject external or bad QR')
@@ -349,7 +349,7 @@ for(const [i,key,k,place] of [[2,'eggs',14,'supermarket'],[3,'bakery',18,'online
  $('#condition').value=0;$('#buy').value=iso(dayNow()-3*dayms)
  submitPaper();ok(!$('.review img')&&$('.review').textContent.includes(places[place]),'escaped review and purchase group')
  click('bind')
- ok(!$('.storage a')&&!timing(packages[index])&&$('.storage').textContent.includes('chưa có mốc'),'no unsupported timeline '+key)
+ ok(!$('.storage a')&&!timing(packages[index])&&$('.storage').textContent.includes('Chưa có khuyến nghị riêng'),'no unsupported timeline '+key)
  click('manual');click('pick1');click('confirm');click('seal')
  ok(!!packages[index].result&&packages[index].groupId===key&&packages[index].foodId===catalog[k][5]&&!$('.meta img'),'no inference from description')
  click('shelf')
