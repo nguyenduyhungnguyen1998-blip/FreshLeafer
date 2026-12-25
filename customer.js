@@ -290,16 +290,16 @@ function sampleSource(i){
 function sampleSignals(){
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
- <strong>Dữ liệu mô phỏng · Chưa hiệu chuẩn</strong>
- <p>Ví dụ minh họa cách theo dõi sau hiệu chuẩn.</p>
+ <strong>Kịch bản mô phỏng · Chưa hiệu chuẩn</strong>
+ <p>Theo dõi diễn biến tín hiệu màu theo thời gian.</p>
  <h4>Mức đổi màu của giấy thử</h4>
- <p>Ba mẫu giấy độc lập, mỗi mẫu chỉ đọc một lần.</p>
+ <p>Ba giấy thử độc lập, mỗi giấy đọc một lần.</p>
  <ul aria-label="Mức đổi màu giả định của ba mẫu giấy độc lập">
  <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Vừa</li><li><span>48 giờ</span>Rõ</li>
  </ul>
- <p>Trong ví dụ này, cá hồi bảo quản ở nhiệt độ cao hơn có thể khiến giấy đổi màu sớm hơn. Tín hiệu dự kiến thay đổi tùy loại thực phẩm.</p>
+ <p>Nhiệt độ bảo quản và loại thực phẩm là hai yếu tố cần xem xét khi đối chiếu tín hiệu đổi màu.</p>
  <h4>Mốc kiểm tra dự kiến</h4>
- <p>Nếu tủ chưa đủ lạnh, hệ thống có thể nhắc kiểm tra sau 24 giờ thay vì 48 giờ. Hạn dùng vẫn xem riêng trên bao bì.</p>
+ <p>Khi nhiệt độ tủ cao hơn, mốc nhắc kiểm tra trong kịch bản chuyển từ 48 giờ xuống 24 giờ. Hạn dùng được theo dõi riêng theo bao bì.</p>
  <h4>Việc nên làm</h4>
  <p>Kiểm tra nhiệt độ tủ và xem hướng dẫn bảo quản trên nhãn.</p>
  </aside>`
