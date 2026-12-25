@@ -163,9 +163,9 @@ function checkSampleSignals(){
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
   box.querySelector('strong').textContent!=='Dữ liệu mô phỏng · Chưa hiệu chuẩn'||
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
-  box.querySelector('p').textContent!=='Không phải kết quả món đang xem.'||
-  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờCó|48 giờRõ'||
-  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Dự báo mốc theo dõi|Việc có thể làm tiếp'||
+  box.querySelector('p').textContent!=='Ví dụ minh họa cách theo dõi sau hiệu chuẩn.'||
+  [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
+  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Mức đổi màu của giấy thử|Mốc kiểm tra dự kiến|Việc nên làm'||
   !box.innerText.includes('Ba mẫu giấy độc lập')||!box.innerText.includes('Kiểm tra nhiệt độ')||
   !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
   document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
