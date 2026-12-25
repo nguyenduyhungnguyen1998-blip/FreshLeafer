@@ -131,7 +131,7 @@ function schedule(i){
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><small class="sampleDate">Ngày trải nghiệm: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
-function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa xác định món còn tươi hay có an toàn để ăn không.</p>'}
+function colorLimit(){return '<p class="note colorLimit">Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng.</p>'}
 function showingResult(){
  return mode==='result'||mode==='saved'||(!personal&&mode==='start'&&!!readings[index])
 }
@@ -141,7 +141,7 @@ function safety(d){
   if(d===null||d>0)return ''
   return '<div class="safety '+(d<0?'over':'')+'">'+info+'<b>'+(d<0?'Đã quá hạn trên bao bì.':'Hôm nay là ngày hết hạn trên bao bì.')+'</b></div>'
  }
- return `<div class="safety ${d<0?'over':''}">${info}<span>${d<0?'<b>Đã quá hạn trên bao bì.</b> ':d===0?'<b>Đến hạn hôm nay.</b> ':''}Màu giấy thử chưa cho biết thực phẩm có an toàn để ăn hay không.</span></div>`
+ return `<div class="safety ${d<0?'over':''}">${info}<span>${d<0?'<b>Đã quá hạn trên bao bì.</b> ':d===0?'<b>Đến hạn hôm nay.</b> ':''}Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng.</span></div>`
 }
 function manual(){closePop();mode='manual';selected=0;paint()}
 function result(k,source){
@@ -155,8 +155,8 @@ function result(k,source){
 function actionArea(i){
  if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
- if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Phiếu trải nghiệm')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Chọn màu trong bài thực hành.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
- if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
+ if(mode==='manual')return cap(personal?'Phiếu của tôi':'Phiếu trải nghiệm')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Chọn màu trong bài thực hành.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
+ if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Thử chọn lại màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu trải nghiệm')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử')+'</h2>'+
  (i===0?'<p class="muted">Hãy thử đọc màu trên ảnh bên dưới.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu bên dưới. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
