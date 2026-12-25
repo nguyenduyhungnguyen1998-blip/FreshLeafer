@@ -337,7 +337,7 @@ async function run(){
   const targets=await evaluate("['[data-act=liveQR]','#serial','#codeInput button'].map(s=>{const r=$(s).getBoundingClientRect();return [r.top,r.height,r.bottom]})")
   console.log('8B1a QR targets',w,JSON.stringify(targets))
   assert(targets.every(([y,height,end])=>y>=0&&height>=48&&end<=h),'QR targets visible '+w)
-  for(const [value,word] of [['','chưa nhập'],['FL-01','mã mẫu'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã mẫu'],['bad','chưa đúng']]){
+  for(const [value,word] of [['','chưa nhập'],['FL-01','mã thực hành'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã thực hành'],['bad','chưa đúng']]){
    await evaluate("$('#serial').value="+JSON.stringify(value)+";$('#codeInput').requestSubmit()")
    assert(await evaluate("$('#problem').textContent.includes("+JSON.stringify(word)+")&&$('#serial').getAttribute('aria-invalid')==='true'"),'QR error '+w+' '+value)
    const after=await position()

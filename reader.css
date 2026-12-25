@@ -630,3 +630,12 @@ header>svg{width:166px}
 .qualityEstimate a{display:inline-block;font-size:12px;margin-top:8px;color:#0b6656;text-decoration:underline}
 .exampleForecast{background:#fffdf7;border-color:#e2d9c7}.exampleForecast .exampleTime{color:#134d37}
 @media(max-width:390px){.meter .qualityEstimate,.meter .exampleForecast{padding:12px}}
+
+/* Reading summary, remaining time and conditional handling in a single card. */
+.careHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;margin:0 0 12px}
+.careHead h3{font:700 19px/1.25 Lora,serif;margin:0;color:#134d37}
+.careState,.exampleState{display:inline-block;color:#315e4b;background:#e2eee5;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;line-height:1.35;margin-bottom:7px;max-width:100%;overflow-wrap:anywhere}
+.qualityEstimate .capSource{display:block;color:#79501d;margin:2px 0 7px}
+.careAction{border-top:1px solid #cbded0;margin-top:10px;padding-top:10px}
+.careAction h4{font-size:14px;color:#134d37;margin:0 0 4px}
+.careAction h4:not(:first-child){margin-top:10px}

@@ -59,7 +59,7 @@ async function exerciseCamera(){
   tap('hint');check(cameraSession.stream===stream,'QR guide keeps stream')
   const detector=cameraSession.detector
   cameraSession.detector={detect:async()=>[{rawValue:'https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07'}]}
-  await until(()=>cameraSession.hint.textContent.includes('mã mẫu'),'sample QR recovery')
+  await until(()=>cameraSession.hint.textContent.includes('mã thực hành'),'sample QR recovery')
   check(state()==='home'&&!$('#paper')&&cameraSession.stream===stream,'sample QR is not registered or navigated')
   cameraSession.detector=detector
   // QR version 1-L for FL-ACDC1001. Generated independently with reportlab.
