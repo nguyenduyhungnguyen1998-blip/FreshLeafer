@@ -67,7 +67,7 @@ async function checkColors(){
    check(!!analysis&&analysis.dataset.observed===p.result.hex,'analysis uses recorded color')
    check(!analysis.querySelector('[aria-pressed=true]'),'no invented initial color')
    analysis.querySelector('[data-reference="2"]').click()
-   check(analysis.querySelector('.signalOutcome').dataset.kind==='same'&&analysis.querySelector('.signalTitle').textContent==='Trùng màu đối chiếu','matching reference visibly compared')
+   check(analysis.querySelector('.signalOutcome').dataset.kind==='same'&&analysis.querySelector('.signalTitle').textContent==='Hai màu trùng nhau','matching reference visibly compared')
    analysis.querySelector('[data-reference="1"]').click()
    check(analysis.querySelector('.signalOutcome').dataset.kind==='changed'&&analysis.querySelector('[aria-pressed=true]').dataset.reference==='1'&&!$('.sampleSignals')&&raw()===before,'changing reference changes real comparison without storage or scenario')
   }else check(!card.querySelector('.signalPanel'),'unknown provenance cannot fabricate comparison')
@@ -174,7 +174,7 @@ function checkSampleSignals(){
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba mẫu giấy độc lập'||
   box.querySelector('p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
-  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Khi nào nên kiểm tra lại?|Bạn nên làm gì?'||
+  [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Theo dõi tiếp|Bạn nên làm gì?'||
   !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Xem tủ có đủ lạnh không')||
   !document.querySelector('.meterContext').innerText.includes('Mốc mẫu: 23/12')||
   document.querySelector('.storage .sampleDate')?.innerText!=='Mốc mẫu: 23/12'||
@@ -188,7 +188,7 @@ function checkSampleSignals(){
 function checkSampleIsolation(){
  const real=()=>JSON.stringify([Object.keys(localStorage).sort().filter(k=>k!==KEY).map(k=>[k,localStorage.getItem(k)]),sessionStorage])
  const snapshot=real(),openSample=localStorage.getItem(KEY)
- if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
+ if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#A871AB',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
  const mutations=[]
  const proto=Storage.prototype,methods=['setItem','removeItem','clear']
  const old=methods.map(m=>proto[m])
@@ -206,9 +206,9 @@ function checkSampleIsolation(){
   const match=tones.indexOf(analysis.dataset.observed.toLowerCase())
   if(match<1)throw Error('sample reference mismatch')
   analysis.querySelector('[data-reference="'+match+'"]').click()
-  if(analysis.querySelector('.signalOutcome').dataset.kind!=='same'||!box.querySelector('.signalScenario').textContent.includes('48 giờ'))throw Error('sample matching reference scenario')
+  if(analysis.querySelector('.signalOutcome').dataset.kind!=='same'||!box.querySelector('.signalScenario').textContent.includes('theo lịch trên hướng dẫn giấy thử'))throw Error('sample matching reference scenario')
   analysis.querySelector('[data-reference="'+(match===1?2:1)+'"]').click()
-  if(analysis.querySelector('.signalOutcome').dataset.kind!=='changed'||!box.querySelector('.signalScenario').textContent.includes('24 giờ')||mutations.length||real()!==snapshot||localStorage.getItem(KEY)!==openSample)throw Error('responsive sample scenario must not write real or sample data')
+  if(analysis.querySelector('.signalOutcome').dataset.kind!=='changed'||!box.querySelector('.signalScenario').textContent.includes('ưu tiên nhắc kiểm tra')||mutations.length||real()!==snapshot||localStorage.getItem(KEY)!==openSample)throw Error('responsive sample scenario must not write real or sample data')
   if(checkSampleSignals()===original)throw Error('scenario did not respond to reference')
  }finally{methods.forEach((m,j)=>{proto[m]=old[j]})}
  const tap=a=>(overlay.firstChild||document).querySelector('[data-act="'+a+'"]').click()

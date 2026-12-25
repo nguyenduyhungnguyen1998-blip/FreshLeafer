@@ -291,20 +291,20 @@ function sampleSource(i){
 function compareSignal(hex,k){
  if(!/^#[0-9a-f]{6}$/i.test(hex)||![1,2,3].includes(k))return null
  const ref=tones[k],same=hex.toLowerCase()===ref.toLowerCase(),family=hueFamily(hex)===hueFamily(ref)
- return {kind:same?'same':family?'related':'changed',title:same?'Trùng màu đối chiếu':family?'Cùng nhóm màu, khác sắc độ':'Khác nhóm màu',
+ return {kind:same?'same':family?'related':'changed',title:same?'Hai màu trùng nhau':family?'Cùng nhóm màu, khác sắc độ':'Hai màu khác nhóm',
   advice:same?'Hai màu đang trùng nhau. Tiếp tục theo hướng dẫn của giấy thử.':family?'Hai màu cùng nhóm nhưng sắc độ khác. Kiểm tra lại dưới ánh sáng đều.':'Hai màu thuộc hai nhóm khác nhau. Kiểm tra lại màu giấy thử dưới ánh sáng đều, rồi xem cách bảo quản.',
-  scenario:same?'Trong ví dụ, màu trùng nhau: lời nhắc kiểm tra ở mốc 48 giờ.':family?'Trong ví dụ, sắc độ đã khác: lời nhắc kiểm tra ở mốc 24 giờ.':'Trong ví dụ, màu đã chuyển nhóm: ưu tiên nhắc kiểm tra ở mốc 24 giờ.'}
+  scenario:same?'Trong ví dụ, lời nhắc theo lịch trên hướng dẫn giấy thử.':family?'Trong ví dụ, hệ thống nhắc xem lại ô màu dưới ánh sáng đều.':'Trong ví dụ, hệ thống ưu tiên nhắc kiểm tra lại giấy thử và cách bảo quản.'}
 }
 function signalPanel(v){
  if(v.source==='unknown')return ''
  const demo=v.context==='sample'
  return `<section class="signalPanel" data-observed="${v.hex}" aria-label="Phân tích màu">
  <div class="signalHeading"><div><small>Giấy thử DOPFRESH</small><h3>Phân tích màu</h3></div><span class="signalPill">So màu</span></div>
- <p>Chọn màu giấy thử trước khi sử dụng để xem màu đã thay đổi thế nào.</p>
- <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu ban đầu</small><b class="signalInitialName">Chọn bên dưới</b></div><span class="signalArrow" aria-hidden="true">→</span><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
- <div class="signalChoices" role="group" aria-label="Chọn màu ban đầu">${[1,2,3].map(k=>`<button type="button" data-reference="${k}" aria-pressed="false"><span style="background:${tones[k]}" aria-hidden="true"></span>${names[k]}</button>`).join('')}</div>
- <div class="signalOutcome" aria-live="polite"><strong class="signalTitle">Chọn màu ban đầu</strong><p class="signalAdvice">${demo?'Bạn có thể chọn một màu để thử.':'Chỉ chọn khi bạn nhớ rõ màu trước lúc thử.'}</p></div>
- <p class="signalLimit">So sánh màu trên bảng màu. Kết quả không xác định độ tươi hay an toàn thực phẩm.</p>
+ <p>Nếu nhớ màu giấy trước lúc thử, chọn màu gần giống để so sánh.</p>
+ <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu đối chiếu</small><b class="signalInitialName">Chọn bên dưới</b></div><span class="signalArrow" aria-hidden="true">→</span><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
+ <div class="signalChoices" role="group" aria-label="Chọn màu đối chiếu">${[1,2,3].map(k=>`<button type="button" data-reference="${k}" aria-pressed="false"><span style="background:${tones[k]}" aria-hidden="true"></span>${names[k]}</button>`).join('')}</div>
+ <div class="signalOutcome" aria-live="polite"><strong class="signalTitle">Chọn màu đối chiếu</strong><p class="signalAdvice">${demo?'Bạn có thể chọn một màu để thử.':'Nếu chưa nhớ màu trước lúc thử, bạn vẫn có thể lưu kết quả.'}</p></div>
+ <p class="signalLimit">Ánh sáng có thể làm màu trông khác đi. Nên đọc ở nơi sáng đều.</p>
  </section>`
 }
 document.addEventListener('click',e=>{
@@ -319,7 +319,7 @@ document.addEventListener('click',e=>{
  box.querySelector('.signalAdvice').textContent=out.advice
  box.querySelector('.signalOutcome').dataset.kind=out.kind
  const scenario=box.closest('.meter')?.querySelector('.sampleSignals .signalScenario')
- if(scenario)scenario.textContent=out.scenario+' Hạn dùng xem riêng trên bao bì; lần thử mới dùng giấy mới.'
+ if(scenario)scenario.textContent=out.scenario+' Lần thử mới dùng giấy mới.'
 })
 // The chart is illustrative. Only its example reminder responds to the comparison.
 function sampleSignals(){
@@ -333,8 +333,8 @@ function sampleSignals(){
  <li><span>0 giờ</span>Ít</li><li><span>24 giờ</span>Vừa</li><li><span>48 giờ</span>Rõ</li>
  </ul>
  <p>Để hiểu màu giấy thử, hãy xem cả loại thực phẩm và cách bảo quản.</p>
- <h4>Khi nào nên kiểm tra lại?</h4>
- <p class="signalScenario" aria-live="polite">Chọn màu ban đầu ở phần Phân tích màu để xem ví dụ lời nhắc theo kết quả.</p>
+ <h4>Theo dõi tiếp</h4>
+ <p class="signalScenario" aria-live="polite">Chọn màu đối chiếu ở trên để xem gợi ý cho bước tiếp theo.</p>
  <h4>Bạn nên làm gì?</h4>
  <p>Xem tủ có đủ lạnh không và làm theo hướng dẫn trên bao bì.</p>
  </aside>`
