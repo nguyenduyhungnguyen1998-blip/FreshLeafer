@@ -603,11 +603,11 @@ header>svg{width:166px}
 .signalHeading small{font-size:12px;color:#426657}.signalHeading h3{font:700 19px/1.25 Lora,serif;margin:2px 0}
 .signalPill{font-size:12px;font-weight:700;color:#0b6656;background:#e0eee4;border-radius:12px;padding:5px 9px;white-space:nowrap}
 .meter .signalPanel p{font-size:13px;line-height:1.42;margin:0;overflow-wrap:anywhere}
-.signalPair{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;text-align:center;gap:5px;margin:12px 0 8px}
+.signalPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;text-align:center;gap:10px;margin:12px 0 8px}
 .signalPair>div{display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}
 .signalSwatch{display:block;width:100%;height:43px;border-radius:9px;box-shadow:inset 0 0 0 1px #123c3028}
 .signalInitial{background:repeating-linear-gradient(135deg,#ecf0eb 0,#ecf0eb 6px,#fff 6px,#fff 12px)}
-.signalPair small{font-size:12px;color:#426657}.signalPair b{font-size:13px;overflow-wrap:anywhere}.signalArrow{color:#527467;font-weight:700}
+.signalPair small{font-size:12px;color:#426657}.signalPair b{font-size:13px;overflow-wrap:anywhere}
 .signalChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .meter .signalChoices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:white;border:1px solid #cbded0;border-radius:10px;font-family:inherit;font-size:12px;line-height:1.2;color:#214c40;padding:5px 3px;margin:0;min-width:0;overflow-wrap:anywhere;min-height:48px;cursor:pointer}
 .signalChoices button span{display:block;width:20px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #123c3020}

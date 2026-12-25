@@ -292,7 +292,7 @@ function compareSignal(hex,k){
  if(!/^#[0-9a-f]{6}$/i.test(hex)||![1,2,3].includes(k))return null
  const ref=tones[k],same=hex.toLowerCase()===ref.toLowerCase(),family=hueFamily(hex)===hueFamily(ref)
  return {kind:same?'same':family?'related':'changed',title:same?'Hai màu trùng nhau':family?'Cùng nhóm màu, khác sắc độ':'Hai màu khác nhóm',
-  advice:same?'Hai màu đang trùng nhau. Tiếp tục theo hướng dẫn của giấy thử.':family?'Hai màu cùng nhóm nhưng sắc độ khác. Kiểm tra lại dưới ánh sáng đều.':'Hai màu thuộc hai nhóm khác nhau. Kiểm tra lại màu giấy thử dưới ánh sáng đều, rồi xem cách bảo quản.',
+  advice:same?'Hai màu đang trùng nhau. Tiếp tục theo hướng dẫn của giấy thử.':family?'Hai màu cùng nhóm nhưng sắc độ khác. Ánh sáng có thể ảnh hưởng đến màu nhìn thấy.':'Hai màu thuộc hai nhóm khác nhau. Hãy xem lại cách bảo quản và hướng dẫn trên giấy thử.',
   scenario:same?'Trong ví dụ, lời nhắc theo lịch trên hướng dẫn giấy thử.':family?'Trong ví dụ, hệ thống nhắc xem lại ô màu dưới ánh sáng đều.':'Trong ví dụ, hệ thống ưu tiên nhắc kiểm tra lại giấy thử và cách bảo quản.'}
 }
 function signalPanel(v){
@@ -301,10 +301,10 @@ function signalPanel(v){
  return `<section class="signalPanel" data-observed="${v.hex}" aria-label="Phân tích màu">
  <div class="signalHeading"><div><small>Giấy thử DOPFRESH</small><h3>Phân tích màu</h3></div><span class="signalPill">So màu</span></div>
  <p>Nếu nhớ màu giấy trước lúc thử, chọn màu gần giống để so sánh.</p>
- <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu đối chiếu</small><b class="signalInitialName">Chọn bên dưới</b></div><span class="signalArrow" aria-hidden="true">→</span><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
+ <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu đối chiếu</small><b class="signalInitialName">Chọn bên dưới</b></div><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
  <div class="signalChoices" role="group" aria-label="Chọn màu đối chiếu">${[1,2,3].map(k=>`<button type="button" data-reference="${k}" aria-pressed="false"><span style="background:${tones[k]}" aria-hidden="true"></span>${names[k]}</button>`).join('')}</div>
  <div class="signalOutcome" aria-live="polite"><strong class="signalTitle">Chọn màu đối chiếu</strong><p class="signalAdvice">${demo?'Bạn có thể chọn một màu để thử.':'Nếu chưa nhớ màu trước lúc thử, bạn vẫn có thể lưu kết quả.'}</p></div>
- <p class="signalLimit">Ánh sáng có thể làm màu trông khác đi. Nên đọc ở nơi sáng đều.</p>
+ <p class="signalLimit">Đọc màu ở nơi sáng đều. Lần thử mới dùng giấy mới.</p>
  </section>`
 }
 document.addEventListener('click',e=>{
