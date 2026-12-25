@@ -37,7 +37,7 @@ async function checkPractice(){
    assert(b.contains(hit),'target hit '+i)
    assert($('.guide').scrollWidth<=$('.guide').clientWidth,'layout overflow '+i)
    if(i===2||i===3)assert($('.practicePhoto img').naturalWidth===1254&&!b.hidden&&$('.practicePhotoLoad').hidden,'actual image '+i)
-   if(i===4)assert($('.practiceStage').textContent.includes('Màu giấy thử chưa đủ để đánh giá độ tươi hay an toàn.')&&$('.practiceStage').textContent.includes('Biểu đồ trong Tủ trải nghiệm là một kịch bản minh họa'),'warning')
+   if(i===4)assert($('.practiceStage').textContent.includes('Màu giấy thử chưa đủ để đánh giá độ tươi hay an toàn.')&&$('.practiceStage').textContent.includes('Biểu đồ trong Tủ trải nghiệm sử dụng dữ liệu giả định'),'warning')
    if(systemMotion.matches)assert(getComputedStyle($('.practiceStage')).animationName==='none','OS reduced')
    if(i>1){
     tap('[data-practice=back]');await wait(()=>!!next());assert($('.practiceProgress').textContent.includes((i-1)+' / 5'),'previous')
