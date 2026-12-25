@@ -374,7 +374,7 @@ ok($('#description').value==='Bữa tối'&&$('.descField span').textContent.inc
 $('#grams').value=0;submitPaper()
 ok($('#problem').textContent.includes('350'),'weight example')
 $('#grams').value=350;$('#buy').value=iso(dayNow());$('#expire').value=iso(dayNow()-dayms);submitPaper()
-ok($('#problem').textContent.includes('trước ngày mua')&&!$('.confirm52'),'unchanged date rule')
+ok($('#problem').textContent.includes('từ ngày mua trở đi')&&!$('.confirm52'),'unchanged date rule')
 $('#expire').value='';submitPaper()
 ok($('.confirm52 .cap').textContent.includes('Chưa đọc màu'),'review progress')
 await checkGuide('Đã lưu màu chưa')
