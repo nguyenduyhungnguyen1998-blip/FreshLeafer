@@ -160,6 +160,17 @@ async function run(){
      assert(f.shift<=.5,'decision moved '+w+' '+JSON.stringify(f))
     }
     console.log('8B2a decision hit tests',w,os,frames.length,'frames',moving,'in motion')
+    const beforeSignal=await evaluate("JSON.stringify([localStorage,sessionStorage,packages[index]])")
+    assert(await evaluate(`(()=>{
+     const b=$('.signalPanel [data-reference="1"]')
+     if(!b||$('.signalPanel [aria-pressed=true]'))return false
+     b.scrollIntoView({block:'center',behavior:'instant'});b.focus({preventScroll:true})
+     const r=b.getBoundingClientRect();return r.height>=48&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+    })()`),'signal reference hit target '+w)
+    await enter10()
+    assert(await evaluate("$('.signalOutcome').dataset.kind==='changed'&&$('.signalPanel [aria-pressed=true]').dataset.reference==='1'&&!$('.sampleSignals')"),'real photo comparison responds '+w)
+    assert.equal(await evaluate("JSON.stringify([localStorage,sessionStorage,packages[index]])"),beforeSignal,'comparison does not write storage')
+    console.log('DOPFRESH real photo color reference',w,os,'hit target, Enter, no storage change')
     await tap('start')
    }
    await command('Emulation.setEmulatedMedia',{media:'screen',features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
