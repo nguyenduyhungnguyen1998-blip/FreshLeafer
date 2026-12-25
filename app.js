@@ -82,14 +82,14 @@ function examples(){
 }
 // Reserve the actual square image before it loads. A missing image never gives a simulated reading.
 function sampleFrame(failed=false){
- return '<div class="frame'+(failed?' fail':'')+'" data-image="loading" aria-busy="true"><span class="squareSpacer" aria-hidden="true"></span><img src="'+photo+'" width="1254" height="1254" alt="'+(failed?'Mô phỏng vùng màu bị lóa':'Giấy thử minh họa có ô tím cạnh mã QR')+'">'+(failed?'':'<i class="beam"></i>')+'<span class="sampleLoad" role="status">Đang mở ảnh minh họa…</span></div>'
+ return '<div class="frame'+(failed?' fail':'')+'" data-image="loading" aria-busy="true"><span class="squareSpacer" aria-hidden="true"></span><img src="'+photo+'" width="1254" height="1254" alt="'+(failed?'Hình hướng dẫn: vùng màu bị lóa':'Giấy thử trong ảnh có ô tím cạnh mã QR')+'">'+(failed?'':'<i class="beam"></i>')+'<span class="sampleLoad" role="status">Đang mở ảnh…</span></div>'
 }
 function watchSampleFrame(){
  const frame=$('.sheet .frame'),img=frame.querySelector('img'),msg=frame.querySelector('.sampleLoad'),capture=$('.sheet [data-act=match]')
  const set=state=>{
   if(!frame.isConnected)return
   frame.dataset.image=state;frame.setAttribute('aria-busy',String(state==='loading'))
-  msg.hidden=state==='ready';msg.textContent=state==='error'?(capture?'Chưa mở được ảnh minh họa. Quay lại rồi mở ảnh minh họa lần nữa.':'Chưa mở được ảnh minh họa. Chọn Thử lại hoặc Quay lại.'):'Đang mở ảnh minh họa…'
+  msg.hidden=state==='ready';msg.textContent=state==='error'?(capture?'Chưa mở được ảnh. Quay lại rồi thử lần nữa.':'Chưa mở được ảnh. Chọn Thử lại hoặc Quay lại.'):'Đang mở ảnh…'
   if(capture){
    const focused=document.activeElement===capture
    capture.disabled=state!=='ready'
@@ -101,7 +101,7 @@ function watchSampleFrame(){
  set(img.complete?(img.naturalWidth?'ready':'error'):'loading')
 }
 function openScan(){
- pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Tập đọc ô màu"><h2 aria-live="polite">Ô màu nằm cạnh mã QR</h2>${sampleFrame()}<p>Ảnh minh họa có sẵn</p>${btn('match','Đọc màu trên ảnh minh họa','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
+ pop(`<div class="sheet enter" role="dialog" aria-modal="true" aria-label="Tập đọc ô màu"><h2 aria-live="polite">Ô màu nằm cạnh mã QR</h2>${sampleFrame()}<p>Ảnh trải nghiệm</p>${btn('match','Đọc màu trên ảnh','capture')}${btn('glare','Thử với ảnh bị lóa','minor')}${btn('cancel','Quay lại','cancel')}</div>`)
  watchSampleFrame();monitorFrames()
 }
 function glare(){
@@ -129,7 +129,7 @@ function picture(i){
 function schedule(i){
  if(personal)return storageCard(i)
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
- return `<article class="surface storage"><small class="sampleDate">Ngày minh họa: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
+ return `<article class="surface storage"><small class="sampleDate">Ngày trải nghiệm: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
 function colorLimit(){return '<p class="note colorLimit">Màu giấy thử chưa xác định món còn tươi hay có an toàn để ăn không.</p>'}
 function showingResult(){
@@ -155,11 +155,11 @@ function result(k,source){
 function actionArea(i){
  if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
- if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Phiếu trải nghiệm')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Bạn đang tập với giấy thử minh họa.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
+ if(mode==='manual')return cap(personal?'Mã chưa xác thực':'Phiếu trải nghiệm')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Chọn màu trong bài thực hành.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Chưa xác định được màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
  if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
- return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu trải nghiệm')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử minh họa')+'</h2>'+
- (i===0?'<p class="muted">Hãy thử đọc màu trên ảnh bên dưới.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu minh họa. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
+ return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu trải nghiệm')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử')+'</h2>'+
+ (i===0?'<p class="muted">Hãy thử đọc màu trên ảnh bên dưới.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu bên dưới. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
  (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
 }
 function paint(){
@@ -167,7 +167,7 @@ function paint(){
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
  const compact=personal&&mode==='result'&&!measurement
- pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Ngày minh họa: 23/12')+'</span>':btn('examples','Mã thực hành ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Ngày trải nghiệm: 23/12')+'</span>':btn('examples','Mã thực hành ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',showingResult())
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -190,7 +190,7 @@ function pick(k){
 function activation(review=false){
  let x=draft||{kind:0,cold:0,weight:500,start:0,end:2}
  const entry=n=>date(n).split('/').reverse().join('-')
- main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Phiếu trải nghiệm · FL-07</span>${btn('examples','Mã thực hành ›','sampleMenu')}</div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử minh họa dùng một lần</p></div></div></div></div>
+ main.innerHTML=`<div class="wrap"><div class="breadcrumb"><span class="flag">${checkmark}Phiếu trải nghiệm · FL-07</span>${btn('examples','Mã thực hành ›','sampleMenu')}</div><div class="flow"><div><div class="pack"><div id="preview" class="picture">${thumb(x.kind).replace('thumb','product')}<label>FL-07</label></div><div class="pair"><div><h1 id="picked">${foods[x.kind][0]}</h1><p>Giấy thử trải nghiệm · Dùng một lần</p></div></div></div></div>
  <div><article class="surface form"><div class="cap">${review?'Bước 2 / 2':'Bước 1 / 2'}</div>${review?`<div class="review"><h2>Kiểm tra phiếu trải nghiệm FL-07</h2><dl><dt>Thực phẩm</dt><dd>${foods[x.kind][0]}</dd><dt>Khối lượng</dt><dd>${x.weight} g</dd><dt>Bảo quản</dt><dd>Ngăn ${x.cold?'đông':'mát'}</dd><dt>Ngày mua</dt><dd>${date(x.start)}</dd><dt>Hạn trên bao bì</dt><dd>${date(x.end)}</dd></dl>${x.end<=0?safety(x.end):''}<div class="note">Phiếu này sẽ nằm trong tủ trải nghiệm. Bạn có thể chọn màu sau.</div>${btn('activate','Thêm vào tủ trải nghiệm')}${btn('edit','Sửa thông tin','textbtn')}</div>`:`
  <h2>Bạn muốn thử món nào?</h2><p class="muted">Đây là phiếu trải nghiệm. Bạn có thể sửa thông tin điền sẵn rồi thử lưu vào tủ trải nghiệm.</p>
  <form id="activateForm" novalidate><label>Thực phẩm<select id="kind">${opt(initial.map(f=>f[0]))}</select></label><div class="double"><label>Khối lượng (g)<input type="number" id="weight" min="1" max="99999" inputmode="numeric" value="${x.weight}"></label><label>Bảo quản<select id="cold">${opt(['Ngăn mát','Ngăn đông'])}</select></label></div>
@@ -205,7 +205,7 @@ function activation(review=false){
  const fail=(id,t)=>{$('#problem').textContent=t;$(id).focus()}
  const obj={kind:+$('#kind').value,cold:+$('#cold').value,weight:+$('#weight').value,start:offset($('#purchase').value),end:offset($('#end').value)}
  if(!Number.isInteger(obj.weight)||obj.weight<1||obj.weight>99999)return fail('#weight',gramHint(obj.weight))
- if(!Number.isInteger(obj.start)||obj.start>0||obj.start< -3650)return fail('#purchase','Kiểm tra ngày mua. Ngày minh họa là 23/12/2026.')
+ if(!Number.isInteger(obj.start)||obj.start>0||obj.start< -3650)return fail('#purchase','Kiểm tra ngày mua. Ngày trải nghiệm là 23/12/2026.')
  if(!valid(obj))return fail('#end','Hạn phải từ ngày mua trở đi và trong phạm vi 10 năm của bản thử.')
  draft=obj;activation(true)
  }

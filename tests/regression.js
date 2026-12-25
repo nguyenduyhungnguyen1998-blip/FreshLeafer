@@ -2,7 +2,7 @@ const click=a=>{let b=(overlay.firstChild||panel.firstChild||document).querySele
 let assertions=0,failures=0
 function ok(x,t){assertions++;if(!x){console.error('FAIL '+t);failures++}}
 function fit(t){ok(document.body.scrollWidth<=innerWidth&&(!$('.detail16')||$('.detail16').clientWidth>=$('.detail16').scrollWidth)&&(!$('table')||$('table').offsetWidth<=$('.inventory').clientWidth+1),t+' width')}
-function naturalCopy(t){ok(!/mẫu/i.test(document.body.innerText)&&![...document.querySelectorAll('[aria-label],img[alt]')].some(el=>/mẫu/i.test((el.getAttribute('aria-label')||'')+' '+(el.getAttribute('alt')||''))),'no old wording '+t)}
+function naturalCopy(t){ok(!/mẫu|minh họa/i.test(document.body.innerText)&&![...document.querySelectorAll('[aria-label],img[alt]')].some(el=>/mẫu|minh họa/i.test((el.getAttribute('aria-label')||'')+' '+(el.getAttribute('alt')||''))),'no old wording '+t)}
 async function sampleReady(){
  for(let i=0;i<120&&$('.sheet .frame')?.dataset.image==='loading';i++)await sleep(25)
  ok($('.sheet .frame')?.dataset.image==='ready'&&!$('[data-act=match]')?.disabled,'sample image decoded before capture')
@@ -73,12 +73,12 @@ ok(has('.resultcard i',340)!==quiet,'chip motion')
 ok(!document.body.classList.contains('inflight'),'cleanup')
 ok(all('.comparison .sample').length===3&&$('.comparison .on').textContent.includes('Tím'),'palette')
 ;ok(mode==='result'&&selected===1&&via==='Ảnh mẫu','scan');fit('result');naturalCopy('result')
-ok(!$('.colorFacts').open&&$('.resultcard i').offsetWidth>=72&&$('.comparison .on').offsetHeight>0&&$('.sourceLabel').innerText==='Màu minh họa','visible sample targets')
+ok(!$('.colorFacts').open&&$('.resultcard i').offsetWidth>=72&&$('.comparison .on').offsetHeight>0&&$('.sourceLabel').innerText==='Màu trong trải nghiệm','visible sample targets')
 const compareLayout=$('.signalPanel'),rr=compareLayout.getBoundingClientRect(),children=[...compareLayout.children],buttons=[...compareLayout.querySelectorAll('[data-reference]')]
 ok(getComputedStyle(compareLayout).display==='block'&&children.every((el,i)=>{const r=el.getBoundingClientRect();return r.left>=rr.left-.5&&r.right<=rr.right+.5&&(!i||r.top>=children[i-1].getBoundingClientRect().bottom-.5)&&el.scrollWidth<=el.clientWidth+1})&&buttons.every((el,i)=>{const r=el.getBoundingClientRect();return r.height>=48&&r.width>=50&&(!i||r.left>=buttons[i-1].getBoundingClientRect().right-.5)&&el.scrollWidth<=el.clientWidth+1}),'signal mobile layout no horizontal sibling overlap')
 ok($('.sampleSignals .exampleForecast .exampleTime').offsetHeight>0&&$('.sampleSignals').getBoundingClientRect().bottom<=rr.top+.5,'sample forecast before color comparison')
 click('record');ok(foods[0][3]===1,'saved')
-ok($('.meterContext').innerText.includes('Phiếu trải nghiệm')&&$('.sourceLabel').innerText==='Màu minh họa'&&has('.saveState',200)!==quiet,'sample save feedback')
+ok($('.meterContext').innerText.includes('Phiếu trải nghiệm')&&$('.sourceLabel').innerText==='Màu trong trải nghiệm'&&has('.saveState',200)!==quiet,'sample save feedback')
 click('metadata');$('#meta-title').value='Bữa tối';$('#meta-slot').value='Kệ trên';$('#meta-source').value='Chợ A';click('applyMeta')
 ok($('.meta').textContent.includes('Chợ A')&&$('.meta').textContent.includes('Kệ trên'),'metadata')
 click('view');fit('shelf');$('#q').value='bua toi';$('#q').dispatchEvent(new Event('input'));ok(all('[data-item]').length===1,'alias');click('reset');ok(all('[data-item]').length===6,'6 items')
@@ -393,7 +393,7 @@ for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[
 }
 click('seal')
 ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
-go('tu');ok($('.deadlineScope').textContent==='Ngày minh họa: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
+go('tu');ok($('.deadlineScope').textContent==='Ngày trải nghiệm: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
 $('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
 await checkGuide('Xóa bộ lọc','back')

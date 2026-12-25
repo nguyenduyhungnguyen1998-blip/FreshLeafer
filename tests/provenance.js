@@ -29,7 +29,7 @@ async function checkColors(){
  }
  const example=[]
  const original=localStorage.getItem(KEY)
- for(const [i,label] of ['Chưa rõ cách đọc màu','Màu minh họa','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
+ for(const [i,label] of ['Chưa rõ cách đọc màu','Màu trong trải nghiệm','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu trải nghiệm'),'sample '+label)
   checkSampleSignals();example.push($('.sampleSignals ul').outerHTML)
@@ -165,24 +165,24 @@ async function failedWrite(){
  return true
 }
 function assertPersonalOnly(){
- if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Ngày minh họa:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn|Kịch bản minh họa/.test(document.body.textContent))
+ if(document.querySelector('.sampleSignals')||/Phân tích chất lượng|Ngày trải nghiệm:|(?:Dữ liệu|Kịch bản) mô phỏng · Chưa hiệu chuẩn|Kịch bản trải nghiệm · Dữ liệu giả định/.test(document.body.textContent))
   throw Error('sample example leaked into personal route '+state())
 }
 function checkSampleSignals(){
  const box=document.querySelector('.meter .sampleSignals')
  if(!box||document.querySelectorAll('.sampleSignals').length!==1||
   box.querySelector('h3').textContent!=='Phân tích chất lượng'||
-  box.querySelector('strong').textContent!=='Kịch bản minh họa'||
+  box.querySelector('strong').textContent!=='Kịch bản trải nghiệm · Dữ liệu giả định'||
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba giấy thử riêng'||
   box.querySelector(':scope > p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
-  !box.querySelector('.exampleForecast').textContent.includes('Mốc minh họa, không áp dụng cho món thật')||
+  box.querySelector('.exampleForecast > strong')?.textContent!=='Kịch bản trải nghiệm · Dữ liệu giả định'||/minh họa|không áp dụng cho món thật/i.test(box.textContent)||
   !['2 ngày','1 ngày','Đến mốc kiểm tra'].includes(box.querySelector('.exampleTime').textContent)||
   !['Tín hiệu ít đổi màu','Tín hiệu đã đổi màu','Tín hiệu đổi màu rõ'].includes(box.querySelector('.exampleState').textContent)||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
   [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Theo dõi tiếp|Bạn nên làm gì?'||
   !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Xem tủ có đủ lạnh không')||
-  !document.querySelector('.meterContext').innerText.includes('Ngày minh họa: 23/12')||
-  document.querySelector('.storage .sampleDate')?.innerText!=='Ngày minh họa: 23/12'||
+  !document.querySelector('.meterContext').innerText.includes('Ngày trải nghiệm: 23/12')||
+  document.querySelector('.storage .sampleDate')?.innerText!=='Ngày trải nghiệm: 23/12'||
   [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
   box.querySelector('.active,.on,[aria-current],[aria-selected]')||
   new Set([...box.querySelectorAll('li')].map(el=>getComputedStyle(el,'::before').backgroundColor)).size!==1||
