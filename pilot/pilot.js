@@ -11,7 +11,10 @@
  let lostDuringLoad=false,generation=0,started=false,online=false,publicOnly=true,pending=true,permitted=false
  let navigation=Promise.resolve(),held=null,confirmedLoss=false,privateLoaded=false
  const publicRoute=r=>/^(tu|tu-[1-6]|FL-0[1-6])$/.test(r)
- const cover=on=>document.body.classList.toggle('paused',on)
+ function cover(on){
+  document.body.classList.toggle('public',publicOnly)
+  document.body.classList.toggle('paused',on)
+ }
  const resume=pause.querySelector('button')
  const probe=async()=>{
   const ticket=++generation,url=location.href
@@ -190,7 +193,7 @@
  }
  const release=document.createElement('details')
  release.id='release';release.hidden=true
- release.innerHTML='<summary>Có bản cập nhật đang chờ</summary><p>Bạn có thể tiếp tục dùng bản này. Chỉ đóng các tab DOPFRESH khi đã lưu xong và đóng camera. Mở lại khi có mạng để nhận thay đổi.</p>'
+ release.innerHTML='<summary>Có bản cập nhật đang chờ</summary><p>Bạn có thể tiếp tục dùng bản này. Đóng tab sẽ mất bản nháp trong tab đó. Ở từng tab, hãy hoàn tất phiếu hoặc chủ động bỏ bản nháp và tắt camera. Khi sẵn sàng, đóng các tab DOPFRESH rồi mở lại khi có mạng để cập nhật.</p>'
  document.querySelector('main').before(release)
  let reg
  function notices(){

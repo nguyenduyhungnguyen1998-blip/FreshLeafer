@@ -91,6 +91,16 @@ export async function checkSandbox({open,evaluate,until,command,port}){
   release();delayScript=false
   await blocked();await clean('delayed bootstrap')
   await command('Network.setBypassServiceWorker',{bypass:false})
+  for(const width of [320,390]){
+   await command('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:844,deviceScaleFactor:1,mobile:true})
+   await open(root+'FL-01')
+   assert(await evaluate(`(()=>{
+    const b=$('[data-act=metadata]')
+    b.focus()
+    return document.body.classList.contains('public')&&!b.getClientRects().length&&document.activeElement!==b
+   })()`))
+   await clean('public controls '+width)
+  }
   await open(root+'my');await blocked();await clean('captive direct')
   await evaluate("$('[data-act=demoShelf]').click()")
   await evaluate("$('[data-act=help]').click()")
