@@ -21,6 +21,6 @@
 </style>
 <body>
 <div id="connection" hidden><span role="status"></span><button type="button">Thử lại</button></div>
-<dialog id="pause" aria-labelledby="pausedTitle"><h2 id="pausedTitle">Chưa có kết nối</h2>
-<p>Giữ tab này mở. Khi có mạng, bạn có thể tiếp tục từ chỗ đang dừng.</p>
+<dialog id="pause" aria-labelledby="pausedTitle" aria-describedby="pausedDetail"><h2 id="pausedTitle" role="status" aria-live="polite" aria-atomic="true">Chưa có kết nối</h2>
+<p id="pausedDetail"></p>
 <button type="button">Thử kết nối lại</button><a href="./#tu" target="_blank" rel="noopener">Mở trải nghiệm ở tab khác</a></dialog>

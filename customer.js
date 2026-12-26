@@ -135,7 +135,7 @@ function customerRoute(r,was){
  }
  const i=packages.findIndex(p=>p.code===tag)
  if(i<0){
-  if(usedCodes.has(tag)||drawer){
+  if(usedCodes.has(tag)||drawer||window.dopPilot?.removed===tag){
    main.innerHTML=`<div class="wrap"><article class="surface empty"><div class="cap">${tag}</div><h2>${usedCodes.has(tag)?'Giấy thử đã dùng':'Không còn phiếu này'}</h2><p class="muted">Phiếu đã được xóa. Hãy dùng giấy mới cho lần thử tiếp theo.</p>${btn('shelf','Về tủ của tôi')}${btn('customer','Đọc giấy thử','outline')}</article></div>`
   }else{
    pending=drafts[tag]||null
@@ -565,6 +565,7 @@ const originals=new WeakMap()
 let conflict=false,writeTask=null,shelfRefreshPending=false
 function warnConflict(){
  conflict=true
+ if(window.dopPilot?.issue)return showConflict()
  if(drafts[tag]&&($('#paper')||$('.confirm52'))){
   drafts[tag].conflict=true;syncDrafts()
  }
@@ -580,6 +581,11 @@ function showConflict(){
  const warning=document.createElement('div')
  warning.className='tabConflict note';warning.setAttribute('role','alert')
  warning.innerHTML='Phiếu đã được sửa hoặc xóa ở tab khác. Thông tin bạn đang nhập chưa được lưu vào tủ. '+(host.matches('form,.form')?'Sao chép phần vừa nhập nếu bạn muốn giữ lại.':'Hãy xem lại phiếu trong tủ trước khi tiếp tục.')+btn('discardLocal','Bỏ phần đang nhập và xem lại tủ','textbtn')
+ if(window.dopPilot?.issue){
+  const reason=window.dopPilot.issue==='deleted'?'Phiếu này đã bị xóa ở tab khác.':'Phiếu này đã được cập nhật ở tab khác.'
+  warning.innerHTML=reason+' Phần bạn đang làm vẫn còn.'+btn('discardLocal','Bỏ phần đang làm và về tủ','textbtn')
+  if(!action){host.append(warning);return}
+ }
  if(action)action.before(warning)
  else host.prepend(warning)
 }

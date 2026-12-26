@@ -16,7 +16,21 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
   const id=sha(src)
   return {id,files:{'index.html':html,'sw.js':src.replace('VERSION_ID',id)}}
  }
- const v2=version('second'),v3=version('third')
+ // Only CSS changes. The HTML differs exclusively in its stylesheet integrity attribute.
+ const css=disk('r1/theme.css'),newCss=Buffer.concat([css,Buffer.from('\n:root{--fixture-version:second}\n')])
+ const sri=b=>'sha256-'+sha(b,'base64')
+ const newIndex=Buffer.from(initial.toString().replace(sri(css),sri(newCss)))
+ assert.notEqual(sha(newIndex),sha(initial))
+ const template=script.replace(sri(initial),sri(newIndex)).replace(sri(css),sri(newCss)).replace(build.version,'VERSION_ID')
+ const id=sha(template)
+ let sent=0
+ const v2={id,files:{'index.html':newIndex,'sw.js':template.replace('VERSION_ID',id),get 'theme.css'(){sent++;return newCss}}}
+ const v3=version('third')
+ const digest=path=>`(async()=>{
+  const response=await fetch('${path}',{cache:'no-store'})
+  const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+ })()`
  const start=Date.now()
  const update=()=>evaluate(`navigator.serviceWorker.getRegistration().then(async r=>{
   await r.update()
@@ -86,6 +100,51 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
  }
  const second=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value
  try{
+  // A real history traversal. A fresh document is a miss, not BFCache evidence.
+  await send('Page.navigate',{url:base+'probe.txt'})
+  await until(()=>second("location.pathname==='/r1/probe.txt'"),'sibling on same origin')
+  const code='FL-FE000007',key='freshleaf-user52:'+code
+  const edit=name=>second(`localStorage.setItem('${key}',JSON.stringify({version:2,type:0,storage:0,code:'${code}',bought:'2026-12-23',description:'${name}'}))`)
+  await edit('OLD_TITLE')
+  await open(base+'#'+code)
+  assert(await evaluate("main.innerText.includes('OLD_TITLE')"))
+  await evaluate(`(()=>{
+   window.historyReceipt={writes:[],frames:[],persisted:false}
+   for(const k of ['setItem','removeItem','clear']){
+    const fn=Storage.prototype[k]
+    Storage.prototype[k]=function(...args){historyReceipt.writes.push(k);return fn.apply(this,args)}
+   }
+   addEventListener('pageshow',e=>{
+    historyReceipt.persisted=e.persisted
+    historyReceipt.cover=dopPilot.paused
+    requestAnimationFrame(function inspect(){
+     historyReceipt.frames.push([dopPilot.paused,document.body.innerText.includes('NEW_TITLE'),document.body.innerText.includes('BACK_TITLE')])
+     if(historyReceipt.frames.length<30)requestAnimationFrame(inspect)
+    })
+   })
+  })()`)
+  await evaluate("dispatchEvent(new Event('offline'))")
+  await edit('NEW_TITLE')
+  await evaluate("document.querySelector('#pause button').click()")
+  await until(()=>evaluate("!dopPilot.paused&&main.innerText.includes('NEW_TITLE')"),'other-tab edit before resume')
+  assert(await evaluate("!historyReceipt.writes.length&&!main.innerText.includes('OLD_TITLE')"))
+  await command('Page.navigate',{url:base+'probe.txt'})
+  await until(()=>evaluate("location.pathname==='/r1/probe.txt'&&document.readyState==='complete'"),'away')
+  await edit('BACK_TITLE')
+  await evaluate('history.back()')
+  await until(()=>evaluate("window.dopPilot&&!dopPilot.paused&&document.querySelector('main')?.innerText.includes('BACK_TITLE')"),'real Back')
+  await wait(120)
+  const historyLog=await evaluate("window.historyReceipt||{persisted:false,notRestoredReasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON()||null}")
+  console.log('R1 actual history',JSON.stringify(historyLog))
+  if(historyLog.persisted){
+   assert(historyLog.cover&&historyLog.frames.length&&historyLog.frames.every(f=>!f[1]))
+   assert.deepEqual(historyLog.writes,[])
+  }
+  await evaluate("dispatchEvent(new Event('offline'))")
+  await second(`localStorage.removeItem('${key}')`)
+  await evaluate("document.querySelector('#pause button').click()")
+  await until(()=>evaluate("!dopPilot.paused&&main.innerText.includes('đã được xóa')&&!$('#paper')"),'remove while paused')
+  console.log('R1 other-tab edit / Back / remove OK')
   await open(base+'#FL-FE000003')
   await evaluate("$('.extra').open=true;window.inputHeld=$('#description');inputHeld.value='keep draft';inputHeld.dispatchEvent(new Event('input',{bubbles:true}))")
   const original=await read()
@@ -103,7 +162,19 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
   await until(()=>evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)"),'waiting behind draft')
   assert(await evaluate("inputHeld===$('#description')&&inputHeld.value==='keep draft'&&$('#release').hidden"))
   assert.equal(await read(),original)
-  assert(await second("fetch('index.html').then(r=>r.text()).then(s=>!s.includes('<!--second-->'))"))
+  assert.equal(await second(digest('index.html')),sha(initial))
+  assert.equal(await second(digest('theme.css')),sha(css))
+  if(!process.env.LOCAL_QT_CDP)assert(await evaluate('navigator.onLine'))
+  const count=sent
+  assert(await evaluate(`caches.open('${ns+build.version}').then(async c=>{window.cleanStyle=await c.match('theme.css');return c.delete('theme.css')})`))
+  // This client is online. Require a real V2 server response, rejection, and no V1 cache fill.
+  assert(await evaluate("fetch('theme.css',{cache:'no-store'}).then(()=>false,()=>true)"))
+  assert(sent>count)
+  assert(await evaluate(`caches.open('${ns+build.version}').then(async c=>!(await c.match('theme.css')))`))
+  assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fixture-version')"),'')
+  console.log('R1 CSS V1 offline exact',sha(css),'online V2 rejected on miss, network responses',sent-count,'no V1 insertion')
+  // Restore only the original test bytes after the rejection assertions.
+  await evaluate(`caches.open('${ns+build.version}').then(c=>c.put('theme.css',cleanStyle))`)
   // Deliberately park the draft. Do not force either client to reload.
   if(await evaluate("dopPilot.paused")){
    await evaluate("$('#pause button').click()")
@@ -129,7 +200,10 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
  }catch(err){console.error(err);throw err}finally{ws.close()}
  await wait(600)
  await open(base+'#tu')
- assert(await evaluate("fetch('index.html').then(r=>r.text()).then(s=>s.includes('<!--second-->'))"))
+ assert.equal(await evaluate(digest('index.html')),sha(newIndex))
+ assert.equal(await evaluate(digest('theme.css')),sha(newCss))
+ assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--fixture-version')"),'second')
+ console.log('R1 CSS V2 activated naturally',sha(newCss))
  assert.deepEqual(await keys(),[ns+build.version,ns+v2.id].sort())
  console.log('R1 two tabs, offline old shell / draft / waiting / camera / reopen OK')
  serve(v3.files)

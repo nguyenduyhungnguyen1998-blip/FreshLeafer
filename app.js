@@ -303,6 +303,7 @@ document.addEventListener('click',e=>{
  if(window.dopPilot?.publicOnly&&['record','activate','applyMeta','resetdemo','liveQR','livePhoto','metadata','askreset'].includes(a))return
  if(personal&&['bind','seal','applyMeta','deleteOne'].includes(a))return saveFromTab(a,b)
  if(personal&&a==='discardLocal'){
+  if(window.dopPilot?.issue&&!confirm('Bỏ phần đang làm và trở về tủ?'))return
   if($('#paper')||$('.confirm52'))removeDraft(tag)
   editing=false;pending=null;resetShelf();go('my');return
  }

@@ -66,15 +66,78 @@
   }
   paintRoute();cover(false)
  }
+ // The cover stays up while inspecting both the previous view and current storage.
+ // This is an optimistic read, not a transaction or a replacement for the write lock.
+ let revision=0,removed='',issue=''
+ addEventListener('storage',e=>{
+  if(held&&(e.key===null||e.key.startsWith(prefix)))revision++
+ })
+ function dirty(){
+  return !!(editing||$('#paper,.confirm52,#aim,#meta-title,[data-act=deleteOne]')||
+   mode==='result'||mode==='manual'||mode==='unclear'||activePhoto||revokePhoto||writeTask||$('#serial')?.value)
+ }
+ function snapshot(){
+  const raw=new Map(),store=localStorage
+  for(let i=0;i<store.length;i++){
+   const key=store.key(i)
+   if(!key?.startsWith(prefix))continue
+   const code=key.slice(prefix.length)
+   if(tagPattern.test(code))raw.set(code,store.getItem(key))
+  }
+  return raw
+ }
+ function reconcile(raw){
+  const next={},deleted=new Set(),changed=new Set()
+  for(const code of new Set([...Object.keys(registry),...raw.keys()])){
+   const old=registry[code],value=raw.get(code)
+   if(temporary.has(code)&&old){
+    next[code]=old
+    if(value!=null&&value!==originals.get(old))changed.add(code)
+    continue
+   }
+   if(old&&value!=null&&originals.get(old)===value){next[code]=old;continue}
+   if(value==null){if(old)changed.add(code);continue}
+   const p=JSON.parse(value)
+   if(p?.code!==code)throw Error('Invalid record')
+   if(p.deleted===true){
+    deleted.add(code)
+    if(old||!usedCodes.has(code))changed.add(code)
+   }else{
+    if(!classify(p)||!validPack(p))throw Error('Invalid record')
+    next[code]=p;originals.set(p,value);changed.add(code)
+   }
+  }
+  if(!changed.size)return
+  registry=next
+  for(const code of deleted)usedCodes.add(code)
+  const affected=changed.has(tag)
+  if(dirty()){
+   if(affected){
+    issue=deleted.has(tag)||!next[tag]?'deleted':'changed'
+    conflict=true
+    showConflict()
+   }
+   return
+  }
+  if(affected||state()==='my'||state()==='home'||state().startsWith('my-')){
+   removed=affected&&!next[tag]?tag:''
+   try{paintRoute()}finally{removed=''}
+  }
+ }
  function hold(loss){
   ++generation
-  if(!held)held={node:document.activeElement,y:scrollY,x:scrollX,url:location.href,state:history.state}
+  if(!held){
+   const node=document.activeElement
+   held={node,y:scrollY,x:scrollX,url:location.href,state:history.state,
+    caret:node?.selectionStart==null?null:[node.selectionStart,node.selectionEnd,node.selectionDirection]}
+  }
   confirmedLoss=confirmedLoss||loss
   cover(true)
   if(cameraSession)cameraFallback(cameraSession.qr,'Hãy mở lại camera khi cần.')
   if(!pause.open)pause.showModal()
-  $('#pausedTitle').textContent=confirmedLoss?'Chưa có kết nối':'Đang kiểm tra kết nối…'
-  pause.querySelector('p').textContent='Giữ tab này mở để tiếp tục từ chỗ đang dừng. Thao tác lưu sẽ không tự chạy.'
+  $('#pausedTitle').textContent=confirmedLoss?'Chưa có kết nối. Thử lại khi có mạng.':'Đang kiểm tra kết nối…'
+  pause.querySelector('p').textContent=dirty()?'Giữ tab này mở để không mất phần đang làm.':''
+  resume.textContent='Thử kết nối lại'
  }
  async function wake(explicit=false){
   if(!started||document.hidden||pending)return
@@ -92,24 +155,50 @@
   if(ok===null||document.hidden||!held)return
   if(!ok){
    confirmedLoss=true;online=false
-   $('#pausedTitle').textContent='Chưa có kết nối'
-   pause.querySelector('p').textContent='Giữ tab này mở. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.'
-   resume.textContent='Thử kết nối lại'
+   $('#pausedTitle').textContent='Chưa có kết nối. Thử lại khi có mạng.'
+   pause.querySelector('p').textContent=(dirty()?'Giữ tab này mở để không mất phần đang làm. ':'')+'Kiểm tra Wi-Fi hoặc dữ liệu di động.'
    return
   }
   if(confirmedLoss&&!explicit){
-   $('#pausedTitle').textContent='Đã có kết nối'
+   $('#pausedTitle').textContent='Đã có mạng.'
    resume.textContent='Tiếp tục'
    return
   }
-  const {node,x,y}=held
+  const ticket=generation,url=held.url,route=state(),rev=revision
+  const current=()=>held&&ticket===generation&&!document.hidden&&url===location.href&&route===state()
+  if(!current())return
+  try{
+   const first=snapshot()
+   await new Promise(resolve=>setTimeout(resolve,0))
+   if(!current())return
+   const last=snapshot()
+   if(!current())return
+   if(rev!==revision||first.size!==last.size||[...first].some(([k,v])=>last.get(k)!==v))return wake(explicit)
+   reconcile(last)
+  }catch{
+   if(!current())return
+   confirmedLoss=true
+   $('#pausedTitle').textContent='Chưa đọc được tủ trên máy này. Hãy thử lại.'
+   resume.textContent='Thử lại'
+   return
+  }
+  if(!current())return
+  const {node,x,y,caret}=held
   held=null;confirmedLoss=false;online=true
   pause.close();cover(false)
-  if(node?.isConnected)node.focus({preventScroll:true})
+  if(node?.isConnected&&!node.disabled){
+   node.focus({preventScroll:true})
+   if(caret)node.setSelectionRange(...caret)
+  }else{
+   const target=$('.tabConflict,.detail16 h1,main h1,main h2')
+   if(target){target.tabIndex=-1;target.focus({preventScroll:true})}
+  }
   window.scrollTo(x,y)
   syncDay()
  }
  window.dopPilot={
+  get removed(){return removed},
+  get issue(){return issue},
   get publicOnly(){return publicOnly},
   get paused(){return pending||!!held},
   get navigation(){return navigation},
@@ -122,12 +211,15 @@
   holdHistory(){
    if(!started)return true
    if(!held)return false
+   ++generation
    if(location.href!==held.url)history.replaceState(held.state,'',held.url)
+   queueMicrotask(()=>wake())
    return true
   },
   defer(route){
    if(permitted)return false
    if(!started||held)return true
+   issue=''
    if(publicRoute(route)){
     if(pending){++generation;pending=false;retry.hidden=false;bar.hidden=!publicOnly;cover(false)}
     return false
