@@ -1,4 +1,5 @@
 // Node 24, no npm dependencies. Run from repository root after python3 build.py.
+import "./r0.mjs"
 import {spawn} from 'node:child_process'
 import {readFileSync,mkdtempSync,rmSync,existsSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -212,6 +213,7 @@ async function run(){
   await tap('seal');await open(receipt)
   assert.deepEqual(await evaluate("[packages[index].result.hex,packages[index].result.manual,!!$('.chosenPhoto,.sampleSignals,[data-act=seal]'),$('.meter').textContent.includes('#')]"),[hex,false,false,false])
   console.log('DOPFRESH activation / WebP / QR rejection / label vs reference / saved raw',hex)
+  console.log('R0',await evaluate(fixtures+'\ncheckDecisionScreens()'))
  }finally{colors.close()}
  const isolated=[]
  try{
