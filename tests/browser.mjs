@@ -454,7 +454,7 @@ async function run(){
  console.log('FL04 all 22 offline OK')
  assert.deepEqual(errors,[])
  console.log('Offline file, local fallback and receipt reload OK')
- await checkSandbox({open,evaluate,until,command})
+ await checkSandbox({open,evaluate,until,command,port})
  assert.deepEqual(errors,[])
 }
 try{await run()}finally{

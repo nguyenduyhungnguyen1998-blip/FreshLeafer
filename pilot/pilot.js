@@ -164,7 +164,7 @@
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():wake())
  document.addEventListener('freeze',suspend)
  document.addEventListener('resume',()=>wake())
- if('serviceWorker' in navigator)navigator.serviceWorker.register(root+'sw.js',{scope:root,updateViaCache:'none'}).catch(()=>null)
+ const registration='serviceWorker' in navigator?navigator.serviceWorker.register(root+'sw.js',{scope:root,updateViaCache:'none'}).catch(()=>null):null
  cover(true)
  bar.hidden=false;retry.hidden=true;message.textContent='Đang mở DOPFRESH…'
  for(const [name,integrity] of SCRIPT_LIST){
@@ -188,9 +188,22 @@
  function safe(){
   return !!document.querySelector('main .inventory')&&!document.querySelector('#panel > *,#overlay > *')&&!pause.open
  }
+ const release=document.createElement('details')
+ release.id='release';release.hidden=true
+ release.innerHTML='<summary>Có bản cập nhật đang chờ</summary><p>Bạn có thể tiếp tục dùng bản này. Khi đã lưu xong và đóng camera, hãy đóng tất cả tab DOPFRESH rồi mở lại khi có mạng.</p>'
+ install.before(release)
+ let reg
  function notices(){
+  release.hidden=!reg?.waiting||!safe()||pending||!!cameraSession||!!writeTask||editing
+
   install.hidden=!safe()||!online||publicOnly||matchMedia('(display-mode: standalone)').matches||!!navigator.standalone
  }
+ registration?.then(value=>{
+  if(!value)return
+  reg=value
+  const watch=()=>{reg.installing?.addEventListener('statechange',notices);notices()}
+  reg.addEventListener('updatefound',watch);watch()
+ })
  new MutationObserver(notices).observe(document.body,{childList:true,subtree:true})
  notices()
 })()

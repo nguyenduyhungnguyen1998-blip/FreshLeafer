@@ -41,6 +41,14 @@ def build():
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_bytes(data)
 if __name__=='__main__':
+    if sys.argv[1:]==['--loopback','--retire']:
+        # Serve this directory as /r1/ instead of the app. Never overwrite its build.
+        stop=out.parent/'retire'
+        stop.mkdir(parents=True,exist_ok=True)
+        script=(src/'retire.js').read_text().replace('SHELL_ROOT',json.dumps(origin))
+        (stop/'sw.js').write_text(script)
+        (stop/'index.html').write_text('<!doctype html><html lang="vi"><meta charset="utf-8"><title>DOPFRESH</title><p>Bản thử đã dừng. Bạn có thể đóng tab này.</p></html>')
+        sys.exit(0)
     if sys.argv[1:]!=['--loopback']:
         sys.exit('Use --loopback for a local sandbox only')
     build()

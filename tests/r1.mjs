@@ -3,25 +3,35 @@ import {strict as assert} from 'node:assert'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {createServer} from 'node:http'
+import {lifecycle} from './lifecycle.mjs'
 import {once} from 'node:events'
 
-export async function checkSandbox({open,evaluate,until,command}){
+export async function checkSandbox({open,evaluate,until,command,port}){
  const build=JSON.parse(execFileSync('python3',['pilot/build.py','--loopback']))
  const base='http://127.0.0.1:48731/r1/'
  const mime={js:'text/javascript',html:'text/html',txt:'text/plain',css:'text/css',woff:'font/woff',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
  const allowed=new Set([...Object.keys(build.files),'probe.txt','sw.js'])
  let connected=true,captive=false,delayScript=false,delayProbe=false,release,finishProbe
+ let overrides={},fault
+ const serve=(files,issue)=>{overrides=files;fault=issue}
  const app=createServer((req,res)=>{
   const path=req.url.slice(4)||'index.html'
-  if(!req.url.startsWith('/r1/')||!allowed.has(path)||!connected){res.writeHead(503);res.end();return}
+  if(req.method!=='GET'||req.headers.authorization||req.headers.range||!req.url.startsWith('/r1/')||!allowed.has(path)||!connected){res.writeHead(503);res.end();return}
   if(path==='probe.txt'&&captive){res.writeHead(200,{'Content-Type':'text/html'});res.end('Sign in');return}
-  const serve=()=>{
-   res.writeHead(200,{'Cache-Control':'no-store','Content-Type':mime[path.split('.').pop()]})
-   res.end(readFileSync('dist/sandbox/r1/'+path))
+  if(path==='reader.js'&&fault&&fault!=='quota'){
+   if(fault==='interrupted')return res.destroy()
+   if(fault==='redirect'){res.writeHead(302,{Location:'app.js'});res.end();return}
+   res.writeHead(200,{'Content-Type':'text/html'});res.end('Sign in');return
   }
-  if(delayScript&&path==='customer.js')release=serve
-  else if(delayProbe&&path==='probe.txt')finishProbe=serve
-  else serve()
+  const send=()=>{
+   res.writeHead(200,{'Cache-Control':'no-store','Content-Type':mime[path.split('.').pop()]})
+   const body=overrides[path]??readFileSync('dist/sandbox/r1/'+path)
+   // Inject a deterministic quota failure inside the disposable test worker only.
+   res.end(path==='sw.js'&&fault==='quota'?"Cache.prototype.addAll=async()=>{throw new DOMException('full','QuotaExceededError')};"+body:body)
+  }
+  if(delayScript&&path==='customer.js')release=send
+  else if(delayProbe&&path==='probe.txt')finishProbe=send
+  else send()
  })
  try{
   app.listen(48731,'127.0.0.1')
@@ -162,6 +172,7 @@ export async function checkSandbox({open,evaluate,until,command}){
   console.log('R1 virtual video tracks ended, no restart, unconfirmed color unchanged')
   await command('Page.removeScriptToEvaluateOnNewDocument',{identifier:monitor.identifier})
   console.log('R1 pagehide, synthetic persisted pageshow, draft node/focus/scroll, captive bind and explicit retry OK')
+  await lifecycle({base,build,command,evaluate,open,until,port,serve})
  }finally{
   await command('Page.navigate',{url:'about:blank'})
   app.close()
