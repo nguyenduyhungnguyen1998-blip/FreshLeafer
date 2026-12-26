@@ -202,7 +202,14 @@ ok(!candidate&&$('#observed.invalid')&&$('[data-act=takeColor]').disabled,'white
 chart.width=chart.height=320
 ctx.fillStyle='#AB70AC';ctx.fillRect(0,0,160,320)
 ctx.fillStyle='#FFFFFF';ctx.fillRect(160,0,160,320)
-readImage(await asFile('image/png'));await sleep(220)
+// Replacement deliberately keeps the old white canvas mounted until decode succeeds.
+const whiteCanvas=$('#aim .sourcePhoto')
+readImage(await asFile('image/png'))
+for(let n=0;n<120&&whiteCanvas.isConnected;n++)await sleep(25)
+const nextCanvas=$('#aim .sourcePhoto')
+if(whiteCanvas.isConnected||!nextCanvas||nextCanvas.width!==320||nextCanvas.height!==320||revokePhoto)
+ throw Error('Expected decoded 320 × 320 replacement before pointer checks')
+await new Promise(requestAnimationFrame)
 {
  const image=$('#aim .sourcePhoto'),use=$('[data-act=takeColor]'),lens=$('#lens')
  const rect=image.getBoundingClientRect(),top=use.getBoundingClientRect().top
