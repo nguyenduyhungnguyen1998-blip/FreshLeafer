@@ -173,6 +173,9 @@ def disconnect(browser):
         p.wait_for_selector('#pause[open]')
         shot(p,'320-paused')
         ctx.set_offline(False)
+        p.wait_for_function("document.querySelector('#pause button').textContent==='Tiếp tục'")
+        assert state(p)==before
+        p.click('#pause button')
         p.wait_for_selector('#pause',state='hidden')
         assert state(p)==before and p.evaluate("heldInput===document.activeElement&&heldInput.isConnected&&heldInput.value==='DRAFT_TEST'")
         p.click('#paper button[type=submit]')
@@ -189,6 +192,9 @@ def disconnect(browser):
             p.wait_for_function("document.querySelector('#pause p').innerText.includes('Wi-Fi')")
             files['probe.txt']=normal
             p.evaluate("window.dispatchEvent(new Event('focus'))")
+            p.wait_for_function("document.querySelector('#pause button').textContent==='Tiếp tục'")
+            assert state(p)==before
+            p.click('#pause button')
             p.wait_for_selector('#pause',state='hidden')
             assert state(p)==before
             p.evaluate("a=>{let b=document.querySelector('[data-act='+a+']');b.click();b.click();return writeTask}",action)

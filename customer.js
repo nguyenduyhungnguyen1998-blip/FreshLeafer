@@ -54,12 +54,15 @@ function validPack(p){
 const usedCodes=new Set(), temporary=new Set()
 const draftKey='freshleaf-drafts-v1'
 let drafts={}
+function restoreDrafts(){
 try{
  const items=window.dopPilot?.publicOnly?{}:JSON.parse(sessionStorage.getItem(draftKey)||'{}')
  for(const [id,p] of Object.entries(items)){
   if(p&&classify(p)&&(validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
  }
 }catch{}
+}
+if(!window.dopPilot)restoreDrafts()
 // A parked draft belongs to this tab, even if another tab registers its code.
 function flagDraft(code){
  if(drafts[code]&&!drafts[code].conflict){drafts[code].conflict=true;syncDrafts()}
@@ -664,6 +667,7 @@ function finishEntry(keep){
  if(keep)toast(saved?'Đã giữ bản nháp trong tab này':'Chỉ giữ đến khi tải lại trang')
 }
 function browserRoute(){
+ if(window.dopPilot?.holdHistory())return
  if(guideBack())return
  inPageRoute=''
  if(editing&&$('#paper')){
@@ -679,5 +683,5 @@ function browserRoute(){
 }
 window.addEventListener('beforeunload',e=>{
  if(!editing||!$('#paper'))return
- if(!saveDraftValues(copyForm())){e.preventDefault();e.returnValue=''}
+ if(window.dopPilot?.paused||!saveDraftValues(copyForm())){e.preventDefault();e.returnValue=''}
 })

@@ -278,7 +278,7 @@ function observeDecision(){
    }
   })
   frames.push({ms:Math.round(t-start),flying,visible,misses,shift})
-  if(t-start<680||flying)requestAnimationFrame(sample)
+  if(t-start<680||flying||frames.length<42)requestAnimationFrame(sample)
   else window.decisionDone=true
  }
  requestAnimationFrame(sample)

@@ -2,77 +2,171 @@
  const root=SHELL_ROOT
  const bar=document.getElementById('connection'),pause=document.getElementById('pause')
  const message=bar.querySelector('span'),retry=bar.querySelector('button')
- const blocked=()=>{bar.hidden=false;message.textContent='Đang ngoại tuyến · Bạn vẫn có thể xem hướng dẫn.'}
  if(![root,root+'index.html'].includes(location.href.split('#')[0])||!isSecureContext){
   bar.hidden=false;message.textContent='Bản thử chỉ mở trên máy thử được chỉ định.';retry.hidden=true
   return
  }
- // This network-only sentinel is outside the worker's table. Never accept redirects or captive HTML.
- let previousFocus
- let generation=0,online=false,started=false,publicOnly=false
+ // No storage or application rendering during script loading. A probe proves
+ // only that this loopback server replied, never identity or permission.
+ let lostDuringLoad=false,generation=0,started=false,online=false,publicOnly=true,pending=true,permitted=false
+ let navigation=Promise.resolve(),held=null,confirmedLoss=false,privateLoaded=false
+ const publicRoute=r=>/^(tu|tu-[1-6]|FL-0[1-6])$/.test(r)
+ const cover=on=>document.body.classList.toggle('paused',on)
+ const resume=pause.querySelector('button')
  const probe=async()=>{
-  const ticket=++generation
+  const ticket=++generation,url=location.href
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500)
   let ok=false
   try{
-   const response=await fetch(root+'probe.txt',{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(3500)})
-   ok=response.status===200&&response.headers.get('content-type')?.split(';')[0]==='text/plain'&&await response.text()==='DOPFRESH-R1-OK'
-  }catch{}
-  if(ticket!==generation)return false
-  setConnection(ok)
-  return ok
+   const r=await fetch(root+'probe.txt',{cache:'no-store',redirect:'error',credentials:'omit',signal:controller.signal})
+   ok=r.status===200&&r.url===root+'probe.txt'&&r.headers.get('content-type')?.split(';')[0]==='text/plain'&&await r.text()==='DOPFRESH-R1-OK'
+  }catch{}finally{clearTimeout(timer)}
+  if(ticket!==generation||url!==location.href)return null
+  return ok&&navigator.onLine
  }
- function setConnection(ok){
-  online=ok
-  if(!started)return
+ function banner(ok){
+  online=ok;bar.hidden=false
+  message.textContent=ok?'Đã có kết nối. Mở lại để tiếp tục.':'Đang ngoại tuyến · Bạn vẫn có thể tập đọc màu và xem hướng dẫn.'
+  retry.textContent=ok?'Mở lại':'Thử lại'
+ }
+ function paintRoute(){
+  permitted=true
+  try{render()}finally{permitted=false}
+ }
+ function offline(){
+  ++generation;online=false
+  if(!started){lostDuringLoad=true;return}
+  if(held||personal&&!pending){hold(true);return}
+  pending=false;publicOnly=true;retry.hidden=false
+  // A public session must not reuse saved names, notes or personal filters.
+  if(personal)leavePersonal()
+  foods.splice(0,foods.length,...initial.map(f=>f.slice()));cats.length=6
+  labels={};readings={};added=draft=null;resetShelf()
+  $('#tip').textContent=''
+  banner(false);paintRoute();cover(false)
+ }
+ async function enter(first){
+  pending=true;cover(true)
+  bar.hidden=false;retry.hidden=true;message.textContent='Đang kiểm tra kết nối…'
+  const ok=await probe()
+  if(ok===null)return
+  retry.hidden=false
+  if(!ok||document.hidden)return offline()
+  publicOnly=false;online=true;pending=false;bar.hidden=true
+  if(first){restorePreferences();applyMotion();restoreSample()}
+  if(!privateLoaded&&(!publicRoute(state())||!location.hash)){
+   restoreDrafts();privateLoaded=true
+   if(!location.hash){
+    loadPersonal()
+    if(Object.keys(registry).length||Object.keys(drafts).length)defaultShelf='my'
+   }
+  }
+  paintRoute();cover(false)
+ }
+ function hold(loss){
+  ++generation
+  if(!held)held={node:document.activeElement,y:scrollY,x:scrollX,url:location.href,state:history.state}
+  confirmedLoss=confirmedLoss||loss
+  cover(true)
+  if(cameraSession)cameraFallback(cameraSession.qr,'Hãy mở lại camera khi cần.')
+  if(!pause.open)pause.showModal()
+  $('#pausedTitle').textContent=confirmedLoss?'Chưa có kết nối':'Đang kiểm tra kết nối…'
+  pause.querySelector('p').textContent='Giữ tab này mở để tiếp tục từ chỗ đang dừng. Thao tác lưu sẽ không tự chạy.'
+ }
+ async function wake(explicit=false){
+  if(!started||document.hidden||pending)return
   if(publicOnly){
-   bar.hidden=false
-   message.textContent=ok?'Đã có mạng. Bạn có thể mở lại ứng dụng.':'Đang ngoại tuyến · Bạn có thể tập đọc màu và xem hướng dẫn.'
-   retry.textContent=ok?'Mở lại':'Thử lại'
-   if(!ok&&!publicPath())blocked()
+   const ok=await probe()
+   if(ok!==null)banner(ok)
    return
   }
-  if(!ok&&!pause.open){
-   previousFocus=document.activeElement
-   pause.showModal()
-   document.body.classList.add('paused')
-   if(cameraSession)cameraFallback(cameraSession.qr,'Hãy mở lại camera khi cần.')
-  }else if(ok&&pause.open){
-   document.body.classList.remove('paused')
-   pause.close()
-   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})
-   previousFocus=null
+  if(!personal&&!held){
+   if(await probe()===false)offline()
+   return
   }
+  hold(false)
+  const ok=await probe()
+  if(ok===null||document.hidden||!held)return
+  if(!ok){
+   confirmedLoss=true;online=false
+   $('#pausedTitle').textContent='Chưa có kết nối'
+   pause.querySelector('p').textContent='Giữ tab này mở. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.'
+   resume.textContent='Thử kết nối lại'
+   return
+  }
+  if(confirmedLoss&&!explicit){
+   $('#pausedTitle').textContent='Đã có kết nối'
+   resume.textContent='Tiếp tục'
+   return
+  }
+  const {node,x,y}=held
+  held=null;confirmedLoss=false;online=true
+  pause.close();cover(false)
+  if(node?.isConnected)node.focus({preventScroll:true})
+  window.scrollTo(x,y)
+  syncDay()
  }
- function publicPath(){return /^#?(tu|tu-[1-6]|FL-0[1-6])?$/.test(location.hash)}
- const reg='serviceWorker' in navigator?navigator.serviceWorker.register(root+'sw.js',{scope:root,updateViaCache:'none'}).catch(()=>null):Promise.resolve(null)
- await probe()
- publicOnly=!online
- document.body.classList.toggle('public',publicOnly)
  window.dopPilot={
-  publicOnly,
-  get paused(){return !online&&!publicOnly},
-  async authorize(){if(publicOnly||!online)return false;return await probe()&&online},
+  get publicOnly(){return publicOnly},
+  get paused(){return pending||!!held},
+  get navigation(){return navigation},
+  async authorize(){
+   if(publicOnly||this.paused||!online)return false
+   const ok=await probe()
+   if(ok===false)offline()
+   return ok===true&&!this.paused&&!publicOnly
+  },
+  holdHistory(){
+   if(!started)return true
+   if(!held)return false
+   if(location.href!==held.url)history.replaceState(held.state,'',held.url)
+   return true
+  },
+  defer(route){
+   if(permitted)return false
+   if(!started||held)return true
+   if(publicRoute(route)){
+    if(pending){++generation;pending=false;retry.hidden=false;bar.hidden=!publicOnly;cover(false)}
+    return false
+   }
+   if(publicOnly&&!pending)return false
+   if(!pending&&personal&&route===prev)return false
+   navigation=enter(false)
+   return true
+  },
   intercept(route){
-   if(!publicOnly||/^(tu|tu-[1-6]|FL-0[1-6])$/.test(route))return false
-   blocked()
+   if(!publicOnly||publicRoute(route))return false
    const title=route==='my'?'Kết nối mạng để xem tủ của bạn':'Kết nối mạng để mở mã này'
-   document.querySelector('main').innerHTML='<div class="wrap"><article class="surface empty"><h2>'+title+'</h2><p>Trong lúc chờ, bạn có thể tập đọc màu trên ảnh có sẵn.</p><button data-act="demoShelf" class="mainbutton">Xem tủ trải nghiệm</button></article></div>'
+   main.innerHTML='<div class="wrap"><article class="surface empty"><h2>'+title+'</h2><p>Trong lúc chờ, bạn có thể tập đọc màu trên ảnh có sẵn.</p><button data-act="demoShelf" class="mainbutton">Xem tủ trải nghiệm</button></article></div>'
    return true
   }
  }
  pause.oncancel=e=>e.preventDefault()
- pause.querySelector('button').onclick=async()=>{
-  if(!await probe()&&pause.open)pause.querySelector('p').textContent='Vẫn chưa có kết nối. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.'
- }
+ resume.onclick=()=>wake(true)
  retry.onclick=async()=>{
   const reopen=online
-  if(await probe()&&reopen)location.reload()
+  const ok=await probe()
+  if(ok===null)return
+  if(ok&&reopen)location.reload()
+  else banner(ok)
  }
- addEventListener('offline',()=>{generation++;setConnection(false)})
- addEventListener('online',probe)
- addEventListener('pageshow',probe)
- addEventListener('focus',probe)
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})
+ function suspend(){
+  if(!started)return
+  if(pending)return offline()
+  if(personal)hold(false)
+  else ++generation
+ }
+ addEventListener('offline',offline)
+ addEventListener('online',()=>wake())
+ addEventListener('pagehide',suspend)
+ addEventListener('pageshow',e=>{if(e.persisted)wake()})
+ addEventListener('focus',()=>wake())
+ document.addEventListener('visibilitychange',()=>document.hidden?suspend():wake())
+ document.addEventListener('freeze',suspend)
+ document.addEventListener('resume',()=>wake())
+ if('serviceWorker' in navigator)navigator.serviceWorker.register(root+'sw.js',{scope:root,updateViaCache:'none'}).catch(()=>null)
+ cover(true)
+ bar.hidden=false;retry.hidden=true;message.textContent='Đang mở DOPFRESH…'
  for(const [name,integrity] of SCRIPT_LIST){
   const script=document.createElement('script')
   script.src=root+name;script.integrity=integrity
@@ -80,12 +174,13 @@
   document.body.append(script)
   if(!await loaded){
    message.textContent='Chưa tải đủ ứng dụng. Kết nối mạng rồi mở lại.';bar.hidden=false
-   retry.onclick=()=>location.reload()
+   cover(false);retry.hidden=false;retry.onclick=()=>location.reload()
    return
   }
  }
  started=true
- setConnection(online)
+ if(lostDuringLoad)offline()
+ else await enter(true)
  const install=document.createElement('details')
  install.id='installHint'
  install.innerHTML='<summary>Thêm vào màn hình chính</summary><p>Android · Mở trình đơn Chrome, chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.</p><p>iPhone · Mở trong Safari, chọn Chia sẻ rồi Thêm vào Màn hình chính.</p>'

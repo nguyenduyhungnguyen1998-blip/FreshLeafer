@@ -3,8 +3,8 @@ const date=n=>n===null?"—":new Date(base+n*dayms).toISOString().slice(0,10).sp
 const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
 const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-loadPersonal()
-const defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
+if(!window.dopPilot)loadPersonal()
+let defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
 let inPageRoute=''
 const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>inPageRoute||location.hash.slice(1)||defaultShelf
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
@@ -14,6 +14,7 @@ function add(x){
  added=x; foods[6]=[foods[x.kind][0],x.weight,x.end,0];cats[6]=cats[x.kind]
 }
 function valid(x){return x&&Number.isInteger(x.kind)&&x.kind>=0&&x.kind<6&&Number.isInteger(x.weight)&&x.weight>0&&x.weight<=99999&&Number.isInteger(x.start)&&Number.isInteger(x.end)&&x.start<=0&&x.end>=x.start&&x.start>=-3650&&x.end<3650}
+function restoreSample(){
 try{
  const mem=window.dopPilot?.publicOnly?null:JSON.parse(localStorage.getItem(KEY))
  if(mem){
@@ -22,6 +23,8 @@ try{
  foods.forEach((f,i)=>{const rec=mem.log&&mem.log[i];if(rec&&[1,2,3].includes(rec.hue)){readings[i]=rec;f[3]=rec.hue}})
  }
 }catch(e){saveOK=false}
+}
+if(!window.dopPilot)restoreSample()
 function save(){
  if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return 'Chưa lưu'
  if(personal)return writePackage(index)
@@ -202,6 +205,7 @@ function refreshDay(updateReceipt=true){
 }
 let midnightTimer
 function syncDay(){
+ if(window.dopPilot?.paused)return
  clearTimeout(midnightTimer)
  const now=Date.now()
  const next=Date.parse(vnDay(now)+'T00:00:00+07:00')+dayms
@@ -264,6 +268,7 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ if(window.dopPilot?.defer(state()))return
  editing=false;exitTo=null
  quick=false
  activePhoto=null;measurement=null
@@ -303,8 +308,9 @@ document.addEventListener('click',e=>{
  }
  if(a==='retrySerial'||a==='retryQR'){
   addOrigin='tu';go('home')
-  if(a==='retryQR')cameraAction('liveQR')
-  else $('#serial').focus()
+  const again=()=>{if($('#serial')){if(a==='retryQR')cameraAction('liveQR');else $('#serial').focus()}}
+  if(window.dopPilot)window.dopPilot.navigation.then(again)
+  else again()
   return
  }
  if(a==='hint')return toggleHint(b)
