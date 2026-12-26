@@ -1,5 +1,6 @@
 // Node 24, no npm dependencies. Run from repository root after python3 build.py.
 import "./r0.mjs"
+import {checkSandbox} from './r1.mjs'
 import {spawn} from 'node:child_process'
 import {readFileSync,mkdtempSync,rmSync,existsSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -453,6 +454,8 @@ async function run(){
  console.log('FL04 all 22 offline OK')
  assert.deepEqual(errors,[])
  console.log('Offline file, local fallback and receipt reload OK')
+ await checkSandbox({open,evaluate,until,command})
+ assert.deepEqual(errors,[])
 }
 try{await run()}finally{
  ws?.close()

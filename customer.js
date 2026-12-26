@@ -55,7 +55,7 @@ const usedCodes=new Set(), temporary=new Set()
 const draftKey='freshleaf-drafts-v1'
 let drafts={}
 try{
- const items=JSON.parse(sessionStorage.getItem(draftKey)||'{}')
+ const items=window.dopPilot?.publicOnly?{}:JSON.parse(sessionStorage.getItem(draftKey)||'{}')
  for(const [id,p] of Object.entries(items)){
   if(p&&classify(p)&&(validPack(p)||incomplete(p))&&tagPattern.test(id)&&p.code===id&&!p.result&&typeof p.fields?.source==='string')drafts[id]=p
  }
@@ -65,6 +65,7 @@ function flagDraft(code){
  if(drafts[code]&&!drafts[code].conflict){drafts[code].conflict=true;syncDrafts()}
 }
 function loadPersonal(){
+ if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return
  try{
   const recordStore=window.localStorage
   if(!recordStore)return
@@ -448,7 +449,7 @@ function resultPanel(i,r,saved,view){
   '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
  const practice=sample&&saved&&mode==='start'
- const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ trải nghiệm'):btn('record','Lưu vào tủ trải nghiệm')):
+ const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved||window.dopPilot?.publicOnly?btn('view','Xem trong tủ trải nghiệm'):btn('record','Lưu vào tủ trải nghiệm')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
  const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ trải nghiệm','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chọn lại ô màu hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
@@ -514,6 +515,7 @@ function customerAction(a,e){
 
 // Drafts are form fields only, scoped to this tab. Neither photos nor results go here.
 function syncDrafts(){
+ if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return false
  try{sessionStorage.setItem(draftKey,JSON.stringify(drafts));return true}catch{return false}
 }
 function removeDraft(code){delete drafts[code];syncDrafts()}
@@ -595,10 +597,15 @@ function saveFromTab(action,button){
   else customerAction(action)
  }
  // Serialize check and write by code across same-origin tabs where supported.
- if(!durable||!navigator.locks)return apply()
- writeTask=navigator.locks.request(prefix+id,apply).finally(()=>{writeTask=null})
+ // Probe inside the lock. Recheck the button, label and raw record after the network round trip.
+ const commit=window.dopPilot?async()=>{if(await window.dopPilot.authorize())apply()}:apply
+ if(!durable||!navigator.locks){
+  if(!window.dopPilot)return apply()
+  writeTask=commit().finally(()=>{writeTask=null})
+ }else writeTask=navigator.locks.request(prefix+id,commit).finally(()=>{writeTask=null})
 }
 window.addEventListener('storage',e=>{
+ if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return
  if(e.key!==null&&!e.key.startsWith(prefix))return
  const id=e.key===null?null:e.key.slice(prefix.length)
  if(id!==null&&!tagPattern.test(id))return

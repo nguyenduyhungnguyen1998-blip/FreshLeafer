@@ -15,7 +15,7 @@ function add(x){
 }
 function valid(x){return x&&Number.isInteger(x.kind)&&x.kind>=0&&x.kind<6&&Number.isInteger(x.weight)&&x.weight>0&&x.weight<=99999&&Number.isInteger(x.start)&&Number.isInteger(x.end)&&x.start<=0&&x.end>=x.start&&x.start>=-3650&&x.end<3650}
 try{
- const mem=JSON.parse(localStorage.getItem(KEY))
+ const mem=window.dopPilot?.publicOnly?null:JSON.parse(localStorage.getItem(KEY))
  if(mem){
  restoreLabels(mem.labels);
  if(valid(mem.item))add(mem.item)
@@ -23,6 +23,7 @@ try{
  }
 }catch(e){saveOK=false}
 function save(){
+ if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return 'Chưa lưu'
  if(personal)return writePackage(index)
  try{if(saveOK)localStorage.setItem(KEY,JSON.stringify({item:added,log:readings,labels}))}catch(e){saveOK=false}
  return saveOK?'Đã lưu trên trình duyệt này':'Chỉ giữ trong phiên này'
@@ -272,6 +273,7 @@ function render(){
  guideHistoryURL=history.state?.guide?location.href:''
  panel.innerHTML='';document.body.style.overflow='';main.removeAttribute('aria-hidden')
  mode='start';selected=0;index=-1
+ if(window.dopPilot?.intercept(route))return
  if(customerRoute(route,was))return
  const direct=route.match(/^FL-0([1-7])$/),drawer=route.match(/^tu-([1-7])$/)
  if(route==='tu'){dash();window.scrollTo(0,was.startsWith('tu-')?position:0);if(was.startsWith('tu-')){const b=$('[data-act="p'+(+was.slice(-1)-1)+'"]');if(b)b.focus({preventScroll:true})}return}
@@ -292,6 +294,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
+ if(window.dopPilot?.paused)return
+ if(window.dopPilot?.publicOnly&&['record','activate','applyMeta','resetdemo','liveQR','livePhoto','metadata','askreset'].includes(a))return
  if(personal&&['bind','seal','applyMeta','deleteOne'].includes(a))return saveFromTab(a,b)
  if(personal&&a==='discardLocal'){
   if($('#paper')||$('.confirm52'))removeDraft(tag)
@@ -353,6 +357,7 @@ document.addEventListener('click',e=>{
  else if(state()==='tu')action(a)
 })
 document.addEventListener('keydown',e=>{
+ if(window.dopPilot?.paused)return
  const m=overlay.firstChild||$('.detail16');if(!m)return
  if(e.key==='Escape'){e.preventDefault()
   const hint=$('.assist[aria-expanded=true]')

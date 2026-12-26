@@ -1,0 +1,26 @@
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="180.png">
+<meta name="theme-color" content="#134D37">
+<meta name="referrer" content="no-referrer">
+<style>
+#connection,#installHint,#release{background:#fffdf7;color:#134d37;font-size:14px;padding:0 max(4%,(100% - 1080px)/2);line-height:1.5}
+#connection:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e2f2ea;padding-block:6px}
+#connection button,#installHint summary,#release summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:#09594b;font-weight:700}
+#connection button{padding:0 10px;background:#fffdf7;flex-shrink:0;font-size:14px}
+#installHint summary:before,#release summary:before{content:'＋';margin-right:6px}
+#installHint[open] summary:before,#release[open] summary:before{content:'−'}
+#installHint p,#release p{padding-bottom:14px;margin:0}
+#pause{width:min(90vw,380px);border:0;border-radius:20px;background:#fffdf7;color:#134d37;padding:22px}
+#pause::backdrop{background:#123e33}
+#pause p{line-height:1.5}
+#pause button,#pause a{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;border-radius:12px}
+#pause button{background:#0b6656;color:white}
+#pause a{color:#134d37;font-weight:bold}
+#pause a[hidden],.paused :is(header,main,#overlay,#panel,#tip),.public [data-act=metadata],.public [data-act=askreset]{visibility:hidden}
+#pause a[hidden],.public [data-act=metadata],.public [data-act=askreset]{display:none}
+</style>
+<body>
+<div id="connection" hidden><span role="status"></span><button type="button">Thử lại</button></div>
+<dialog id="pause" aria-labelledby="pausedTitle"><h2 id="pausedTitle">Chưa có kết nối</h2>
+<p>Giữ tab này mở. Khi có mạng, bạn có thể tiếp tục từ chỗ đang dừng.</p>
+<button type="button">Thử kết nối lại</button><a href="./#tu" target="_blank" rel="noopener">Mở trải nghiệm ở tab khác</a></dialog>
