@@ -112,6 +112,7 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
   }
   await evaluate("$('[data-act=draft]').click()")
   await until(()=>evaluate("!!$('.inventory')&&!$('#release').hidden"),'visible update after parking')
+  assert(await evaluate("$('#release summary').innerText.includes('mất bản nháp')"))
   await open(base+'#FL-FE000004')
   await evaluate("$('#paper').requestSubmit();$('[data-act=bind]').click();writeTask")
   await evaluate("$('[data-act=livePhoto]').click()")

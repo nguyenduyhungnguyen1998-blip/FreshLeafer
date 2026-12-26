@@ -186,14 +186,17 @@
  install.innerHTML='<summary>Thêm vào màn hình chính</summary><p>Android · Mở trình đơn Chrome, chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.</p><p>iPhone · Mở trong Safari, chọn Chia sẻ rồi Thêm vào Màn hình chính.</p>'
  document.querySelector('main').after(install)
  function safe(){
-  return !!document.querySelector('main .inventory')&&!document.querySelector('#panel > *,#overlay > *')&&!pause.open
+  return !!document.querySelector('main .inventory,main .emptyShelf')&&!document.querySelector('#panel > *,#overlay > *')&&!pause.open
  }
  const release=document.createElement('details')
  release.id='release';release.hidden=true
- release.innerHTML='<summary>Có bản cập nhật đang chờ</summary><p>Bạn có thể tiếp tục dùng bản này. Khi đã lưu xong và đóng camera, hãy đóng tất cả tab DOPFRESH rồi mở lại khi có mạng.</p>'
- install.before(release)
+ release.innerHTML='<summary>Có bản cập nhật đang chờ</summary><p>Bạn có thể tiếp tục dùng bản này. Chỉ đóng các tab DOPFRESH khi đã lưu xong và đóng camera. Mở lại khi có mạng để nhận thay đổi.</p>'
+ document.querySelector('main').before(release)
  let reg
  function notices(){
+  const summary=release.querySelector('summary')
+  const text=!publicOnly&&Object.keys(drafts).length?'Có cập nhật · Đóng tab sẽ mất bản nháp':'Có bản cập nhật đang chờ'
+  if(summary.textContent!==text)summary.textContent=text
   release.hidden=!reg?.waiting||!safe()||pending||!!cameraSession||!!writeTask||editing
 
   install.hidden=!safe()||!online||publicOnly||matchMedia('(display-mode: standalone)').matches||!!navigator.standalone
