@@ -68,6 +68,12 @@ async function checkColors(){
    const analysis=card.querySelector('.signalPanel'),before=raw()
    check(!!analysis&&analysis.dataset.observed===p.result.hex,'analysis uses recorded color')
    check(!analysis.querySelector('[aria-pressed=true]'),'no invented initial color')
+   const invariant=()=>JSON.stringify([localStorage,sessionStorage,packages[j],card.querySelector('.qualityEstimate').outerHTML,$('.storage').outerHTML,card.querySelector('.resultcard').outerHTML])
+   const initial=invariant()
+   for(const b of analysis.querySelectorAll('[data-reference]')){
+    b.click()
+    check(invariant()===initial,'swatch affected live advice or history')
+   }
    analysis.querySelector('[data-reference="2"]').click()
    check(analysis.querySelector('.signalOutcome').dataset.kind==='same'&&analysis.querySelector('.signalTitle').textContent==='Hai màu trùng nhau','matching reference visibly compared')
    analysis.querySelector('[data-reference="1"]').click()
@@ -176,6 +182,7 @@ function checkSampleSignals(){
   box.querySelectorAll('li').length!==3||box.querySelector('ul').getAttribute('aria-label')!=='Mức đổi màu giả định của ba giấy thử riêng'||
   box.querySelector(':scope > p').textContent!=='Xem màu giấy thử thay đổi qua các thời điểm.'||
   box.querySelector('.exampleForecast > strong')?.textContent!=='Kịch bản trải nghiệm · Dữ liệu giả định'||/minh họa|không áp dụng cho món thật/i.test(box.textContent)||
+  box.querySelector('.exampleForecast small').textContent!=='Mốc nhắc giả định · Khác với hạn bao bì'||
   !['2 ngày','1 ngày','Đến mốc kiểm tra'].includes(box.querySelector('.exampleTime').textContent)||
   !['Tín hiệu ít đổi màu','Tín hiệu đã đổi màu','Tín hiệu đổi màu rõ'].includes(box.querySelector('.exampleState').textContent)||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
@@ -215,12 +222,18 @@ function checkSampleIsolation(){
    throw Error('sample display must not write storage')
   const analysis=$('.signalPanel')
   if(!analysis)throw Error('missing sample comparison')
+  const frozen=()=>[$('.exampleForecast'),$('.storage'),$('.meterContext'),$('.resultcard')].map(el=>el.outerHTML).join('')
+  const fixed=frozen()
   const match=tones.indexOf(analysis.dataset.observed.toLowerCase())
   if(match<1)throw Error('sample reference mismatch')
   analysis.querySelector('[data-reference="'+match+'"]').click()
-  if(analysis.querySelector('.signalOutcome').dataset.kind!=='same'||!box.querySelector('.signalScenario').textContent.includes('theo lịch trên hướng dẫn giấy thử'))throw Error('sample matching reference scenario')
+  if(analysis.querySelector('.signalOutcome').dataset.kind!=='same'||box.querySelector('.signalScenario').textContent!=='Hai màu trùng nhau.')throw Error('sample matching reference scenario')
   analysis.querySelector('[data-reference="'+(match===1?2:1)+'"]').click()
-  if(analysis.querySelector('.signalOutcome').dataset.kind!=='changed'||!box.querySelector('.signalScenario').textContent.includes('ưu tiên nhắc kiểm tra')||mutations.length||real()!==snapshot||localStorage.getItem(KEY)!==openSample)throw Error('responsive sample scenario must not write real or sample data')
+  if(analysis.querySelector('.signalOutcome').dataset.kind!=='changed'||box.querySelector('.signalScenario').textContent!=='Hai màu khác nhóm.'||mutations.length||real()!==snapshot||localStorage.getItem(KEY)!==openSample)throw Error('responsive sample scenario must not write real or sample data')
+  for(const button of analysis.querySelectorAll('[data-reference]')){
+   button.click()
+   if(frozen()!==fixed||mutations.length)throw Error('reference changed sample decision')
+  }
   if(checkSampleSignals()===original)throw Error('scenario did not respond to reference')
  }finally{methods.forEach((m,j)=>{proto[m]=old[j]})}
  const tap=a=>(overlay.firstChild||document).querySelector('[data-act="'+a+'"]').click()
@@ -269,4 +282,42 @@ function observeDecision(){
   else window.decisionDone=true
  }
  requestAnimationFrame(sample)
+}
+
+// The saved fixture is disposable. Start the write monitor after seeding.
+function checkDecisionScreens(){
+ const p={...fixture(0),code:'FL-83480008',bought:'2026-12-23',exp:'2026-12-27'}
+ localStorage.setItem(prefix+p.code,JSON.stringify(p))
+ const clock=Date.now,proto=Storage.prototype,methods=['setItem','removeItem','clear']
+ const original=methods.map(m=>proto[m]),writes=[]
+ const bytes=()=>JSON.stringify([localStorage,sessionStorage])
+ const snapshot=bytes()
+ try{
+  Date.now=()=>Date.parse('2026-12-25T17:00:00Z')
+  methods.forEach((m,j)=>{proto[m]=function(...args){writes.push(m);return original[j].apply(this,args)}})
+  go('my')
+  const i=packages.findIndex(x=>x.code===p.code)
+  const hint=$('[data-act="p'+i+'"] .careHint')
+  if(hint.dataset.priority!=='review'||hint.textContent!=='Ưu tiên kiểm tra')throw Error('wrong shelf decision')
+  const facts=()=>{
+   const d=paperDecision(index)
+   if(!$('.storage').textContent.includes(timing(p))||!$('.estimateValue').textContent.includes('mốc sớm')||
+      $('.storage').textContent.includes('Chưa đến')||$('.storage .badge').textContent!=='Còn 1 ngày'||
+      d.priority!==hint.dataset.priority||d.date!=='2026-12-26'||d.source!=='FoodSafety.gov')throw Error('inconsistent receipt date')
+   return JSON.stringify([d,$('.qualityEstimate').outerHTML,$('.storage').textContent,$('.storage .note').outerHTML,packages[index].result])
+  }
+  hint.closest('button').click()
+  const saved=facts()
+  go(p.code)
+  if(facts()!==saved)throw Error('drawer differs from receipt')
+  for(const b of all('.signalPanel button[data-reference]')){
+   b.click()
+   if(facts()!==saved)throw Error('comparison changed advice')
+  }
+  if(bytes()!==snapshot||writes.length)throw Error('view wrote data')
+  return 'shelf / drawer / result / all references stable, zero writes'
+ }finally{
+  Date.now=clock
+  methods.forEach((m,j)=>proto[m]=original[j])
+ }
 }

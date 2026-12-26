@@ -639,3 +639,11 @@ header>svg{width:166px}
 .careAction{border-top:1px solid #cbded0;margin-top:10px;padding-top:10px}
 .careAction h4{font-size:14px;color:#134d37;margin:0 0 4px}
 .careAction h4:not(:first-child){margin-top:10px}
+
+/* Shelf labels keep the storage check separate from the printed date. */
+.careHint,.expiryLabel{display:block;font-size:13px;line-height:1.4;color:#365b4e;font-weight:600}
+.careHint{margin-top:3px;white-space:normal}
+.careHint:is([data-priority="review"],[data-priority="urgent"],[data-priority="label"]){color:#814316}
+.qualityEstimate[data-priority="review"] .estimateValue{font-size:21px}
+.qualityEstimate .careAction a,.qualityEstimate>a,.storage .note a{display:inline-flex;align-items:center;min-height:48px}
+.exampleForecast .exampleTime{font-size:20px}
