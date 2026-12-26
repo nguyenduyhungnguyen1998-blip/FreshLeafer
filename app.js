@@ -304,6 +304,7 @@ document.addEventListener('click',e=>{
  if(personal&&['bind','seal','applyMeta','deleteOne'].includes(a))return saveFromTab(a,b)
  if(personal&&a==='discardLocal'){
   if(window.dopPilot?.issue&&!confirm('Bỏ phần đang làm và trở về tủ?'))return
+  window.dopPilot?.discardTemporary(tag)
   if($('#paper')||$('.confirm52'))removeDraft(tag)
   editing=false;pending=null;resetShelf();go('my');return
  }

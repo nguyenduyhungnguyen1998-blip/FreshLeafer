@@ -42,7 +42,9 @@ export async function lifecycle({base,build,command,evaluate,open,until,port,ser
   })
  })`)
  const keys=()=>evaluate("caches.keys().then(ks=>ks.filter(k=>/^dopfresh-r1-shell-[0-9a-f]{64}$/.test(k)).sort())")
- const read=()=>evaluate("JSON.stringify([localStorage,sessionStorage])")
+ // Storage key enumeration order can change across documents. Preserve each raw value.
+ const read=()=>evaluate(`JSON.stringify([localStorage,sessionStorage].map(store=>
+  Array.from({length:store.length},(_,i)=>store.key(i)).sort().map(key=>[key,store.getItem(key)])))`)
  await open(base+'#tu')
  assert(await evaluate("!!navigator.serviceWorker.controller"))
  await evaluate("caches.open('unrelated-r1-test').then(c=>c.put('keep',new Response('other')))")

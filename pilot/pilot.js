@@ -69,6 +69,8 @@
  // The cover stays up while inspecting both the previous view and current storage.
  // This is an optimistic read, not a transaction or a replacement for the write lock.
  let revision=0,removed='',issue=''
+ // A conflicting in-memory copy stays available until explicitly discarded.
+ const isolated=new Map()
  addEventListener('storage',e=>{
   if(held&&(e.key===null||e.key.startsWith(prefix)))revision++
  })
@@ -87,12 +89,17 @@
   return raw
  }
  function reconcile(raw){
-  const next={},deleted=new Set(),changed=new Set()
+  const next={},deleted=new Set(),changed=new Set(),collisions=new Map()
   for(const code of new Set([...Object.keys(registry),...raw.keys()])){
    const old=registry[code],value=raw.get(code)
    if(temporary.has(code)&&old){
     next[code]=old
-    if(value!=null&&value!==originals.get(old))changed.add(code)
+    if(value!=null&&value!==originals.get(old)){
+     const incoming=JSON.parse(value)
+     if(incoming?.code!==code||incoming.deleted!==true&&(!classify(incoming)||!validPack(incoming)))throw Error('Invalid record')
+     collisions.set(code,incoming.deleted===true?'deleted':'changed')
+     changed.add(code)
+    }
     continue
    }
    if(old&&value!=null&&originals.get(old)===value){next[code]=old;continue}
@@ -109,11 +116,12 @@
   }
   if(!changed.size)return
   registry=next
+  for(const [code,reason] of collisions)isolated.set(code,reason)
   for(const code of deleted)usedCodes.add(code)
   const affected=changed.has(tag)
   if(dirty()){
    if(affected){
-    issue=deleted.has(tag)||!next[tag]?'deleted':'changed'
+    issue=isolated.get(tag)||(deleted.has(tag)||!next[tag]?'deleted':'changed')
     conflict=true
     showConflict()
    }
@@ -198,7 +206,15 @@
  }
  window.dopPilot={
   get removed(){return removed},
-  get issue(){return issue},
+  get issue(){
+   return isolated.get(tag)||issue||(draftConflict(tag)?usedCodes.has(tag)?'deleted':'changed':'')
+  },
+  isolated(code){return isolated.has(code)},
+  discardTemporary(code){
+   if(!isolated.delete(code))return
+   temporary.delete(code)
+   delete registry[code]
+  },
   get publicOnly(){return publicOnly},
   get paused(){return pending||!!held},
   get navigation(){return navigation},
