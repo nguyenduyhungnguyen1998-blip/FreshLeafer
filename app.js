@@ -171,16 +171,50 @@ function paperDecision(i,live=mode==='result'){
  const observed=reading?colorView(context,reading,live,!!activePhoto?.selection):null
  return decisionView(p,{day:iso(base),context,observed})
 }
+// Rebase only date-dependent DOM. Keep the live form, image, comparison,
+// drawer and controls in place, including when a sleeping tab resumes.
+function refreshDay(updateReceipt=true){
+ if(!personal)return
+ const today=dayNow()
+ if(base===today)return
+ const focus=document.activeElement,act=focus.closest('.hist')?null:focus.dataset?.act
+ const bar=focus.closest('.hist')&&base+Number(focus.dataset.act.slice(1))*dayms
+ const drawer=$('.detail16'),y=scrollY,top=drawer?.scrollTop
+ base=today
+ packages.forEach((p,j)=>{foods[j][2]=decisionView(p,{day:iso(base)}).expiry})
+ if($('#buy'))$('#buy').max=iso(base)
+ refreshShelfDay()
+ if(updateReceipt&&index>=0&&$('.storage')){
+  const view=paperDecision(index)
+  const active=$('.active16')
+  const focusedLink=focus.closest('.storage,.qualityEstimate')&&focus.href
+  $('.storage').outerHTML=storageCard(index,view)
+  if($('.qualityEstimate'))$('.qualityEstimate').outerHTML=remainingCard(view)
+  active.parentElement.querySelector('.safety')?.remove()
+  active.insertAdjacentHTML('beforebegin',safety(view.expiry))
+  if(focusedLink)all('.storage a,.qualityEstimate a').find(a=>a.href===focusedLink)?.focus({preventScroll:true})
+ }
+ if(bar)($('.hist [data-act="d'+(bar-base)/dayms+'"]')||$('#inventoryTitle')).focus({preventScroll:true})
+ if(!focus.isConnected&&act)($('[data-act="'+act+'"]')||$('#inventoryTitle'))?.focus({preventScroll:true})
+ if(drawer)drawer.scrollTop=top
+ window.scrollTo(0,y)
+}
+let midnightTimer
+function syncDay(){
+ clearTimeout(midnightTimer)
+ const now=Date.now()
+ const next=Date.parse(vnDay(now)+'T00:00:00+07:00')+dayms
+ midnightTimer=setTimeout(syncDay,next-now)
+ refreshDay()
+}
+window.addEventListener('pageshow',syncDay)
+window.addEventListener('focus',syncDay)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDay()})
 function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
- // Re-evaluate after a midnight crossing, without rebuilding an open form.
- const today=personal?dayNow():base
- if(base!==today){
-  base=today
-  packages.forEach((p,j)=>{foods[j][2]=decisionView(p,{day:iso(base)}).expiry})
- }
+ refreshDay(false)
  const view=paperDecision(i)
  const compact=personal&&mode==='result'&&!measurement
  pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Ngày trải nghiệm: 23/12')+'</span>':btn('examples','Mã thực hành ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i,view)}</article>${schedule(i,view)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`

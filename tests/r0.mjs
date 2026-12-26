@@ -8,7 +8,7 @@ const api=runInNewContext(['dashboard.js','reader.js','customer.js','camera.js']
  {window:events,document:events,dayms:86400000,URL,location:new URL('https://example.invalid/')})
 const day='2026-12-26'
 const receipt=Object.freeze({type:0,storage:0,bought:'2026-12-23',exp:'2026-12-27'})
-const view=(fields={},options={})=>api.decisionView({...receipt,...fields},{day,...options})
+const view=(fields={},options={})=>api.decisionView({...receipt,...fields},{day,continuous:true,...options})
 const expected=[
  [{},{},'review','2026-12-26'],
  [{type:2},{},'review','2026-12-24'],
@@ -48,6 +48,15 @@ for(const [fields,options,priority,date] of expected){
  if(v.date&&v.labelDate)assert(v.date<=v.labelDate)
  if(date===null)assert(!/\d+ ngày/.test(v.value))
 }
+for(const type of [0,2])for(const opts of [{},{continuous:null},{continuous:false}]){
+ const v=api.decisionView({...receipt,type},{day,...opts})
+ assert.deepEqual([v.priority,v.early,v.late,v.date,v.source,v.reference],['verify',null,null,null,null,''])
+ assert(v.missing.includes('coldChain')&&!v.cooking&&v.sourceURL)
+ assert.equal(v.action,'Kiểm tra việc giữ lạnh và hạn trên bao bì.')
+ assert.equal(v.labelDate,receipt.exp)
+ const due=api.decisionView({...receipt,type},{day:receipt.exp,...opts})
+ assert.deepEqual([due.priority,due.source,due.date],['label','label',receipt.exp])
+}
 const d=view()
 assert.deepEqual([d.early,d.late,d.capped,d.expiry],['2026-12-26','2026-12-28',true,1])
 assert.equal(view({bought:'2026-12-25'}).source,'label')
@@ -57,10 +66,10 @@ assert.equal(view({type:2},{interval:[3,5]}).reference,d.reference)
 assert.equal(view({storage:1}).purchaseDate,view({storage:0}).purchaseDate)
 assert.equal(view({exp:'2026-12-22'}).priority,'label')
 assert(view({exp:'2026-12-22'}).missing.includes('dates'))
-assert.equal(api.timing(receipt,Date.parse(day)),d.reference)
+assert.equal(api.timing(receipt,Date.parse(day),true),d.reference)
 assert.match(d.reference,/Đã đến mốc sớm/)
-assert.equal(api.careDecision(receipt,Date.parse(day)).action,d.action)
-assert.equal(api.remainingStorage(receipt,Date.parse(day)).value,'Đến mốc sớm · tối đa 1 ngày')
+assert.equal(api.careDecision(receipt,Date.parse(day),true).action,d.action)
+assert.equal(api.remainingStorage(receipt,Date.parse(day),true).value,'Đến mốc sớm · tối đa 1 ngày')
 for(const [instant,want] of [['2026-12-25T16:59:59.999Z','2026-12-25'],['2026-12-25T17:00:00Z',day],['2026-12-31T17:00:00Z','2027-01-01']]){
  assert.equal(api.vnDay(Date.parse(instant)),want)
 }

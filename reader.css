@@ -647,3 +647,7 @@ header>svg{width:166px}
 .qualityEstimate[data-priority="review"] .estimateValue{font-size:21px}
 .qualityEstimate .careAction a,.qualityEstimate>a,.storage .note a{display:inline-flex;align-items:center;min-height:48px}
 .exampleForecast .exampleTime{font-size:20px}
+.exampleForecast summary{display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700;color:#0b6656;cursor:pointer}
+.exampleForecast summary::before{content:'▸'}
+.exampleForecast details[open] summary::before{content:'▾'}
+.qualityEstimate[data-priority="verify"] .estimateValue{font-size:20px}

@@ -202,10 +202,10 @@ function checkSampleIsolation(){
  const snapshot=real(),openSample=localStorage.getItem(KEY)
  const today=Date.UTC(2026,11,25),ref={type:2,storage:0,bought:'2026-12-25',exp:null}
  const tests=[[ref,'Còn 1–2 ngày'],[{...ref,bought:'2026-12-24'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-22'},'Đến mốc sớm · tối đa 2 ngày'],[{...ref,type:0,bought:'2026-12-21'},'Đến mốc sớm · tối đa 1 ngày'],[{...ref,type:0,bought:'2026-12-20'},'Đến mốc bảo quản'],[{...ref,type:5},'Mốc tối đa: 2 ngày'],[{...ref,bought:'2026-12-26'},'Xem lại ngày mua'],[{...ref,exp:'2026-12-25'},'Đến hạn trên bao bì'],[{...ref,bought:'2026-12-23'},'Đến mốc bảo quản'],[{...ref,bought:'2026-12-22'},'Đã qua mốc bảo quản'],[{...ref,exp:'2026-12-26'},'Còn 1 ngày'],[{...ref,exp:'2026-12-24'},'Đã quá hạn trên bao bì'],[{...ref,storage:1},'Đang cấp đông'],[{...ref,storage:2},'Xem cách bảo quản'],[{...ref,bought:null},'Xem cách bảo quản'],[{...ref,type:9},'Xem cách bảo quản']]
- for(const [p,want] of tests)if(remainingStorage(p,today).value!==want)throw Error('remaining storage reference '+want)
+ for(const [p,want] of tests)if(remainingStorage(p,today,true).value!==want)throw Error('remaining storage reference '+want)
  const adviceChecks=[[ref,'Theo dõi bảo quản','71°C'],[{...ref,type:0},'Theo dõi bảo quản','63°C'],[{...ref,type:4},'Theo dõi bảo quản','74°C'],[{...ref,type:5},'Theo dõi bảo quản','63°C'],[{...ref,bought:'2026-12-24'},'Ưu tiên kiểm tra',null],[{...ref,exp:'2026-12-24'},'Ưu tiên kiểm tra hạn',null],[{...ref,storage:2},'Cần xem lại ngay',null],[{...ref,storage:1},'Đang cấp đông',null],[{...ref,storage:3},'Đã rã đông',null],[{...ref,bought:null},'Xem lại thông tin bảo quản',null]]
- for(const [p,label,temp] of adviceChecks){const a=careDecision(p,today);if(a.state!==label||(temp?!a.cooking?.includes(temp):!!a.cooking))throw Error('conditional care advice '+label)}
- if(!remainingStorage({...ref,type:5,exp:'2026-12-26'},today).capped||remainingStorage({...ref,type:5,exp:'2026-12-27'},today).capped)throw Error('storage source attribution')
+ for(const [p,label,temp] of adviceChecks){const a=careDecision(p,today,true);if(a.state!==label||(temp?!a.cooking?.includes(temp):!!a.cooking))throw Error('conditional care advice '+label)}
+ if(!remainingStorage({...ref,type:5,exp:'2026-12-26'},today,true).capped||remainingStorage({...ref,type:5,exp:'2026-12-27'},today,true).capped)throw Error('storage source attribution')
  if([1,2,3].map(k=>exampleForecast(k).value).join('|')!=='2 ngày|1 ngày|Đến mốc kiểm tra')throw Error('sample scenarios')
  if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#A871AB',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
  const mutations=[]
@@ -298,12 +298,12 @@ function checkDecisionScreens(){
   go('my')
   const i=packages.findIndex(x=>x.code===p.code)
   const hint=$('[data-act="p'+i+'"] .careHint')
-  if(hint.dataset.priority!=='review'||hint.textContent!=='Ưu tiên kiểm tra')throw Error('wrong shelf decision')
+  if(hint.dataset.priority!=='verify'||hint.textContent!=='Kiểm tra giữ lạnh')throw Error('wrong shelf decision')
   const facts=()=>{
    const d=paperDecision(index)
-   if(!$('.storage').textContent.includes(timing(p))||!$('.estimateValue').textContent.includes('mốc sớm')||
+   if(timing(p)||timing(p,base,true)!=='Đã đến mốc sớm'||!$('.storage .reference52').innerText.includes('3–5 ngày nếu giữ lạnh liên tục')||
       $('.storage').textContent.includes('Chưa đến')||$('.storage .badge').textContent!=='Còn 1 ngày'||
-      d.priority!==hint.dataset.priority||d.date!=='2026-12-26'||d.source!=='FoodSafety.gov')throw Error('inconsistent receipt date')
+      d.priority!==hint.dataset.priority||d.date||d.source||d.cooking||!$('.qualityEstimate').innerText.includes(d.action)||!$('.storage .reference52 a').href.includes('foodsafety.gov'))throw Error('inconsistent receipt date')
    return JSON.stringify([d,$('.qualityEstimate').outerHTML,$('.storage').textContent,$('.storage .note').outerHTML,packages[index].result])
   }
   hint.closest('button').click()
@@ -314,8 +314,21 @@ function checkDecisionScreens(){
    b.click()
    if(facts()!==saved)throw Error('comparison changed advice')
   }
+  go('my')
+  $('[data-act="d1"]').click()
+  $('[data-act="p'+i+'"]').click()
+  const back=$('.detail16 [data-act="back"]')
+  back.focus()
+  Date.now=()=>Date.parse('2026-12-26T17:00:00Z')
+  window.dispatchEvent(new Event('focus'))
+  if(document.activeElement!==back||paperDecision(index).day!==p.exp||$('.storage .badge').textContent!=='Hôm nay'||
+   $('.estimateValue').textContent!=='Hạn trên bao bì · 27/12/2026'||$('.qualityEstimate').innerText.includes('FoodSafety.gov')||
+   !$('.storage .reference52 a')||!$('.hist [data-act="d0"][aria-pressed="true"]')||
+   $('[data-act="p'+i+'"] .careHint').dataset.priority!=='label'||!$('.safety'))throw Error('stale VN midnight')
+  go('my')
+  if(!$('.hist [data-act="d0"][aria-pressed="true"]')||document.activeElement.dataset.act!=='p'+i)throw Error('lost date filter or focus')
   if(bytes()!==snapshot||writes.length)throw Error('view wrote data')
-  return 'shelf / drawer / result / all references stable, zero writes'
+  return 'shelf / drawer / result / all references stable, VN midnight filter + focus, zero writes'
  }finally{
   Date.now=clock
   methods.forEach((m,j)=>proto[m]=original[j])

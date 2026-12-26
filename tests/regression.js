@@ -76,7 +76,11 @@ ok(all('.comparison .sample').length===3&&$('.comparison .on').textContent.inclu
 ok(!$('.colorFacts').open&&$('.resultcard i').offsetWidth>=72&&$('.comparison .on').offsetHeight>0&&$('.sourceLabel').innerText==='Màu trong trải nghiệm','visible sample targets')
 const compareLayout=$('.signalPanel'),rr=compareLayout.getBoundingClientRect(),children=[...compareLayout.children],buttons=[...compareLayout.querySelectorAll('[data-reference]')]
 ok(getComputedStyle(compareLayout).display==='block'&&children.every((el,i)=>{const r=el.getBoundingClientRect();return r.left>=rr.left-.5&&r.right<=rr.right+.5&&(!i||r.top>=children[i-1].getBoundingClientRect().bottom-.5)&&el.scrollWidth<=el.clientWidth+1})&&buttons.every((el,i)=>{const r=el.getBoundingClientRect();return r.height>=48&&r.width>=50&&(!i||r.left>=buttons[i-1].getBoundingClientRect().right-.5)&&el.scrollWidth<=el.clientWidth+1}),'signal mobile layout no horizontal sibling overlap')
-ok($('.sampleSignals .exampleForecast .exampleTime').offsetHeight>0&&$('.sampleSignals').getBoundingClientRect().bottom<=rr.top+.5,'sample forecast before color comparison')
+const more=$('.exampleForecast summary'),time=$('.exampleForecast .exampleTime')
+const hidden=!more.parentElement.open&&!time.checkVisibility(),bytes=JSON.stringify([localStorage,sessionStorage])
+more.click()
+ok(hidden&&more.parentElement.open&&time.checkVisibility()&&more.offsetHeight>=48&&time.offsetHeight>0&&$('.sampleSignals').getBoundingClientRect().bottom<=compareLayout.getBoundingClientRect().top+.5&&JSON.stringify([localStorage,sessionStorage])===bytes,'optional sample forecast before color comparison')
+more.click()
 click('record');ok(foods[0][3]===1,'saved')
 ok($('.meterContext').innerText.includes('Phiếu trải nghiệm')&&$('.sourceLabel').innerText==='Màu trong trải nghiệm'&&has('.saveState',200)!==quiet,'sample save feedback')
 click('metadata');$('#meta-title').value='Bữa tối';$('#meta-slot').value='Kệ trên';$('#meta-source').value='Chợ A';click('applyMeta')
@@ -156,7 +160,7 @@ const submitPaper=()=>$('#paper').dispatchEvent(new Event('submit',{cancelable:t
 $('#buy').value=iso(dayNow()+dayms);submitPaper();ok(!!$('#problem').textContent,'future')
 $('#buy').value=iso(dayNow()-dayms*3);$('#condition').value=0;foodChoice('meat',3);$('#place').value='<img src=x>';submitPaper();fit('review')
 ok(!$('.review img'),'escape');click('change');ok($('#which').value==='3','edit paper');submitPaper();click('bind')
-fit('paper');ok(!!$('.noDate')&&$('.storage').textContent.includes('Đã qua thời gian bảo quản khuyến nghị'),'over reference only')
+fit('paper');ok(!!$('.noDate')&&timing(packages[index],base,true)==='Đã qua thời gian bảo quản khuyến nghị'&&!timing(packages[index])&&$('.storage').innerText.includes('1–2 ngày nếu giữ lạnh liên tục')&&$('.careNext').innerText.includes('Kiểm tra việc giữ lạnh'),'over reference only')
 ok(parseLabel('https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-abcdef12')==='FL-ABCDEF12','in-project QR')
 for(const bad of ['https://invalid.example/#FL-ABCDEF12','javascript:alert(1)#FL-12345678','FL-123','FL-12345678/','https://nguyenduyhungnguyen1998-blip.github.io/other/#FL-ABCDEF12']){
  ok(!parseLabel(bad),'reject external or bad QR')

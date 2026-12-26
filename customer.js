@@ -126,7 +126,7 @@ function customerRoute(r,was){
   dash()
   const previous=was.startsWith('my-')?packages.findIndex(p=>p.code===was.slice(3)):-1
   window.scrollTo(0,previous>=0?position:0)
-  if(previous>=0)document.querySelector('[data-act="p'+previous+'"]')?.focus({preventScroll:true})
+  if(previous>=0)(document.querySelector('[data-act="p'+previous+'"]')||$('#inventoryTitle'))?.focus({preventScroll:true})
   return true
  }
  const i=packages.findIndex(p=>p.code===tag)
@@ -251,12 +251,12 @@ function personalDetails(i){
 function storageCard(i,view){
  const d=view.expiry,past=view.age,sea=view.sourceURL===seafoodURL
  const progress=past!==null&&past>=0&&!view.missing.includes('dates')
- const link=view.sourceURL?'<a href="'+view.sourceURL+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>':''
+ const general=view.sourceURL?(sea?'Tối đa '+view.interval[1]:view.interval.join('–'))+' ngày nếu giữ lạnh liên tục ở 4°C trở xuống.':''
  return `<article class="surface storage" data-priority="${view.priority}"><h2>Theo dõi &amp; bảo quản</h2><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
- ${d===null?'':(progress?'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div>':'')+'<small>Hạn '+dayText(view.labelDate)+'</small>'}
+ ${d===null?'':(progress?'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div>':'')+'<small>Hạn trên bao bì · '+dayText(view.labelDate)+'</small>'}
  <div class="careInfo"><b>${cold(i)}</b> · ${past===null?'Chưa ghi ngày mua':'Mua ngày '+dayText(view.purchaseDate)}</div>
- <div class="note"><b>${view.detail}</b>
- ${link?'<div class="reference52">Nếu giữ lạnh liên tục ở 4°C trở xuống · '+(view.source==='label'?'Theo hạn trên bao bì':'Mốc kiểm tra')+' '+dayText(view.date)+'</div>'+link:''}</div>
+ <div class="note">${general&&view.source==='label'?'':'<b>'+view.detail+'</b>'}
+ ${general?'<div class="reference52">Tham khảo chung · '+general+' <a href="'+view.sourceURL+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a></div>':''}</div>
  ${showingResult()?'':'<p class="careNext"><b>Việc nên làm</b> · '+view.action+'</p>'}${personalDetails(i)}</article>`
 }
 // Only interpret explicit provenance. The view and current selection never enter storage.
@@ -320,7 +320,7 @@ document.addEventListener('click',e=>{
 const handlingURL='https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling'
 const seafoodURL='https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely'
 const chartURL='https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
-function decisionView(p,{day,context='personal',interval,continuous=true,observed=null}={}){
+function decisionView(p,{day,context='personal',interval,continuous=null,observed=null}={}){
  const row=Number.isInteger(p?.type)?catalog[p.type]:null
  const group=row?.[2],sea=group===1,id=row?.[5]
  const span=interval===undefined?[sea?row?.[4]:row?.[3],row?.[4]]:interval
@@ -347,10 +347,11 @@ function decisionView(p,{day,context='personal',interval,continuous=true,observe
   early:null,late:null,date:null,source:null,capped:false,reference:'',sourceURL:null}
  // A sample has its own fixed calendar and no personal advice.
  if(context!=='personal')return {...common,priority:'example',state:'Trải nghiệm',action:null,value:null}
+ const sourceURL=supported&&storage===0?(sea?seafoodURL:chartURL):null
  const finish=(priority,state,value,action,note='',extra={})=>{
   const detail=storage===1?'Đang cấp đông liên tục. Xem hướng dẫn trên bao bì.':
    !supported?'Chưa có khuyến nghị riêng cho món này.':extra.reference||state
-  return {...common,priority,state,value,action,note,detail,guide:handlingURL,...extra}
+  return {...common,priority,state,value,action,note,detail,guide:handlingURL,sourceURL,...extra}
  }
  if(expiry!==null&&expiry<=0){
   const value=expiry<0?'Đã quá hạn trên bao bì':'Đến hạn trên bao bì'
@@ -363,10 +364,13 @@ function decisionView(p,{day,context='personal',interval,continuous=true,observe
   'Duy trì ngăn đông ở −18°C hoặc lạnh hơn. Rã đông trong ngăn mát theo hướng dẫn trên bao bì.')
  if(storage===3)return finish('thawed','Đã rã đông','Xem cách bảo quản',
   'Giữ lạnh theo hướng dẫn trên bao bì. Nếu rã đông bằng nước lạnh hoặc lò vi sóng, chế biến ngay khi thực phẩm vẫn đủ điều kiện sử dụng.')
- if(invalid||!supported||storage!==0||continuous!==true||age===null){
+ // The form reports the current compartment, never a cold-chain history.
+ if(!invalid&&supported&&storage===0&&continuous!==true)
+  return finish('verify','Kiểm tra giữ lạnh','Xem cách bảo quản','Kiểm tra việc giữ lạnh và hạn trên bao bì.')
+ if(invalid||!supported||storage!==0||age===null){
   const reason=invalid?'Kiểm tra ngày mua và hạn ghi trên bao bì.':
    !supported?'Chưa có khuyến nghị riêng cho món này. Xem hướng dẫn trên bao bì.':
-   storage!==0||continuous!==true?'Kiểm tra lại cách bảo quản và nhiệt độ thực tế.':
+   storage!==0?'Kiểm tra lại cách bảo quản và nhiệt độ thực tế.':
    'Cần ngày mua để tính mốc bảo quản. Xem hạn trên bao bì nếu có.'
   return finish('verify','Xem lại thông tin bảo quản',invalid?'Xem lại ngày mua':'Xem cách bảo quản',reason)
  }
@@ -388,25 +392,25 @@ function decisionView(p,{day,context='personal',interval,continuous=true,observe
  const cooking=reached?null:id==='pork.cut'||id==='beef.cut'?'Đo nhiệt độ bên trong đạt ít nhất 63°C, để nghỉ 3 phút.':id==='pork.ground'||id==='beef.ground'?'Nấu đến ít nhất 71°C ở phần giữa món.':id==='chicken'?'Nấu đến ít nhất 74°C ở phần dày nhất.':id==='salmon'||id==='fish.other'?'Nấu cá đến ít nhất 63°C bên trong.':null
  return finish(reached?'review':'monitor',reached?'Ưu tiên kiểm tra':'Theo dõi bảo quản',value,action,
   'Chỉ áp dụng nếu giữ lạnh liên tục ở 4°C trở xuống.',{
-   early:iso(early),late:iso(late),date:iso(first),source,capped,reference,cooking,sourceURL:sea?seafoodURL:chartURL
+   early:iso(early),late:iso(late),date:iso(first),source,capped,reference,cooking
   })
 }
 // Projections retained for callers and the original regression table.
-function remainingStorage(p,now=dayNow()){
+function remainingStorage(p,now=dayNow(),continuous=null){
  const day=Number.isFinite(now)?vnDay(now):now
- return decisionView(p,{day})
+ return decisionView(p,{day,continuous})
 }
-function careDecision(p,now=dayNow()){return remainingStorage(p,now)}
-function timing(p,now=dayNow()){return remainingStorage(p,now).reference}
+function careDecision(p,now,continuous){return remainingStorage(p,now,continuous)}
+function timing(p,now,continuous){return remainingStorage(p,now,continuous).reference}
 function remainingCard(d){
  const source=d.sourceURL===seafoodURL?'FDA':'FoodSafety.gov'
- const title=d.priority==='review'?d.reference:d.priority==='monitor'?'Kiểm tra ngày '+dayText(d.date):d.value
+ const title=d.source==='label'?'Hạn trên bao bì · '+dayText(d.labelDate):d.priority==='review'?d.reference:d.priority==='monitor'?'Kiểm tra ngày '+dayText(d.date):d.value
  return `<aside class="qualityEstimate" data-priority="${d.priority}" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3>${title===d.state?'':'<span class="careState">'+d.state+'</span>'}</div>
- ${d.sourceURL?'<small>'+(d.source==='label'?'Theo hạn trên bao bì':'Mốc tham khảo từ ngày mua · '+source)+'</small>':''}
+ ${d.sourceURL&&d.date&&d.source!=='label'?'<small>Mốc tham khảo từ ngày mua · '+source+'</small>':''}
  <strong class="estimateValue">${title}</strong>
- ${d.capped&&d.source!=='label'?'<small class="capSource">Giới hạn theo bao bì · '+dayText(d.labelDate)+'</small>':''}
+ ${d.capped&&d.source!=='label'?'<small class="capSource">Hạn trên bao bì · '+dayText(d.labelDate)+'</small>':''}
  ${d.note?'<p>'+d.note+'</p>':''}
- ${d.sourceURL?'<a href="'+d.sourceURL+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+source+'</a>':''}
+ ${d.sourceURL&&d.source!=='label'&&d.date?'<a href="'+d.sourceURL+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+source+'</a>':''}
  <div class="careAction"><h4>Việc nên làm</h4><p>${d.action}</p>${d.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+d.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${d.guide}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
 }
 // Three fixed hypothetical time outputs for a contest demonstration only.
@@ -418,7 +422,7 @@ function sampleSignals(v){
  const forecast=exampleForecast(v.swatch)
  return `<aside class="sampleSignals" aria-label="Phân tích chất lượng">
  <h3>Phân tích chất lượng</h3>
- <div class="exampleForecast"><strong>Kịch bản trải nghiệm · Dữ liệu giả định</strong><small>Mốc nhắc giả định · Khác với hạn bao bì</small><b class="exampleTime">${forecast.value}</b><span class="exampleState">${forecast.state}</span><p><b>Việc nên làm:</b> ${forecast.next}</p></div>
+ <div class="exampleForecast"><strong>Kịch bản trải nghiệm · Dữ liệu giả định</strong><details><summary>Xem mốc nhắc giả định</summary><small>Mốc nhắc giả định · Khác với hạn bao bì</small><b class="exampleTime">${forecast.value}</b><span class="exampleState">${forecast.state}</span><p><b>Việc nên làm:</b> ${forecast.next}</p></details></div>
  <p>Xem màu giấy thử thay đổi qua các thời điểm.</p>
  <h4>Giấy thử đổi màu thế nào?</h4>
  <p>Mỗi cột là một giấy thử riêng trong ví dụ.</p>
