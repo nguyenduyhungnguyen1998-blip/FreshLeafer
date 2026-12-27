@@ -9,6 +9,11 @@
  let generation=0,csrf='',user=null,sid='',draft={},proof='',op='',page='',stream,scanFrame,checkingOut=false
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const btn=(id,label,cls='')=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>'
+ const family=typeof household==='function'?household({main,$,layout,send,btn,note,
+  current:()=>generation,who:()=>user,openPage,logout,choose,
+  rotate(token){csrf=token;channel.postMessage('changed')}
+ }):null
+ if(family)Object.assign(people,family.people)
  let disposePaper
  function stop(){
   disposePaper?.();disposePaper=null
@@ -25,6 +30,7 @@
  }
  function cover(){
   ++generation;stop()
+  main.classList.remove('rechecking')
   proof='';user=null;page=''
   main.innerHTML='<p role="status">Đang kiểm tra phiên…</p>'
   return generation
@@ -43,19 +49,21 @@
  }
  function layout(stage,title,content){
   ++generation;stop();page=stage
-  const top=user?(user.house===1?'Nhà Lá':'Nhà Sen')+' · '+['','Mai','Lan','Minh','An','Bảo'][user.actor]:'Giấy thử màu'
+  const top=family?family.title(user,stage):user?(user.house===1?'Nhà Lá':'Nhà Sen')+' · '+['','Mai','Lan','Minh','An','Bảo'][user.actor]:'Giấy thử màu'
   main.innerHTML='<div class="bar"><span>'+top+'</span>'+(user?btn('logout','Đăng xuất','text'):'')+'</div>'+
    '<div class="frame"><aside class="'+(sid?'':'hero')+'"><img alt="Ảnh minh họa các loại thực phẩm" src="/food.webp"><section>'+
    (sid?'<strong>Mã trên giấy</strong><code>'+esc(sid)+'</code>':'<p>Quét QR để mở phiếu. Mã dưới lớp che dùng để kích hoạt giấy thử.</p>')+
    '</section></aside><article><h1 tabindex="-1">'+title+'</h1>'+content+'<div role="alert"></div></article></div>'
   $('h1').focus({preventScroll:true});scrollTo(0,0)
   if($('#logout'))$('#logout').onclick=logout
+  family?.decorate(stage,user)
  }
  function offline(){
   layout('offline','Chưa kết nối được','<p>Giữ tab này mở và thử lại khi có mạng.</p>'+btn('retry','Thử lại','primary'))
   $('#retry').onclick=()=>openPage()
  }
  async function logout(){
+  family?.reset()
   checkingOut=true
   purge();cover()
   return finishLogout()
@@ -82,6 +90,7 @@
   return btn('back','Mở mã khác','text')
  }
  function back(){
+  if(family?.back(page))return
   if(page==='review'||page==='camera'||page==='paper')history.back()
   else if(sid)move('/')
  }
@@ -90,6 +99,7 @@
    '<form id="login"><label>Người dùng mẫu<select name="persona">'+Object.entries(people).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+
    '</select></label><button class="primary">Đăng nhập thử</button></form>'+backButton())
   $('#back').onclick=back
+  family?.loginCopy()
   $('#login').onsubmit=async e=>{
    e.preventDefault()
    const g=generation
@@ -307,6 +317,7 @@
     return
    }
    user=info
+   if(family?.member(info))return
    if(!sid)return start()
    if(info.food){
     clearDraft()
@@ -321,15 +332,32 @@
    $('#back').onclick=back
   }catch(e){
    if(g!==generation)return
-   if(e.message==='401'){purge();sid?choose():start()}
+   if(e.message==='401'){
+    purge()
+    if(family&&await family.anonymous(g))return
+    if(g===generation)sid?choose():start()
+   }
    else offline()
   }
  }
- channel.onmessage=()=>{purge();checkingOut=false;cover();if(!document.hidden)openPage()}
- addEventListener('pagehide',cover)
+ channel.onmessage=()=>{family?.reset();purge();checkingOut=false;cover();if(!document.hidden)openPage()}
+ addEventListener('pagehide',()=>{family?.reset();cover()})
  addEventListener('pageshow',()=>openPage())
  addEventListener('popstate',()=>openPage())
  addEventListener('hashchange',()=>openPage())
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cover();else openPage()})
+ if(family){
+  addEventListener('blur',()=>{if(user||page==='family')main.classList.add('rechecking')})
+  addEventListener('focus',async()=>{
+   if(document.hidden||!main.classList.contains('rechecking'))return
+   if(!user||['summary','family','start','viewer'].includes(page))return openPage()
+   const g=generation,epoch=user.epoch
+   try{
+    const check=await send('/context',{serial:''})
+    if(g===generation&&check.epoch===epoch){main.classList.remove('rechecking');return}
+   }catch{}
+   if(g===generation)openPage()
+  })
+ }
  document.addEventListener('keydown',e=>{if(e.key==='Escape')back()})
 })()

@@ -126,6 +126,7 @@ class Backend:
 def server(backend,static=None,host='127.0.0.1',tls=None):
     require(host=='127.0.0.1')
     assets=static or {}
+    script_policy=(f"script-src 'self' 'sha256-{backend.script_hash}'; " if hasattr(backend,'script_hash') else '')
 
     scheme='https://' if tls else 'http://'
     secure='; Secure' if tls else ''
@@ -150,7 +151,7 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
             for key,value in [('Content-Type',mime),('Cache-Control','no-store'),
                               ('Referrer-Policy','no-referrer'),('X-Content-Type-Options','nosniff'),
                               ('Permissions-Policy','camera=(self), microphone=()'),
-                              ('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'")]:
+                              ('Content-Security-Policy',script_policy+"default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'")]:
                 self.send_header(key,value)
             if cookie is not None:
                 self.send_header('Set-Cookie',f'{cookie_name}={cookie}; Path=/; HttpOnly; SameSite=Strict'+secure+
@@ -221,7 +222,8 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
             if self.path=='/logout':
                 exact(data)
                 backend.logout(cookie)
-                return self.reply(200,{},'')
+                # One unauthenticated nonce before all tabs bootstrap after logout.
+                return self.reply(200,{},secrets.token_hex(32))
             if self.path=='/context':
                 exact(data,'serial')
                 try:

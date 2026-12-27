@@ -231,31 +231,27 @@ def delayed(browser,f,root):
         other=ctx.new_page()
         other.goto(root+'/')
         other.wait_for_selector('#logout')
-        def hold(route):
-            r=route.fetch()
-            assert r.status==200
-            if route.request.post_data_json['serial']==SERIAL:
-                if switch:
-                    other.click('#logout')
-                    other.wait_for_selector('#manual')
-                else:
-                    f.db.execute("UPDATE household.member SET enabled=false WHERE actor=1")
-                p.evaluate('window.denyPrivate=true')
-                route.fulfill(response=r)
-                delivered.append(switch)
-            else:
-                route.fulfill(response=r)
         for switch in (False,True):
-            delivered=[]
-            p.route('**/context',hold,times=1)
+            # Keep Playwright waits out of a nested route callback. Deliver exactly
+            # one old response only after the competing change has completed.
+            held=[]
+            p.route('**/context',lambda route:held.append(route),times=1)
             p.reload()
-            p.wait_for_selector('#login')
-            # Broadcast logout can show login before the intercepted response is delivered.
             for _ in range(160):
-                if delivered:
+                if held:
                     break
                 p.wait_for_timeout(25)
-            assert delivered==[switch]
+            assert len(held)==1 and held[0].request.post_data_json['serial']==SERIAL
+            response=held[0].fetch()
+            assert response.status==200 and response.json()['food']['name']==PRIVATE
+            p.evaluate('window.denyPrivate=true')
+            if switch:
+                other.click('#logout')
+                other.wait_for_selector('#manual')
+            else:
+                f.db.execute("UPDATE household.member SET enabled=false WHERE actor=1")
+            held[0].fulfill(response=response)
+            p.wait_for_selector('#login')
             p.wait_for_timeout(140)
             assert p.evaluate('leaks')==0 and PRIVATE not in p.inner_text('body')
             if not switch:
@@ -263,6 +259,7 @@ def delayed(browser,f,root):
                 p.evaluate('window.denyPrivate=false')
                 sign(p,'mai')
                 p.wait_for_selector('dl')
+                other.reload()
                 other.wait_for_selector('#logout')
             else:
                 sign(p,'an')
