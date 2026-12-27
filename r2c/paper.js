@@ -1,8 +1,12 @@
 import {tones,names,hueFamily,extractColor} from './reader.mjs'
 
-// One tab, one active paper. Never keep a canvas, file or session credential here.
-let pending=null
-paperFlow.reset=()=>{pending=null}
+// Tab RAM only. Store the exact retry body and attempt count, never the reader or pixels.
+const pending=new Map()
+paperFlow.reset=()=>pending.clear()
+export function awaitingSeal(serial,epoch,saved){
+ if(saved)pending.delete(serial)
+ return pending.get(serial)?.body.epoch===epoch
+}
 
 export function savedTime(value){
  const parts=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hourCycle:'h23',
@@ -19,15 +23,15 @@ function color({source,hex}){
 
 export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage,note,$,cleanup,current}){
  const name=esc(info.food.name),saved=info.observation
- if(saved||pending?.body.serial!==serial||pending?.body.epoch!==info.epoch)pending=null
+ const waiting=awaitingSeal(serial,info.epoch,saved)
  const cancel=btn('abort','Quay lại','text')
  const limit='Màu giấy không cho biết món còn tươi hay an toàn để ăn.'
  const upload='<input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.bmp,.heic,.heif" hidden>'
  const intro='<p class="dish">'+name+'</p>'
  function summary(){
-  if(pending){
-   const task=pending
-   layout('summary',name,'<p role="status">Đang kiểm tra lần lưu trước</p>'+
+  if(waiting){
+   const task=pending.get(serial)
+   layout('summary',name,'<p role="status">Chờ xác nhận lưu màu</p>'+
     '<p>Quay lại không hủy lần lưu. Kiểm tra phiếu trước khi thử lại.</p>'+
     btn('checkSeal','Kiểm tra phiếu','primary')+
     btn('retrySeal','Xem lại màu đã gửi','text')+
@@ -233,18 +237,18 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
    if(!alive()||save.disabled)return
    $('[role=alert]').textContent=''
    const attempt=++task.attempt
-   pending=task
+   pending.set(serial,task)
    save.disabled=$('#again').disabled=true
    save.textContent=status.textContent='Đang lưu màu…'
    save.setAttribute('aria-busy','true')
    try{
     const response=await send('/seal',body)
     if(!response.observationId||response.op!==body.op)throw Error()
-    if(pending===task&&alive())openPage()
+    if(pending.get(serial)===task&&alive())openPage()
    }catch(error){
-    if(pending!==task||attempt!==task.attempt)return
+    if(pending.get(serial)!==task||attempt!==task.attempt)return
     const denied=error.message==='400'||error.message==='401'
-    if(denied&&attempt===1)pending=null
+    if(denied&&attempt===1)pending.delete(serial)
     if(!alive())return
     if(denied)return openPage()
     save.disabled=false

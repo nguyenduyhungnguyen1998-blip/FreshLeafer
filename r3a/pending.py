@@ -2,7 +2,7 @@
 import json
 import time
 from pathlib import Path
-from r2c.p1 import blocked
+from r2c.p1 import blocked,enter
 from r2b.browser import open_browser,private_clear
 from r2c.check import claimed,counts
 
@@ -19,7 +19,7 @@ def pending(b,f,root,login,search,shot):
             events.append([round(1000*(time.monotonic()-start)),event])
             (OUT/f'seal-{width}.json').write_text(json.dumps(events,ensure_ascii=False))
             print('R3a seal',width,events[-1])
-        with open_browser(b,width,720) as ctx:
+        with open_browser(b,width,720) as ctx,open_browser(b,390,844) as peer:
             p=ctx.new_page()
             ops=[]
             p.on('request',lambda r:ops.append(r.post_data_json['op']) if r.url.endswith('/seal') else None)
@@ -29,11 +29,21 @@ def pending(b,f,root,login,search,shot):
             p.click('#read')
             p.click('#manualColor')
             p.click('#tone1')
+            if width==390:
+                q=peer.new_page()
+                enter(q,p.url,'lan')
+                q.click('#read')
+                q.click('#manualColor')
+                q.click('#tone0')
             with f.db.transaction():
                 assert f.db.execute('SELECT 1 FROM df.label WHERE serial=%s FOR UPDATE',(sid,)).fetchone()
                 p.click('#seal')
                 blocked(f.db,1)
                 mark('PG label blocks seal')
+                if width==390:
+                    q.click('#seal')
+                    blocked(f.db,2)
+                    mark('second writer blocked')
                 for _ in range(2):
                     if width==320:
                         p.go_back()
@@ -42,10 +52,17 @@ def pending(b,f,root,login,search,shot):
                     p.wait_for_selector('#back' if not _ else '[data-open]')
                 assert p.input_value('#query')==sid
                 mark(p.inner_text('li .unread')+' / '+p.inner_text('[data-open]'))
+                assert p.inner_text('li .unread')=='Chờ xác nhận lưu màu'
+                assert p.inner_text('[data-open]')=='Mở phiếu'
                 shot(p,f'{width}-held-list')
                 p.click('[data-open]')
                 p.wait_for_selector('#back')
                 mark(dict(read=p.locator('#read').count(),check=p.locator('#checkSeal').count(),unread='Chưa đọc màu' in p.inner_text('article')))
+                assert p.is_visible('#checkSeal') and not p.locator('#read,canvas,video,#proof').count()
+                assert 'Chưa đọc màu' not in p.inner_text('article')
+                p.click('#checkSeal')
+                p.wait_for_selector('#checkSeal')
+                assert len(ops)==1 and counts(f)==before
                 shot(p,f'{width}-held-detail')
                 private_clear(p)
             mark('released')
@@ -53,12 +70,15 @@ def pending(b,f,root,login,search,shot):
                 if counts(f)!=before:
                     break
                 p.wait_for_timeout(10)
-            if p.locator('#checkSeal').count():
-                p.click('#checkSeal')
-            else:
-                p.reload()
+            p.click('#checkSeal')
             p.wait_for_selector('#savedTime')
             assert len(ops)==1 and counts(f)==tuple(n+1 for n in before)
+            assert 'Hồng san hô' in p.inner_text('.reading') and 'Bạn tự chọn' in p.inner_text('.reading')
+            if width==390:
+                q.wait_for_selector('#savedTime')
+                assert q.inner_text('#savedTime')==p.inner_text('#savedTime') and q.inner_text('.reading')==p.inner_text('.reading')
+                private_clear(q)
+            private_clear(p)
             mark('confirmed 1/1/1')
 
 

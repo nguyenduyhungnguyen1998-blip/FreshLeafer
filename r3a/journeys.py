@@ -35,11 +35,11 @@ def journeys(b,f,root,login,search,shot):
         a.wait_for_selector('#read')
         assert not a.locator('article img').count()
         search(c,alias)
-        assert c.inner_text('[data-open]')=='Đọc ô màu'
+        assert c.inner_text('[data-open]')=='Mở phiếu' and c.inner_text('li .unread')=='Chưa đọc màu'
         assert alias in c.inner_text('li') and shop in c.inner_text('li') and c.inner_text('li code')==serial
         c.press('[data-open]','Enter')
         c.wait_for_selector('#read')
-        assert c.url==target and not c.locator('#entry').count()
+        assert c.url==target and not c.locator('#entry').count() and c.inner_text('#read')=='Đọc ô màu'
         a.click('#read')
         a.click('#manualColor')
         a.click('#tone1')

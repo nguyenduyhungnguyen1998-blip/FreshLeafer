@@ -1,11 +1,12 @@
 import {decisionView} from './calendar.js'
 import {taskFor} from './task.mjs'
-import {savedTime} from './paper.js'
+import {savedTime,awaitingSeal} from './paper.js'
 import {hueFamily,names,tones} from './reader.mjs'
 
 const task=(row,day)=>taskFor(decisionView,row,day)
 const blank=()=>({query:'',status:'all',storage:'all'})
 const labels={label:'Xem hạn',storage:'Xem chỗ cất',unread:'Chưa đọc',saved:'Đã lưu màu'}
+const readingState=(row,epoch)=>awaitingSeal(row.first_serial,epoch,row.observation)?'Chờ xác nhận lưu màu':row.observation?'Đã lưu màu':'Chưa đọc màu'
 const date=s=>s?s.split('-').reverse().join('/'):'Chưa ghi'
 const status=t=>t.expiry===null?'Chưa ghi hạn':t.expiry<0?'Đã qua hạn':t.expiry===0?'Đến hạn hôm nay':date(t.labelDate)
 export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,current,changed}){
@@ -27,20 +28,20 @@ export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,cur
  }
  function detail(row,day){
   const t=task(row,day)
-  const message=t.label?status(t):t.storage?t.location:t.unread?'Chưa đọc màu':'Đã lưu màu'
-  return '<section class="priority"><b>'+(t.priority<2?t.action:t.location)+'</b> · '+message+
+  const message=t.label?status(t):t.storage?t.location:t.unread&&awaitingSeal(row.first_serial,epoch)?'':readingState(row,epoch)
+  return '<section class="priority"><b>'+(t.priority<2?t.action:t.location)+'</b>'+(message?' · '+message:'')+
    '<br>Đối chiếu mã trên giấy với mã trên phiếu.</section>'
  }
- function rowHTML(row,day,viewer){
+ function rowHTML(row,day){
   const t=task(row,day),o=t.observed
   const name=esc(row.name),alias=esc(row.alias),code=esc(row.first_serial)
-  const action=viewer?'Mở phiếu':t.action
+  const action='Mở phiếu',state=readingState(row,epoch)
   return '<li><div><h2>'+name+(row.grams?' · '+esc(row.grams)+' g':'')+'</h2>'+
    (alias?'<b>'+alias+'</b>':'')+'<code>'+code+'</code>'+
    '<p>'+t.location+(row.shop?' · '+esc(row.shop):'')+(row.bought?' · Mua '+date(row.bought):'')+'</p>'+
    '<p class="labelDay">HSD trên bao bì · '+status(t)+(t.label?' · '+date(row.expiry):'')+'</p>'+
-   (o?'<p class="pantryTone"><i></i>'+esc(o.source==='manual'?names[tones.indexOf(o.hex.toLowerCase())]:hueFamily(o.hex))+' · '+(o.source==='manual'?'Bạn tự chọn':'Từ ảnh')+'<br>'+esc(savedTime(o.saved_at))+'</p>':'<span class="unread">Chưa đọc màu</span>')+
-   (viewer&&t.priority<2?'<p>'+t.action+'</p>':'')+'</div>'+
+   (o?'<p class="pantryTone"><i></i>'+esc(o.source==='manual'?names[tones.indexOf(o.hex.toLowerCase())]:hueFamily(o.hex))+' · '+(o.source==='manual'?'Bạn tự chọn':'Từ ảnh')+'<br>'+esc(savedTime(o.saved_at))+'</p>':'<span class="unread">'+state+'</span>')+
+   (t.priority<2?'<p>'+t.action+'</p>':'')+'</div>'+
    '<button type="button" data-open="'+code+'" aria-label="'+action+' · '+name+' · '+code+'">'+action+'</button></li>'
  }
  function show(user){
@@ -70,7 +71,7 @@ export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,cur
      const stats=Object.entries(labels).map(([k,v])=>'<button type="button" data-group="'+k+'" aria-pressed="'+(filter.status===k)+'"><b>'+counts[k]+'</b> '+v+'</button>').join('')
      box.innerHTML='<div class="stats">'+stats+'</div><p>Cả nhà · '+total+' món. Các nhóm có thể trùng nhau.</p>'+
       '<p role="status">'+(!n?'Không tìm thấy món. Thử bỏ bộ lọc hoặc nhập đủ mã trên giấy.':has_more?'Đang hiện '+returned+' trong '+n+' món. Tìm cụ thể hơn để thu gọn danh sách.':'Tìm thấy '+n+' món')+'</p>'+
-      '<ul>'+items.map(r=>rowHTML(r,data.day,user.role==='viewer')).join('')+'</ul>'
+      '<ul>'+items.map(r=>rowHTML(r,data.day)).join('')+'</ul>'
      box.querySelectorAll('[data-group]').forEach(b=>{
       if(!restore&&focusGroup===b.dataset.group)b.focus({preventScroll:true})
       b.onclick=()=>{

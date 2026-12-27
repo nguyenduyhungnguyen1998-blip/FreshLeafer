@@ -11,7 +11,7 @@
  const btn=(id,label,cls='')=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>'
  const family=typeof household==='function'?household({main,$,layout,send,btn,note,
   current:()=>generation,who:()=>user,openPage,logout,choose,
-  rotate(token){csrf=token;channel.postMessage('changed')}
+  rotate(token){if(pantry){pantry.clear();purge()}csrf=token;channel.postMessage('changed')}
  }):null
  if(family)Object.assign(people,family.people)
  const pantry=typeof pantryUI==='function'?pantryUI({main,$,esc,send,layout,move,openPage,verifySession,current:()=>generation,changed}):null
@@ -319,7 +319,11 @@
   const g=cover(),route=location.href
   if(checkingOut)return finishLogout()
   const next=location.pathname.startsWith(prefix)?location.pathname.slice(prefix.length):''
-  if(next!==sid)purge()
+  // Pantry navigation clears proof and form, not an unconfirmed seal in this epoch.
+  if(next!==sid){
+   if(pantry)clearDraft()
+   else purge()
+  }
   sid=next
   if(location.hash||location.search||location.href!==location.origin+location.pathname||
      (location.pathname!=='/'&&!next)){
