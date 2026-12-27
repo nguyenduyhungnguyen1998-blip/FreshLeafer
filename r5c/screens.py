@@ -147,3 +147,5 @@ def screens(b, root, f, a, bag):
                             walk(p, base, OUT/key, bag(9), bag(1), fresh, w, h, z, reduce, base==root)
                         print(key, round(monotonic()-start, 2))
                         assert before == (f.counts(), paper.counts(f))
+    from .warnings import paired
+    paired(b, root, f, bag)

@@ -24,14 +24,14 @@ Cột cũ là điểm neo chính xác trong phản hồi #32. Hai chỗ báo dà
 | `/page.js` | `Gắn giấy với món` | `Mở giấy thử bằng mã kích hoạt` | Cùng tiêu đề cho giấy ngoài nhà và giấy mới. |
 | `/page.js` | `Gõ vài thông tin hoặc điền từng ô. Chỉ cần tên món và mã kích hoạt.` | `Chỉ cần tên món và mã kích hoạt. Có thể điền từng ô.` | Giữ hai trường bắt buộc. |
 | `/page.js` | `Chưa có phiếu trong nhà` | `Chưa mở được phiếu` | Quyền xem không xác nhận tình trạng giấy. |
-| `/page.js` | `Mỗi giấy chỉ gắn với một món. Hãy kiểm tra đúng món và đúng nhà.` | `Kiểm tra đúng nhà, đúng gói. Đổi hoặc chia gói cần giấy mới.` | Giữ bước kiểm tra trước khi kích hoạt. |
+| `/page.js` | `Mỗi giấy chỉ gắn với một món. Hãy kiểm tra đúng món và đúng nhà.` | `Mỗi giấy chỉ gắn một gói. Kiểm tra đúng nhà, đúng gói. Đổi hoặc chia gói cần giấy mới.` | Giữ bước kiểm tra trước khi kích hoạt. |
 | `/quick.js` | `Nói hoặc gõ vài thông tin` | `Nhập nhanh` | Một gói mỗi lần. |
 | `/quick.js` | `Có thể dùng mic trên bàn phím nếu có. Nhập mã kích hoạt ở ô riêng.` | `Dùng mic bàn phím nếu có. DOPFRESH chỉ nhận chữ. Nhập mã kích hoạt ở ô riêng.` | Không hứa về xử lý của bàn phím. |
 | `/quick.js` | `Điền thông tin` | `Xem gợi ý` | Chưa điền vào phiếu. |
 | `/quick.js` | `Áp dụng vào ô trống` | `Điền vào ô trống` | Giữ nguyên ô đã có nội dung. |
 | `/quick.js` | `reset();status.textContent=tooLong` | `reset();status.textContent='Quá dài. Rút gọn còn một gói, dưới 240 ký tự.'` | Nhập đủ 240 thì từ chối. |
 | `/quick.js` | `   status.textContent=tooLong` | `   status.textContent='Quá dài. Rút gọn còn một gói, dưới 240 ký tự.'` | Dán quá giới hạn cũng từ chối. |
-| `/paper.js` | `Màu không cho biết độ tươi hay an toàn.` | `Màu không xác định hạn dùng hay độ an toàn.` | Giữ cảnh báo chỉ lưu một lần cạnh nút. |
+| `/paper.js` | `Màu không cho biết độ tươi hay an toàn.` | `Màu không cho biết độ tươi, hạn dùng hay độ an toàn.` | Giữ cảnh báo chỉ lưu một lần cạnh nút. |
 | `/paper.js` | `Màu giấy không cho biết món còn tươi hay an toàn để ăn.` | `Màu chỉ để đối chiếu, không xác định độ tươi, hạn dùng hay độ an toàn.` | Tách màu đã lưu và hạn bao bì. |
 | `/family.js` | `Liên kết chỉ dùng một lần, trong 15 phút.` | `Lời mời dùng một lần, có hiệu lực 15 phút.` | Không đổi thời hạn hay quyền. |
 | `/temporary.js` | `Khi mất mạng, thay đổi ở nhà hoặc việc thu hồi quyền có thể chưa đến.` | `Khi mất mạng, bản này có thể chưa cập nhật thay đổi trong nhà hoặc việc thu hồi quyền.` | Giữ giới hạn 5 phút, một tab và xóa khi rời tủ. |
@@ -60,3 +60,14 @@ Dùng môi trường và các phiên bản trong .github/workflows/r5c.yml. Ch�
 - proxy chạy 40 lượt có kịch bản và kiểm ghi đúng một lần. entry kiểm nhập, độ dài, thu hồi quyền, mất phản hồi. family dùng hai phiên riêng và kiểm lời mời. Khi thoát lời mời sai người, thành viên trở lại Tủ theo R3a.
 - security chạy tìm kiếm, quyền, 36 lần đổi phiên hoặc quyền, 4 truy vấn trễ, 10 ca chồng lấn gồm 6 ca mất phản hồi và 6 ca tham gia muộn riêng. ram chạy 27 ca, 17 ca nhiều tab và 5 lịch sử.
 - Xem dist trong từng hiện vật CI. Thời gian là thời gian kịch bản. Chưa xác nhận tập kín 20 câu của QA, trải nghiệm khách hàng, thiết bị, mic, camera thật, BFCache phục hồi thật, xác thực thật hoặc hiệu chuẩn. Giữ cổng kiểm độc lập A và B.
+
+## #33 · Hai cảnh báo trước khi xác nhận
+
+So với 9406dbc9816e2683835a16fe6cba5079a5b3bfa6, chỉ thay hai câu hiển thị. Bảng phía trên vẫn lấy văn bản #32 làm điểm neo.
+
+| Phản hồi | Tại 9406dbc | Sau sửa | Ý nghĩa |
+|---|---|---|---|
+| /paper.js | Màu không xác định hạn dùng hay độ an toàn. | Màu không cho biết độ tươi, hạn dùng hay độ an toàn. | Nêu rõ cả độ tươi trước khi chốt. Giữ nguyên câu chỉ lưu một lần và giới hạn sau khi lưu. |
+| /page.js | Kiểm tra đúng nhà, đúng gói. Đổi hoặc chia gói cần giấy mới. | Mỗi giấy chỉ gắn một gói. Kiểm tra đúng nhà, đúng gói. Đổi hoặc chia gói cần giấy mới. | Nhắc quan hệ một giấy với một gói ngay trước khi kích hoạt. |
+
+Nhóm screens chạy thêm r5c/warnings.py. Bộ kiểm đảo riêng hai câu trong bộ nhớ để so băm danh mục 19 phản hồi HTTP của 9406dbc. Khi có máy chủ đối chứng, bộ kiểm còn so từng byte và chụp cả hai bản trên cùng dữ liệu giả. Không đổi PINS. Tệp warning-hits ghi tọa độ và chín điểm trên từng phần tử sau cuộn. warning-motion ghi khung hình từ thao tác xem lại. warning-state ghi số liệu PostgreSQL, nguồn, giờ và kiểm tra không gửi claim hay seal khi nhấn Enter ở tiêu đề rồi quay lại.
