@@ -24,7 +24,9 @@ def pending(b,f,root,watch,out,save):
             p.click('#manualColor')
             p.click('#tone1')
             seal=[]
-            p.route('**/seal',lambda r:seal.append(r),times=1)
+            # Keep interception active when Playwright removes the last one-shot
+            # pantry handler. Disabling Fetch would otherwise release the parked seal.
+            p.route('**/seal',lambda r:seal.append(r))
             p.click('#seal')
             p.go_back()
             p.wait_for_selector('#checkSeal')
@@ -52,6 +54,8 @@ def pending(b,f,root,watch,out,save):
             late[0].fulfill(response=snapshot)
             p.wait_for_timeout(150)
             assert p.inner_text('.unread')=='Chờ xác nhận lưu màu'
+            record['still_held_after_query']=counts(f)==before[4:]
+            assert record['still_held_after_query'] and len(seal)==1
             # First bootstrap loads the route. Stall only the next verification GET.
             cdp=ctx.new_cdp_session(p)
             hits=[]
@@ -69,6 +73,8 @@ def pending(b,f,root,watch,out,save):
             assert 'Chưa đọc màu' not in p.inner_text('article')
             assert p.evaluate('audit.stale')==0
             p.screenshot(path=out/'pending.png')
+            record['still_held_after_retry']=counts(f)==before[4:]
+            assert record['still_held_after_retry'] and len(seal)==1
             assert seal[0].fetch().status==200
             with p.expect_event('requestfailed',predicate=lambda r:r.url.endswith('/seal')):
                 seal[0].abort()
