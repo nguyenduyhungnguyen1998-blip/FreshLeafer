@@ -256,5 +256,7 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
     app=Local((host,0),Handler)
     cookie_name=('__Host-' if tls else '')+f'dfb-{app.server_port}-{secrets.token_hex(8)}'
     if tls:
-        app.socket=tls.wrap_socket(app.socket,server_side=True)
+        # Keep TLS on the per-connection thread, after Handler.setup sets its timeout.
+        # A preconnected idle socket must not block accept() for all browser tabs.
+        app.socket=tls.wrap_socket(app.socket,server_side=True,do_handshake_on_connect=False)
     return app

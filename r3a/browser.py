@@ -78,6 +78,8 @@ def exercise(b,f,root):
         except Exception as exc:
             import traceback
             print('FAILED',check.__name__,type(exc).__name__,[(Path(frame.filename).name,frame.lineno) for frame in traceback.extract_tb(exc.__traceback__)])
+            if check is edges:
+                print('EDGE diagnostic',str(exc).splitlines()[0][:180])
             failures.append(check.__name__)
     assert not failures,failures
     assert not errors

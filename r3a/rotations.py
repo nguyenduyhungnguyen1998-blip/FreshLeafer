@@ -128,5 +128,5 @@ def rotations(b,f,root,sid,owner):
                 with OUT.open('a') as out:
                     print(json.dumps(rec),file=out)
                 print('FENCE',json.dumps(rec))
-            if kind=='regrant':
-                f.bff.family(owner,'remove',op(id=grant(f.bff,owner)))
+                if kind=='regrant':
+                    f.bff.family(owner,'remove',op(id=grant(f.bff,owner)))

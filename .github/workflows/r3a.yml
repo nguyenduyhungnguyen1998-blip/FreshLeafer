@@ -47,6 +47,7 @@ jobs:
           PGPASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           mkdir -p dist/r3a
+          python -u -m r3a.transport
           legacy=0
           LABEL_PNG=dist/r3a/fake.png python -u -m r3a.legacy_probe --disposable || legacy=$?
           python -u -m r3a.browser --disposable

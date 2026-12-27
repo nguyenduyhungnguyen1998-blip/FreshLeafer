@@ -141,13 +141,15 @@ def edges(b,root,login,search,shot):
         p.wait_for_selector('[data-open]')
         p.click('[data-group=label]')
         p.select_option('#storage','missing')
-        p.wait_for_function("document.querySelectorAll('[data-open]').length===3")
+        p.locator("[data-open]").nth(2).wait_for()
+        assert p.locator("[data-open]").count()==3
         p.fill('#query','zzzz')
         p.press('#query','Enter')
         p.get_by_text('Không tìm thấy món.',exact=False).wait_for()
         shot(p,'no-results')
         p.click('#reset')
-        p.wait_for_function("document.querySelectorAll('[data-open]').length===100")
+        p.locator("[data-open]").nth(99).wait_for()
+        assert p.locator("[data-open]").count()==100
         p.evaluate("document.documentElement.style.zoom=2")
         shot(p,'zoom200')
         p.evaluate("document.documentElement.style.zoom=1")
