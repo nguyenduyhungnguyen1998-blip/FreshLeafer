@@ -42,7 +42,11 @@ def histories(b,f,app,root,sid,out,watch,save):
                 p.on('console',lambda m:rec['events'].append(json.loads(m.text[5:])) if m.text.startswith('gate ') else None)
                 detail=(forward if mode not in ('home','same') else not forward)
                 target=root+('/r2/v1/'+sid if detail else '/')
-                away=root+'/food.webp'
+                # A restored image document swallowed the departing target's console via CDP.
+                # Use the existing public JSON error response as the forward precursor.
+                away=root+('/not-found' if forward else '/food.webp')
+                rec['precursor']='public-404' if forward else 'image'
+                p.on('requestfailed',lambda r:rec.update(network_error=r.failure) if r.is_navigation_request() else None)
                 rec['detail']=detail
                 try:
                     if mode=='revoke':
@@ -67,7 +71,7 @@ def histories(b,f,app,root,sid,out,watch,save):
                         p.go_back(wait_until='commit')
                     else:
                         p.goto(away)
-                    p.wait_for_url(away)
+                    p.wait_for_function('u=>location.href===u',arg=away)
                     assert any(e[1]=='after-hide' and e[3]=='neutral' for e in rec['events'])
                     if mode=='revoke':
                         q.get_by_role('button',name='Gỡ · Hà').click()
@@ -92,8 +96,9 @@ def histories(b,f,app,root,sid,out,watch,save):
                         assert not p.locator('dl,.stats,#savedTime').count()
                         rec['no_document']=True
                         ctx.set_offline(False)
-                        assert p.url==target
-                        p.reload(wait_until='commit')
+                        assert rec.get('network_error')=='net::ERR_INTERNET_DISCONNECTED'
+                        rec['reopen_index']=len(rec['events'])
+                        p.goto(target,wait_until='commit')
                     p.wait_for_url(target,wait_until='commit')
                     if mode in ('control','home','same') and not forward:
                         p.screenshot(path=out/(rec['id']+'-return.png'))
@@ -116,10 +121,12 @@ def histories(b,f,app,root,sid,out,watch,save):
                     rec['first']=first[3]
                     seen=0
                     for e in events:
-                        if e[1]=='network' and e[4]=='/context' and str(e[5]).startswith('epoch-'):
-                            seen+=1
+                        if e[1]=='network' and e[4]=='/pantry' and e[5]=='epoch-same':
+                            seen=1
+                        if e[1]=='network' and e[4]=='/context' and e[5]=='epoch-same' and seen:
+                            seen=2
                         if e[1] in ('insert','old-frame'):
-                            assert seen and mode in ('same','control','home','offline')
+                            assert seen==2 and mode in ('same','control','home','offline')
                             if mode in ('home','offline'):
                                 assert e[1]=='insert' and not e[3]
                     if mode not in ('control','same'):

@@ -187,6 +187,8 @@ def run():
                         finally:
                             natural.close()
                         assert f.counts()==(2,)*4 and paper.counts(f)==(1,)*3
+                        from .pending import pending
+                        pending(b,f,root,WATCH,OUT,save)
                 finally:
                     app.shutdown()
         b.close()

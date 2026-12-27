@@ -12,6 +12,8 @@
   return !m?'empty':privateNode(m)?'protected':m.querySelector('#login,#manual,#safe')?'public':
    m.querySelector('#again,#retry')?'recovery':'neutral'}
  const net=(...e)=>{a.net.push([time(),...e]);emit('network',...e)}
+ const push=history.pushState
+ history.pushState=function(...args){const result=push.apply(this,args);emit("push",++generation);return result}
  const fetch0=window.fetch
  window.fetch=async function(path,opts){
   const id=++serial,g=generation,key=path.startsWith('/r2/')?'public':
