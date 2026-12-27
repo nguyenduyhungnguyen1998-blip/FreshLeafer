@@ -7,8 +7,15 @@ from r3a.rotations import post
 # Observe the application's actual channel after its handler. No substituted messages.
 OBSERVE="""function(){
  const channels=this.filter(x=>x.name==='dfb-session'&&typeof x.onmessage==='function')
+ const seen=new Map()
  for(const c of channels)c.addEventListener('message',e=>{
-  const kind=['changing','uncertain','changed'].includes(e.data)?e.data:'unexpected'
+  const {kind,id}=e.data||{}
+  if(typeof id!=='string'||!['changing','uncertain','changed'].includes(kind)){
+   audit.bc.push('unexpected')
+   return
+  }
+  if(!seen.has(id))seen.set(id,seen.size+1)
+  audit.receipts.push([performance.timeOrigin+performance.now(),kind,seen.get(id)])
   audit.bc.push(kind)
   if(kind==='changing')audit.check=true
   audit.sample('receipt')
@@ -16,7 +23,7 @@ OBSERVE="""function(){
  return channels.length
 }"""
 METER=r"""(()=>{
- const a=window.audit={id:performance.timeOrigin,check:false,bc:[],frames:0,dom:0,bad:0,log:[]}
+ const a=window.audit={id:performance.timeOrigin,check:false,bc:[],receipts:[],frames:0,dom:0,bad:0,log:[]}
  let prev=''
  const dirty=n=>n&&(/Nhà Lá|Cá trùng|Túi \d|100\/120|Bản cập nhật lúc|HSD trên bao bì/.test(n.textContent)||
    n.matches?.('li,#reveal,#drop')||n.querySelector?.('li,#reveal,#drop'))

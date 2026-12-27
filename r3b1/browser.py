@@ -11,6 +11,7 @@ from .backend import cluster
 from .site import local_site
 from .history import histories
 from .tabs import tab_cases
+from .overlap import overlap_cases
 
 OUT=Path('dist/r3b1')
 OUT.mkdir(exist_ok=True,parents=True)
@@ -238,6 +239,7 @@ if __name__=='__main__':
             try:
                 run(b,root)
                 tab_cases(b,f,root,OUT)
+                overlap_cases(b,f,root,OUT)
             finally:
                 histories(pw,root,WATCH,OUT)
         finally:

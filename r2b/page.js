@@ -13,13 +13,16 @@
   main.innerHTML='<p role="alert">Không thể kiểm tra thay đổi tài khoản giữa các tab. Hãy mở lại bằng trình duyệt hỗ trợ tính năng này.</p>'
   return
  }
- let interrupted=false,parked=null,reads=new AbortController()
+ const pending=new Set()
+ let sending='',uncertain=false,parked=null,reads=new AbortController()
+ const waiting=()=>!!sending||pending.size>0
+ function notifyLegacy(){if(!ramSite)channel.postMessage('changed')}
  let generation=0,csrf='',user=null,sid='',draft={},proof='',op='',page='',stream,scanFrame,checkingOut=false
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const btn=(id,label,cls='')=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>'
  const family=typeof household==='function'?household({main,$,layout,send,btn,note,
   current:()=>generation,who:()=>user,openPage,logout,choose,
-  rotate(token){if(pantry){pantry.clear();purge()}csrf=token;channel.postMessage('changed')}
+  rotate(token){if(pantry){pantry.clear();purge()}csrf=token;notifyLegacy()}
  }):null
  if(family)Object.assign(people,family.people)
  const pantry=typeof pantryUI==='function'?pantryUI({main,$,esc,send,layout,move,openPage,verifySession,current:()=>generation,changed}):null
@@ -53,23 +56,38 @@
  }
  async function send(path,data,token=csrf,signal){
   const rotating=ramSite&&['/login','/logout','/family/accept'].includes(path)
+  const id=rotating?crypto.randomUUID():'',started=generation
   if(ramSite){
-   // Only anonymous intent crosses tabs. A committed session change still sends 'changed'.
-   if(rotating)channel.postMessage('changing')
-   if(signal||path==='/pantry'||path==='/bootstrap'){
+   if(waiting()||uncertain)throw Error('Session pending')
+   if(rotating){
+    channel.postMessage({kind:'changing',id})
+    sending=id
+   }else if(signal||['/pantry','/bootstrap','/context','/family/roster','/family/guest','/family/preview'].includes(path)){
     signal=signal?AbortSignal.any([signal,reads.signal]):reads.signal
    }
   }
+  let confirmed=false
   try{
    const r=await fetch(path,{signal,method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
     ...(data?{headers:{'Content-Type':'application/json','X-CSRF':token},body:JSON.stringify(data)}:{})})
    if(!r.headers.get('Content-Type')?.startsWith('application/json'))throw Error()
    const json=await r.json()
    if(!r.ok)throw Error(String(r.status))
+   if(rotating){
+    if(path!=='/logout'&&(!json.csrf||path==='/family/accept'&&!json.joined))throw Error()
+    confirmed=true
+   }
    return json
-  }catch(error){
-   if(rotating)channel.postMessage('uncertain')
-   throw error
+  }finally{
+   // Publish exactly once, even if a route change invalidated the original UI callback.
+   if(rotating){
+    sending=''
+    channel.postMessage({kind:confirmed?'changed':'uncertain',id})
+    if(started!==generation){
+     if(path==='/logout'&&confirmed)checkingOut=false
+     settle(confirmed)
+    }
+   }
   }
  }
  // Only the read-only fence can retry. Never replay a business operation.
@@ -124,14 +142,22 @@
   try{
    await send('/logout',{})
    if(g!==generation)return
-   csrf='';checkingOut=false;channel.postMessage('changed')
+   csrf='';checkingOut=false;notifyLegacy()
    history.replaceState(null,'','/')
    openPage()
   }catch{
    if(g!==generation)return
-   layout('retryLogout','Chưa đăng xuất được','<p>Kết nối lại để kết thúc phiên trên máy chủ.</p>'+btn('retry','Thử đăng xuất lại','primary'))
-   $('#retry').onclick=finishLogout
+   retryLogout()
   }
+ }
+ function retryLogout(){
+   layout('retryLogout','Chưa đăng xuất được','<p>Kết nối lại để kết thúc phiên trên máy chủ.</p>'+btn('retry','Thử đăng xuất lại','primary'))
+   $('#retry').onclick=()=>{
+    if(waiting())return
+    uncertain=false
+    if(ramSite)cover()
+    finishLogout()
+   }
  }
  function move(path,state=null){
   history.pushState(state,'',path)
@@ -160,7 +186,7 @@
     const result=await send('/login',{persona:$('select').value})
     if(g!==generation)return
     purge();csrf=result.csrf
-    channel.postMessage('changed')
+    notifyLegacy()
     openPage()
    }catch{if(g===generation)offline()}
   }
@@ -338,33 +364,33 @@
   }
  }
  function interruption(){
-  if(interrupted==='waiting'){
-   main.innerHTML='<p role="status">Đang chờ đổi tài khoản ở tab khác. Nếu tab đó đã đóng, hãy tải lại trang.</p>'
+  if(waiting()){
+   main.innerHTML='<p role="status">Đang chờ xác nhận thay đổi tài khoản. Tủ sẽ được ẩn trong lúc chờ.</p>'
    return
   }
   main.innerHTML='<article><h1>Chưa xác nhận thay đổi</h1><p>Kiểm tra lại phiên trước khi mở tủ.</p>'+
    btn('resumeSession','Kiểm tra lại tài khoản','primary')+'</article>'
   $('#resumeSession').onclick=()=>{
-   interrupted=false
+   if(waiting()||!uncertain)return
+   uncertain=false
    openPage()
   }
  }
  function interrupt(){
   // Do not reset the sign-out retry or a submitted claim/seal on an unconfirmed intent.
-  if(checkingOut)return
   if(user&&sid&&(page==='edit'||page==='review')){
    parked={epoch:user.epoch,sid,route:location.href,stage:page,code:$('#proof')?.value??proof}
   }
-  interrupted='waiting'
   reads.abort();reads=new AbortController()
   cover()
   interruption()
  }
  async function openPage(){
   const g=cover(),route=location.href
-  if(checkingOut)return finishLogout()
+  if(waiting())return interruption()
+  if(checkingOut)return ramSite?retryLogout():finishLogout()
   if(parked&&parked.route!==route)clearDraft()
-  if(interrupted)return interruption()
+  if(uncertain)return interruption()
   const next=location.pathname.startsWith(prefix)?location.pathname.slice(prefix.length):''
   // Pantry navigation clears proof and form, not an unconfirmed seal in this epoch.
   if(next!==sid){
@@ -442,16 +468,29 @@
    else offline()
   }
  }
+ function settle(confirmed){
+  if(!confirmed)uncertain=true
+  if(waiting())return interruption()
+  if(confirmed){pantry?.clear();family?.reset();purge()}
+  if(checkingOut)return retryLogout()
+  if(uncertain)return interruption()
+  if(!document.hidden)openPage()
+ }
  channel.onmessage=e=>{
-  if(ramSite&&e.data==='changing')return interrupt()
-  if(ramSite&&e.data==='uncertain'&&interrupted){
-   interrupted='retry'
-   return interruption()
-  }
-  if(ramSite&&e.data!=='changed')return
   if(ramSite){
-   reads.abort();reads=new AbortController()
-   interrupted=false
+   // Older tabs may invalidate a lease, but cannot acknowledge any request.
+   if(e.data==='changed'&&!waiting()&&!uncertain){
+    uncertain=true;return interrupt()
+   }
+   const {kind,id}=e.data||{}
+   if(typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||id===sending)return
+   if(kind==='changing'){
+    if(pending.has(id))return
+    pending.add(id)
+    return interrupt()
+   }
+   if((kind==='changed'||kind==='uncertain')&&pending.delete(id))settle(kind==='changed')
+   return
   }
   pantry?.clear();family?.reset();purge();checkingOut=false;cover()
   if(!document.hidden)openPage()
