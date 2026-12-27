@@ -1,0 +1,42 @@
+name: DOPFRESH R3b0 reliability
+on:
+  pull_request:
+    branches: [deploy]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['r3b0/**', '.github/workflows/r3b0.yml']
+permissions:
+  contents: read
+jobs:
+  disposable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    container: python:3.12-bookworm
+    services:
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install 'psycopg[binary]==3.2.13' playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Exercise R2c and R3a in disposable Chromium profiles
+        env:
+          PGHOST: pg
+          PGDATABASE: postgres
+          PGUSER: postgres
+          PGPASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          LABEL_PNG: dist/r3b0/unused.png
+        run: python -u -m r3b0.check --disposable
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r3b0-disposable
+          path: dist/r3b0
+          retention-days: 7
