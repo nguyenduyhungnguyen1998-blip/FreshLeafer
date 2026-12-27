@@ -98,7 +98,80 @@ def activate(p,secret):
     return summary(p)
 
 
+def refusal(p,tag):
+    p.wait_for_selector('article #logout')
+    assert p.get_by_role('button',name='Đăng xuất',exact=True).count()==1
+    assert p.inner_text('#dismiss')=='Đóng' and not p.locator('#accept').count()
+    assert 'Sau khi đăng xuất, mở lại liên kết đã nhận và đăng nhập đúng tài khoản.' in p.inner_text('article')
+    assert all(home not in p.inner_text('body') for home in ('Nhà Lá','Nhà Sen'))
+    assert p.evaluate("""()=>['logout','dismiss'].every(id=>{
+     const el=document.getElementById(id),r=el.getBoundingClientRect()
+     return r.width>=48&&r.height>=48&&r.top>=0&&r.bottom<=innerHeight&&
+      [2,r.height/2,r.height-2].every(y=>document.elementFromPoint(r.x+r.width/2,r.y+y)===el)
+    })""")
+    shot(p,tag)
+    return p.inner_text('main')
+
+
+def clean_link(p):
+    history=p.context.new_cdp_session(p).send('Page.getNavigationHistory')['entries']
+    assert all('#' not in x['url'] and '?' not in x['url'] for x in history)
+    assert not p.evaluate("location.hash||location.search||/[a-f0-9]{64}/.test(JSON.stringify(history.state)+document.body.innerHTML)")
+    private_clear(p)
+
+
+def recover(p,f,root,link,width):
+    before=counts(f)
+    p.goto(root+'/')
+    p.wait_for_selector('#signIn')
+    p.goto(link)
+    p.wait_for_selector('#login')
+    assert not p.locator('#logout').count()
+    sign(p,'an' if width==320 else 'tuan')
+    message=refusal(p,'wrong-account')
+    clean_link(p)
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#manual' if width==320 else '.kin #logout')
+    p.goto(link)
+    assert refusal(p,'reopened')==message
+    p.focus('#logout')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('#signIn')
+    p.go_back()
+    p.wait_for_selector('#signIn')
+    assert not p.locator('#logout,#accept,#dismiss').count()
+    clean_link(p)
+    assert counts(f)==before
+    print('PASS wrong identity, Esc, reopen, one 48px signout, Enter, Back, clean history, zero mutation',width)
+    return message
+
+
+def expired(b,f,root,reference):
+    from .backend import verifier
+    with open_browser(b,390,844) as ctx,open_browser(b,390,844) as recipient_ctx:
+        owner=page(ctx)
+        via(owner,root,'link')
+        sign(owner,'mai')
+        summary(owner)
+        owner.click('#family')
+        link=make(owner,7,'viewer')
+        assert f.db.execute("UPDATE family.invitation SET expires=clock_timestamp()-interval '1 s' WHERE verifier=%s",
+                            (verifier(link.split('#')[1]),)).rowcount==1
+        before=counts(f)
+        user=page(recipient_ctx)
+        recipient(user,root,link,'tuan')
+        assert refusal(user,'expired')==reference
+        user.click('#dismiss')
+        user.get_by_text('Chưa tham gia gia đình',exact=True).wait_for()
+        user.goto(root+'/invite#'+'0'*64)
+        assert refusal(user,'invalid')==reference
+        clean_link(user)
+        assert counts(f)==before
+        print('PASS expired, invalid and wrong account identical, no new receipt or audit')
+
+
 def walk(b,f,root):
+    reference=None
     secret=fixture(f)
     for width,height in [(320,568),(390,844),(768,1024),(1366,936)]:
         with open_browser(b,width,height) as first,open_browser(b,width,height) as second:
@@ -118,6 +191,10 @@ def walk(b,f,root):
             shot(owner,'waiting')
             before=counts(f)
             user=page(second)
+            if width in (320,390):
+                message=recover(user,f,root,url,width)
+                assert reference is None or message==reference
+                reference=message
             recipient(user,root,url)
             user.wait_for_selector('#accept')
             shot(user,'preview-'+role)
@@ -127,9 +204,17 @@ def walk(b,f,root):
             user.goto(url)
             user.click('#accept')
             user.wait_for_selector('#continue')
+            assert tuple(x-y for x,y in zip(counts(f),before))==(1,)*5
             shot(user,'joined')
             user.click('#continue')
             user.wait_for_selector('#family')
+            if width in (320,390):
+                joined=counts(f)
+                user.goto(url)
+                assert refusal(user,'used')==reference
+                clean_link(user)
+                assert counts(f)==joined
+                print('PASS same original link correct identity once, used generic, delta 1/1/1/1/1',width)
             user.goto(root+PATH)
             assert summary(user)==original
             shot(user,'summary-'+role)
@@ -175,6 +260,7 @@ def walk(b,f,root):
             owner.click('#return')
             assert summary(owner)==original
     assert colors(f)==(2,2,2)
+    expired(b,f,root,reference)
 
 
 def extras(b,f,root):

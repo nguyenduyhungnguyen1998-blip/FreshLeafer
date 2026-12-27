@@ -2,7 +2,7 @@ const names=['','Mai','Lan','Minh','An','Bảo','Hà','Tuấn']
 const roles={owner:'Chủ hộ',editor:'Cùng quản lý',viewer:'Chỉ xem'}
 const home=id=>id===1?'Nhà Lá':'Nhà Sen'
 const hint=role=>role==='editor'?'Được xem món, kích hoạt giấy và lưu màu.':'Được xem món và màu đã lưu.'
-const invalid='Lời mời không còn dùng được cho tài khoản này. Hãy kiểm tra tài khoản hoặc xin lời mời mới.'
+const invalid='Không mở được lời mời. Nếu liên kết không còn hiệu lực, hãy xin lời mời mới.'
 const expires=value=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value))
 
 export function household({main,$,layout,send,btn,note,current,who,openPage,logout,choose,rotate}){
@@ -63,7 +63,17 @@ export function household({main,$,layout,send,btn,note,current,who,openPage,logo
   return false
  }
  function problem(message){
-  screen('Kiểm tra lời mời','<p>'+message+'</p>'+primary('dismiss','Đóng'))
+  const signedIn=Boolean(who()||guest)
+  const guide='Sau khi đăng xuất, mở lại liên kết đã nhận và đăng nhập đúng tài khoản.'
+  screen('Kiểm tra lời mời','<p>'+message+'</p>'+(signedIn?
+   '<p>'+guide+'</p>'+text('dismiss','Đóng'):primary('dismiss','Đóng')))
+  if(signedIn){
+   // Move the existing sign-out action so there is one keyboard target.
+   const signOut=$('#logout')
+   signOut.className='primary'
+   $('#dismiss').before(signOut)
+   $('.bar span').textContent='Lời mời gia đình'
+  }
   $('#dismiss').onclick=leave
  }
  function revoked(){

@@ -232,7 +232,8 @@ def authority(f,a,foreign):
         reject(lambda:b.family(t,'roster',{}))
         reject(lambda:issue(b,t,person=7))
         reject(lambda:b.family(t,'remove',op(id=grant(b,a,2))))
-    for target in (1,2,3,4,5):
+    # Other households are exercised via real HTTP below.
+    for target in (1,2,3):
         reject(lambda:issue(b,a,person=target))
     for target in (grant(b,a,1),grant(b,foreign,4),grant(b,foreign,5)):
         reject(lambda:b.family(a,'remove',op(id=target)))
@@ -280,6 +281,76 @@ def authority(f,a,foreign):
     assert api.codes.resolve(b.public,sid)==public
     b.family(a,'remove',op(id=grant(b,a)))
     print('PASS pre-member, owner protection, wrong home, exact target, G1/G2 replay denied and public unchanged')
+
+def privacy(f,call,login,a):
+    from datetime import datetime,timedelta
+    original=counts(f)
+    assert original==(24,6,19,63,63)
+    print('PASS original fixture totals',original)
+    public='r2/v1/'+f.sample()[0]
+    projection=call(public)
+    assert projection[0]==200
+    def send(person):
+        request=op(person=person,role='viewer')
+        now=lambda:f.db.execute('SELECT clock_timestamp()').fetchone()[0]
+        start=now()
+        status,value,cookie=call('family/issue',a,request)
+        end=now()
+        assert status==200 and not cookie and set(value)=={'id','expires','fresh','invite'}
+        assert value['fresh'] and len(value['invite'])==64
+        issued=datetime.fromisoformat(value['expires'])-timedelta(minutes=15)
+        assert start<=issued<=end
+        assert call('family/issue',a,request)==(200,dict(id=value['id'],fresh=False,expires=value['expires']),'')
+        roster=call('family/roster',a,{})[1]
+        assert set(roster)=={'members','open'}
+        assert [i for i in roster['open'] if i['id']==value['id']]==[
+            dict(id=value['id'],person=person,role='viewer',expires=value['expires'])]
+        assert value['invite'] not in json.dumps(roster)
+        return value
+    def deny(session,value):
+        before=counts(f)
+        body=dict(invite=value['invite'])
+        assert call('family/preview',session,body)==(400,{'message':FAIL},'')
+        assert call('family/accept',session,op(**body))==(400,{'message':FAIL},'')
+        assert counts(f)==before
+    def cancel(value):
+        request=op(id=value['id'])
+        for fresh in (True,False):
+            assert call('family/cancel',a,request)==(200,dict(id=value['id'],fresh=fresh,expires=value['expires'] if fresh else None),'')
+    for target in (1,2,3,6):
+        assert call('family/issue',a,op(person=target,role='editor'))[:2]==(400,{'message':FAIL})
+    free,away,owner=map(send,(7,5,4))
+    assert len({v['id'] for v in (free,away,owner)})==3
+    assert len({v['invite'] for v in (free,away,owner)})==3
+    print('PASS outside roster x3: HTTP 200, identical keys, 900s TTL, 64 chars, roster and metadata-only replay')
+    other=login('an')
+    deny(other,owner)
+    deny(login('bao'),away)
+    cancel(owner)
+    cancel(free)
+    guest=login('tuan')
+    deny(guest,free)
+    expired=send(7)
+    f.db.execute("UPDATE family.invitation SET expires=clock_timestamp()-interval '1 s' WHERE id=%s",(expired['id'],))
+    deny(guest,expired)
+    rows=call('family/roster',other,{})[1]['members']
+    ref=next(row['grant'] for row in rows if row['person']==5)
+    assert call('family/remove',other,op(id=ref))[0]==200
+    target=login('bao')
+    deny(target,away)
+    assert f.db.execute("SELECT state FROM family.invitation WHERE id=%s",(away['id'],)).fetchone()==('open',)
+    fresh=send(5)
+    body=dict(invite=fresh['invite'])
+    assert call('family/preview',target,body)[1]['home']==1
+    status,value,cookie=call('family/accept',target,op(**body))
+    assert status==200 and value['joined']
+    current=cookie,value['csrf']
+    deny(current,fresh)
+    assert call('context',current,dict(serial=''))[1]['role']=='viewer'
+    assert call(public)==projection
+    assert tuple(x-y for x,y in zip(counts(f),original))==(1,0,1,9,9)
+    print('PASS cancelled/expired/used generic, prior link denied after removal, new link joins once, public unchanged, delta 1/0/1/9/9')
+
 
 def http(f):
     b=f.bff
@@ -349,6 +420,7 @@ def http(f):
             assert tuple(x-y for x,y in zip(counts(f),before))==(1,)*5
             assert call('logout',current,{})[0]==200
             assert call('family/accept',current,args)[0]==400
+            privacy(f,call,login,a)
             print('PASS HTTP target-only preview, no GET mutation, CSRF, Origin, rotation, lost ACK, live replay, logout')
         finally:
             app.shutdown()

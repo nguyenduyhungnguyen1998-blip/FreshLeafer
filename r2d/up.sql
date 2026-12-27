@@ -13,7 +13,7 @@ CREATE TABLE family.invitation(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), verifier bytea UNIQUE NOT NULL CHECK(octet_length(verifier)=32),
  home int NOT NULL, sender int NOT NULL, sender_grant uuid NOT NULL, sender_version int NOT NULL,
  target int NOT NULL CHECK(target BETWEEN 1 AND 7 AND target<>sender),
- previous_version int NOT NULL, permission text NOT NULL CHECK(permission IN ('editor','viewer')),
+ eligible_at_issue boolean NOT NULL, previous_version int NOT NULL, permission text NOT NULL CHECK(permission IN ('editor','viewer')),
  expires timestamptz NOT NULL DEFAULT clock_timestamp()+interval '15 min',
  state text NOT NULL DEFAULT 'open' CHECK(state IN ('open','used','cancelled')),
  FOREIGN KEY(sender,home,sender_grant,sender_version) REFERENCES household.history(actor,home,grant_id,version)
@@ -107,7 +107,7 @@ END $$;
 
 CREATE FUNCTION family.manage(tok bytea,act text,operation uuid,person int,kind text,ref uuid,mac bytea)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE who int; hid int; g household.history; prior family.receipt; inv family.invitation; again boolean;
+DECLARE who int; hid int; g household.history; prior family.receipt; inv family.invitation; again boolean; active_home int;
 BEGIN
  SELECT actor,home INTO STRICT who,hid FROM household.sessions WHERE digest=tok;
  IF act='cancel' THEN SELECT target INTO STRICT person FROM family.invitation WHERE id=ref AND home=hid; END IF;
@@ -127,9 +127,11 @@ BEGIN
   END IF;
  ELSE
   IF act='issue' THEN
-   IF EXISTS(SELECT FROM household.member WHERE actor=person AND enabled) THEN RAISE insufficient_privilege; END IF;
-   INSERT INTO family.invitation(verifier,home,sender,sender_grant,sender_version,target,previous_version,permission)
-   VALUES(mac,hid,who,g.grant_id,g.version,person,
+   -- Only the sender's own roster is visible. Freeze eligibility under the actor mutex.
+   SELECT home INTO active_home FROM household.member WHERE actor=person AND enabled;
+   IF active_home=hid THEN RAISE insufficient_privilege; END IF;
+   INSERT INTO family.invitation(verifier,home,sender,sender_grant,sender_version,target,eligible_at_issue,previous_version,permission)
+   VALUES(mac,hid,who,g.grant_id,g.version,person,active_home IS NULL,
      (SELECT coalesce(max(version),0) FROM household.history WHERE actor=person),kind) RETURNING * INTO inv;
   ELSIF act='cancel' THEN
    UPDATE family.invitation SET state='cancelled' WHERE id=ref AND home=hid AND state='open'
@@ -155,7 +157,7 @@ BEGIN
  PERFORM FROM household.member m JOIN household.history h USING(actor,home,grant_id,version)
   WHERE m.actor=i.sender AND m.home=i.home AND m.enabled AND h.permission='owner'
    AND m.grant_id=i.sender_grant AND m.version=i.sender_version FOR SHARE OF m;
- IF NOT FOUND OR i.expires<=clock_timestamp()
+ IF NOT FOUND OR NOT i.eligible_at_issue OR i.expires<=clock_timestamp()
   OR EXISTS(SELECT FROM household.member WHERE actor=who AND enabled)
   OR i.previous_version<>(SELECT coalesce(max(version),0) FROM household.history WHERE actor=who)
  THEN RAISE insufficient_privilege; END IF;
