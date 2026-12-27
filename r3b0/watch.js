@@ -7,6 +7,7 @@
   n.matches('dl,.stats,[data-open],#savedTime,.reading')||
   n.querySelector('dl,.stats,[data-open],#savedTime,.reading')||
   /R3B-OLD|Không tìm thấy món|Cả nhà ·|Tìm thấy \d+ món/.test(n.textContent))
+ const old=n=>n?.textContent?.includes('R3B-OLD')||false
  const state=()=>{const m=document.querySelector('main')
   return !m?'empty':privateNode(m)?'protected':m.querySelector('#login,#manual,#safe')?'public':
    m.querySelector('#again,#retry')?'recovery':'neutral'}
@@ -35,7 +36,7 @@
  }
  new MutationObserver(ms=>{
   for(const m of ms)for(const n of m.addedNodes)if(privateNode(n)){
-   a.added++;emit('insert',generation)
+   a.added++;emit('insert',generation,old(n))
   }
  }).observe(document,{childList:true,subtree:true})
  function tick(){
@@ -43,7 +44,10 @@
   if(!document.hidden){
    a.visible++
    const s=state()
-   if(s==='protected')a.exposed++
+   if(s==='protected'){
+    a.exposed++
+    if(old(document.querySelector('main'))&&!a.oldFrame){a.oldFrame=true;emit('old-frame',generation)}
+   }
    if(initial&&s!=='empty'){initial=false;a.first=[time(),s];emit('first-visible',generation,s)}
   }
   requestAnimationFrame(tick)
@@ -52,7 +56,7 @@
  for(const k of ['pageshow','pagehide','focus','blur','visibilitychange','popstate','hashchange','submit'])
   addEventListener(k,e=>{
    if(['pageshow','popstate','hashchange','submit'].includes(k))generation++
-   if(k==='pagehide'||k==='pageshow'&&e.persisted)initial=true
+   if(k==='pagehide'||k==='pageshow'&&e.persisted){initial=true;a.oldFrame=false}
    const entry=performance.getEntriesByType('navigation')[0]
    const reasons=k==='pageshow'?entry?.notRestoredReasons?.reasons?.map(v=>v.reason)??null:null
    const row=[k,generation,e.persisted??null,document.visibilityState,state(),entry?.type,reasons]

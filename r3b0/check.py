@@ -84,12 +84,14 @@ def delay(b,f,root,sid,kind,index,mode):
         p.add_init_script(WATCH)
         try:
             post(ctx,root,'/login',dict(persona='mai'))
+            initial=post(ctx,root,'/context',dict(serial=''))
             if mode=='logout':
                 other=ctx.new_page()
                 other.goto(root+'/')
                 other.wait_for_selector('#logout')
             route,r=held_response(p,path,url)
             old=r.json()
+            assert old['epoch']==initial['epoch']
             assert (old['food'] if detail else old['items'][0])['name']=='R3B-OLD'
             rec['held_ms']=ms()
             p.wait_for_function('audit.first!==null')
@@ -101,7 +103,7 @@ def delay(b,f,root,sid,kind,index,mode):
                 post(ctx,root,'/login',dict(persona='an' if mode=='home' else 'mai'))
                 new=post(ctx,root,'/context',dict(serial=''))
                 rec['epoch_changed']=old['epoch']!=new['epoch']
-                rec['identity_equal']=all(old[k]==new[k] for k in ('house','actor','role'))
+                rec['identity_equal']=all(initial[k]==new[k] for k in ('house','actor','role'))
                 assert rec['epoch_changed'] and rec['identity_equal']==(mode!='home')
             elif mode=='logout':
                 other.press('#logout','Enter')
@@ -174,6 +176,17 @@ def run():
                         delay(b,f,root,sid,kind,i,mode)
                     print(kind,'claims',f.counts(),'seal',paper.counts(f))
                     assert f.counts()==(1,)*4 and paper.counts(f)==(1,)*3
+                    if kind=='r3a':
+                        from .history import histories
+                        second=payload(f.sample())
+                        second['food']=dict(second['food'],name='R3B-NEW')
+                        f.bff.claim(f.bff.login('','an'),second)
+                        natural=launch(pw,True)
+                        try:
+                            histories(natural,f,app,root,sid,OUT,WATCH,save)
+                        finally:
+                            natural.close()
+                        assert f.counts()==(2,)*4 and paper.counts(f)==(1,)*3
                 finally:
                     app.shutdown()
         b.close()
