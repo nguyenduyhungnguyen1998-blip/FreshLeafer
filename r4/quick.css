@@ -1,0 +1,32 @@
+#quick {
+ margin:0 0 14px;
+ padding:0;
+ border-radius:15px;
+ background:#f1f6ed;
+ color:#134d37;
+ overflow-wrap:anywhere;
+}
+#quick #expand {
+ display:flex;align-items:center;justify-content:space-between;
+ text-align:left;gap:6px;padding:11px 13px;
+ background:transparent;border:1px solid #b8cdbd
+}
+#quick #expand::after { content:'+';font-size:21px;line-height:1 }
+#quick #expand[aria-expanded=true]::after { content:'−' }
+#quick #compose { padding:12px 12px 0 }
+#quick label { margin:0 0 6px }
+#quick textarea {
+ display:block;width:100%;min-height:80px;resize:vertical;
+ padding:9px 11px;border:1px solid #8da99b;border-radius:12px;
+ font:inherit;line-height:1.4;color:inherit;background:white
+}
+#quick p {font-size:15px;line-height:1.4;margin:8px 0 12px}
+#quick strong {display:block;margin:14px 0 8px;font:700 19px/1.35 Lora,serif}
+#quick .formgrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:5px 12px}
+#quick #quickStatus:not(:empty) {padding:12px}
+#quick :focus {scroll-margin:12px}
+#quick #applyQuick {margin-top:8px}
+@container (max-width:309px) {
+ #quick #compose {padding-inline:3px}
+ #quick :is(button,input,select,textarea) {padding-inline:5px}
+}

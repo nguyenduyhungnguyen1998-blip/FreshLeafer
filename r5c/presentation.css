@@ -1,0 +1,67 @@
+/* Keep identity and observations as text. No guessed category or quality cue. */
+body:has(.pantry #find) {
+  .stats { gap:4px }
+  .stats button { border-radius:10px }
+  ul { gap:8px }
+  li:not(.offer) {
+    padding:6px 10px;
+    row-gap:0;
+    border-radius:13px;
+    line-height:1.32;
+    box-shadow:none
+  }
+  li h2 { line-height:1.2; color:#103f30 }
+  li code { font-weight:400; letter-spacing:0; color:#385c50 }
+  li .unread { padding:0; background:none; color:#5d5038 }
+  li [data-open] { border-radius:11px }
+  @container (min-width:350px) {
+    li:not(.offer) { padding:12px 14px; row-gap:3px }
+    ul { gap:12px }
+  }
+  @container (min-width:650px) {
+    .stats { gap:10px }
+    li:not(.offer) { padding:15px 18px }
+  }
+}
+body:has(main:not(.pantry,.kin) .frame) {
+  .frame:has(#manual) article { padding-block:12px }
+  @container (min-width:720px) {
+    .frame:has(aside:not(.hero)) {
+      grid-template-columns:minmax(0,280px) minmax(0,600px);
+      justify-content:center
+    }
+    aside:not(.hero) { background:#eef3eb; color:#204837; border:1px solid #d4e1d6; border-radius:14px }
+    aside:not(.hero) img { display:none }
+    aside:not(.hero) strong { color:#426552 }
+    aside:not(.hero) section { padding:16px }
+  }
+}
+/* The live node remains outside the collapsible panel, including after apply. */
+#quick:has(#expand[aria-expanded=true]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  padding:0 8px 6px;
+  #compose:not([hidden]) { display:contents }
+  #expand { margin-inline:-8px; width:calc(100% + 16px); margin-bottom:8px }
+  #quickStatus { grid-row:4 }
+  #quickStatus:not(:empty) { padding:5px 0 2px; color:#744314; line-height:1.24 }
+  #dictation { margin-block:6px }
+  #phrase { scroll-margin-block-end:116px }
+  #suggest { scroll-margin-block-start:240px }
+  @container (max-width:309px) {
+    padding-inline:2px;
+    #expand { margin:0 0 6px; width:100% }
+  }
+}
+body:has(main:not(.pantry) #quick) {
+  @container (max-width:240px) {
+    article { padding-inline:4px }
+  }
+}
+body:has(main:not(.pantry) #quick) {
+  article { padding-top:10px }
+  article h1 { margin-bottom:4px }
+  article h1+p { margin:4px 0 6px }
+  #quick #expand { margin-bottom:4px; padding-block:8px }
+  #quick label[for=phrase] { margin-bottom:4px }
+}

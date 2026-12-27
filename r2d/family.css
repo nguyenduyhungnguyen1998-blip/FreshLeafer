@@ -1,0 +1,12 @@
+.rechecking{visibility:hidden}
+.kin aside{display:none}
+.kin .frame{grid-template-columns:minmax(0,520px);justify-content:center}
+.kin h2{font-size:19px;margin:20px 0 0}
+.kinRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #dee6dd}
+.kinRow small,.bar small{display:block;font-size:14px;color:#496453;font-weight:400}
+.kinRow button,#confirmFamily{color:#933f2a}
+#confirmFamily{background:#fff5ee;border-color:#b5735d}
+.badge{display:inline-block;padding:6px 12px;border-radius:18px;background:#e6f2e8;color:#12523d;font-weight:bold}
+.kin [role=status]:not(:empty){margin:10px 0;font-weight:bold}
+.bar #family{margin-left:auto;padding-inline:8px}
+@media(max-width:380px){.bar{font-size:14px;gap:4px}.bar #family{padding-inline:2px}.bar small{font-size:13px}}
