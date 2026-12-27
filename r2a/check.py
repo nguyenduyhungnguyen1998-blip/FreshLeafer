@@ -6,6 +6,7 @@ import os
 import secrets
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from http.server import HTTPServer
@@ -276,13 +277,158 @@ def suite(db):
     expect('grant generation checked on both replays',counts(db),(55,56,56))
 
 
+def revoke_race(db, replay, revoke_first):
+    """Two competing transactions. Hold the winner until PostgreSQL reports the edge."""
+    name=('replay' if replay else 'issue')+(' revoke-first' if revoke_first else ' request-first')
+    op=uuid4()
+    admin="UPDATE df.authority SET enabled=%s WHERE actor='df_b'"
+    db.execute(admin,(True,))
+    client=s.Issuer(lambda:login('df_b'),1,signing)
+    prior=client.issue(op,21,'strip1',deliver=lambda *_:None) if replay else None
+    before=counts(db)
+    deliveries=[]
+    states=[]
+    barrier=threading.Barrier(2,timeout=10)
+    sql_limit="SET LOCAL statement_timeout='12s'; SET LOCAL lock_timeout='9s'"
+
+    def blocked(holder, waiter):
+        deadline=time.monotonic()+5
+        while time.monotonic()<deadline:
+            if holder.execute('SELECT pg_backend_pid()=ANY(pg_blocking_pids(%s))',
+                              (waiter,)).fetchone()[0]:
+                print('LOCK',name,'holder',holder.info.backend_pid,'waiter',waiter)
+                return
+            time.sleep(.01)
+        raise AssertionError('no blocking edge '+name)
+
+    with pg.connect(dbname=database,connect_timeout=5) as revoker, login('df_b') as actor:
+        revoker.execute(sql_limit)
+        actor.execute(sql_limit)
+        def revoke():
+            with revoker:
+                if not revoke_first:
+                    barrier.wait()
+                assert revoker.execute(admin,(False,)).rowcount==1
+                if revoke_first:
+                    barrier.wait()
+                    blocked(revoker,actor.info.backend_pid)
+
+        @contextlib.contextmanager
+        def channel():
+            with actor:
+                if revoke_first:
+                    barrier.wait()
+                try:
+                    yield actor
+                except pg.Error as error:
+                    states.append(error.sqlstate)
+                    raise
+                if not revoke_first:
+                    barrier.wait()
+                    blocked(actor,revoker.info.backend_pid)
+                    assert not deliveries
+
+        sender=s.Issuer(channel,1,signing)
+        def deliver(*_):
+            deliveries.append(1)
+        with ThreadPoolExecutor(1) as pool:
+            job=pool.submit(revoke)
+            if revoke_first:
+                denied(lambda:sender.issue(op,21,'strip1',deliver=deliver))
+            else:
+                result=sender.issue(op,21,'strip1',deliver=deliver)
+                assert result.operation==op and (not replay or result==prior)
+            job.result(timeout=15)
+    assert not db.execute("SELECT enabled FROM df.authority WHERE actor='df_b'").fetchone()[0]
+    denied(lambda:client.issue(op,21,'strip1',deliver=deliver))
+    delta=tuple(y-x for x,y in zip(before,counts(db)))
+    n=int(not replay and not revoke_first)
+    expect(name+' SQLSTATE, writes, deliveries incl retry',
+           (states,delta,len(deliveries)),(['42501'] if revoke_first else [],(n,n,n),n))
+
+
+class UnsafeCluster(RuntimeError):
+    pass
+
+
+def environment():
+    if (not __debug__ or sys.argv[1:]!=['--disposable']
+            or os.getenv('PGHOST') not in ('127.0.0.1','pg')
+            or (os.getenv('PGHOST')=='pg' and os.getenv('GITHUB_ACTIONS')!='true')
+            or os.getenv('PGDATABASE')!='postgres'
+            or os.getenv('PGUSER') not in ('postgres','agent','df_bootstrap')
+            or any(k in os.environ for k in ('PGHOSTADDR','PGSERVICE','PGSERVICEFILE','PGOPTIONS'))):
+        raise UnsafeCluster('fresh disposable cluster required')
+
+
+def guard(root):
+    environment()
+    host=os.environ['PGHOST']
+    user=os.environ['PGUSER']
+    port=int(os.getenv('PGPORT','5432'))
+    ident=root.execute("""SELECT current_database(),session_user::text,current_user::text,
+        host(inet_server_addr()),inet_server_port(),current_setting('is_superuser'),
+        pg_is_in_recovery()""").fetchone()
+    if (root.info.host!=host or root.info.port!=port or not root.info.hostaddr
+            or ident!=('postgres',user,user,root.info.hostaddr,port,'on',False)
+            or (host=='127.0.0.1' and ident[3]!=host)):
+        raise UnsafeCluster('unexpected endpoint or identity')
+    if root.execute("""SELECT 1 FROM pg_database WHERE NOT datistemplate
+                       AND datname<>'postgres'""").fetchone():
+        raise UnsafeCluster('additional database')
+    if root.execute("""SELECT 1 FROM pg_roles WHERE NOT
+        ((oid=10 AND rolname=session_user) OR (oid<16384 AND left(rolname,3)='pg_'))""").fetchone():
+        raise UnsafeCluster('unexpected role')
+    if root.execute("""SELECT 1 FROM pg_stat_activity WHERE backend_type='client backend'
+                       AND pid<>pg_backend_pid()""").fetchone():
+        raise UnsafeCluster('other client')
+
+
+def guard_tests(root):
+    def inventory():
+        return root.execute("""SELECT oid,datname FROM pg_database ORDER BY oid""").fetchall(),             root.execute("SELECT oid,rolname FROM pg_roles ORDER BY oid").fetchall()
+
+    def refusal(reason):
+        before=inventory()
+        with patch.object(root,'execute',wraps=root.execute) as queries:
+            try:
+                guard(root)
+            except UnsafeCluster as error:
+                assert str(error)==reason
+            else:
+                raise AssertionError('unsafe positive')
+            assert all(q.args[0].startswith('SELECT ') for q in queries.call_args_list)
+        expect('guard '+reason+' preserved catalog',inventory()==before,True)
+
+    for override in ('PGHOSTADDR','PGSERVICE','PGSERVICEFILE','PGOPTIONS'):
+        with patch.dict(os.environ,{override:'127.0.0.1'}),patch.object(pg,'connect') as connect:
+            denied(run,UnsafeCluster)
+            connect.assert_not_called()
+            print('REFUSED before connection',override)
+    with pg.connect(dbname='postgres',connect_timeout=5) as sibling:
+        refusal('other client')
+        assert sibling.execute('SELECT 1').fetchone()==(1,)
+    # Only objects successfully created by this test can enter its cleanup path.
+    for kind,reason in [('DATABASE','additional database'),('ROLE','unexpected role')]:
+        guard(root)
+        obj=sql.Identifier('probe_'+secrets.token_hex(8))
+        root.execute(sql.SQL('CREATE '+kind+' {}').format(obj))
+        try:
+            refusal(reason)
+        finally:
+            root.execute(sql.SQL('DROP '+kind+' {}').format(obj))
+
+
 def run():
-    if (not __debug__ or sys.argv[1:]!=['--disposable'] or os.getenv('PGHOST') not in ('127.0.0.1','pg')):
-        raise RuntimeError('isolated PG only')
-    if os.environ['PGUSER'] not in ('postgres','agent','df_bootstrap'):
-        raise RuntimeError('use a dedicated fixture administrator')
-    with pg.connect(dbname='postgres',autocommit=True) as root:
-        assert not root.execute("SELECT 1 FROM pg_roles WHERE left(rolname,3)='df_'").fetchone()
+    environment()
+    with pg.connect(dbname='postgres',autocommit=True,connect_timeout=5,
+                    options='-c search_path=pg_catalog') as root:
+        guard(root)
+        role_list='SELECT oid,rolname FROM pg_roles ORDER BY oid'
+        initial_roles=root.execute(role_list).fetchall()
+        print('Confirmed disposable',root.info.host,root.info.port,root.info.dbname,root.info.user)
+        guard_tests(root)
+        guard(root)
         root.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(database)))
         try:
             root.execute(sql.SQL('ALTER DATABASE {} SET log_min_error_statement=panic').format(sql.Identifier(database)))
@@ -292,6 +438,9 @@ def run():
                 migration(db,'up')
                 try:
                     suite(db)
+                    for replay in (False,True):
+                        for revoke_first in (True,False):
+                            revoke_race(db,replay,revoke_first)
                 finally:
                     migration(db,'down')
                 expect('schema removed',db.execute("SELECT to_regnamespace('df')").fetchone()[0],None)
@@ -300,7 +449,7 @@ def run():
                 migration(db,'down')
         finally:
             root.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(database)))
-        expect('fixture roles removed',root.execute("SELECT count(*) FROM pg_roles WHERE left(rolname,3)='df_'").fetchone()[0],0)
+        expect('fixture roles removed',root.execute(role_list).fetchall()==initial_roles,True)
 
 
 if __name__=='__main__':

@@ -39,6 +39,16 @@ trap 'pg_ctl stop; unset PGPASSWORD; rm -rf -- "$work"' EXIT
 "$work/venv/bin/python" -u r2a/check.py --disposable
 ```
 
-check.py tạo một DB tên ngẫu nhiên mới, từ chối cụm đã có vai trò df_, chạy up → test → down → up → kiểm rỗng → down rồi xóa đúng DB đó. Các vai trò có phạm vi toàn cụm. down.sql gỡ schema df và vai trò thử, không được chạy trên cụm dùng chung. Nếu bị ngắt hãy hủy toàn bộ cụm thử. Hoàn tác mã bằng cách đóng nhánh thử chưa phát hành hoặc revert riêng các commit sau 8508cbe. Không cần chỉnh R1.
+check.py tạo một DB tên ngẫu nhiên mới, từ chối cụm có vai trò ngoài danh sách khởi tạo, chạy up → test → down → up → kiểm rỗng → down rồi xóa đúng DB đó. Các vai trò có phạm vi toàn cụm. down.sql gỡ schema df và vai trò thử, không được chạy trên cụm dùng chung. Nếu bị ngắt hãy hủy toàn bộ cụm thử. Hoàn tác mã bằng cách đóng nhánh thử chưa phát hành hoặc revert riêng các commit sau 8508cbe. Không cần chỉnh R1.
 
 Kiểm 39 lệnh bị từ chối cho từng login, 50 PID riêng mỗi nhóm đồng thời, lỗi ghi audit, replay, thu hồi quyền, rollback, đổi khóa, serial trùng và GET thật trên loopback. Số đếm in ra có cả kỳ vọng và thực tế. Workflow freshleaf.yml giữ nguyên. Chạy hồi quy riêng bằng python3 build.py và node tests/browser.mjs.
+
+### Điều kiện chạy lại sau ed84ec4
+
+Chỉ truyền `--disposable` khi bạn xác nhận đã tạo cụm mới dành riêng cho lượt này và có thể hủy cả cụm. Dùng shell sạch. Không đặt PGHOSTADDR, PGSERVICE, PGSERVICEFILE hay PGOPTIONS, kể cả giá trị rỗng. Máy local dùng 127.0.0.1. Tên dịch vụ pg chỉ dành cho GitHub Actions. Trước khi thay đổi danh mục, harness đối chiếu địa chỉ, cổng, DB postgres, login quản trị khởi tạo, vai trò hiệu lực, máy chủ ghi được, các DB ngoài template, vai trò và các phiên client khác. Sau khi qua cổng này, harness tạo lần lượt phiên thứ hai, DB và vai trò thử để chứng minh cổng từ chối, đối chiếu OID trước và sau, chỉ dọn đối tượng chính nó đã tạo. Cuối lượt so toàn bộ OID và tên vai trò với ban đầu, kể cả khi chủ cụm tên df_bootstrap.
+
+Đây là kiểm tra tại thời điểm chạy. Không thể chứng minh cụm hoàn toàn mới, phát hiện mọi dữ liệu nằm sẵn trong postgres hoặc ngăn một phiên khác kết nối sau kiểm tra. Không dùng trên máy chủ chung. Nếu bị từ chối hãy dùng cụm thử mới, không xóa dữ liệu hoặc ngắt phiên của người khác.
+
+Bốn ca dùng hai giao dịch, barrier và pg_blocking_pids. Bên giữ khóa phải quan sát đúng PID đang chờ trong 5 giây trước khi commit. Giới hạn chờ khóa 9 giây, barrier 10 giây và câu lệnh 12 giây. Đối chiếu số mã, biên nhận, audit và lần giao mã kể cả retry sau thu hồi. Không thay đổi SQL.
+
+Credential phát hành chỉ ở server. DB kiểm cấu trúc MAC, không xác nhận nguồn tạo MAC. Khóa ngoại của receipt giữ grant_id cũ. Trước R2b cần thiết kế lịch sử cấp quyền để thay grant mà vẫn giữ liên kết audit. Chưa chuyển đổi dữ liệu.
