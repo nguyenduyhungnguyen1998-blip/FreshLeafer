@@ -8,7 +8,7 @@ const blank=()=>({query:'',status:'all',storage:'all'})
 const labels={label:'Xem hạn',storage:'Xem chỗ cất',unread:'Chưa đọc',saved:'Đã lưu màu'}
 const date=s=>s?s.split('-').reverse().join('/'):'Chưa ghi'
 const status=t=>t.expiry===null?'Chưa ghi hạn':t.expiry<0?'Đã qua hạn':t.expiry===0?'Đến hạn hôm nay':date(t.labelDate)
-export function pantryUI({main,$,esc,send,layout,move,openPage,current,changed}){
+export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,current,changed}){
  let epoch='',filter=blank(),anchor='',offset=0,seq=0,timer
  function stop(){++seq;clearTimeout(timer);main.classList.remove('pantry')}
  function clear(){stop();epoch='';filter=blank();anchor='';offset=0}
@@ -21,11 +21,8 @@ export function pantryUI({main,$,esc,send,layout,move,openPage,current,changed})
  async function read(query,user,live){
   const data=await send('/pantry',query)
   if(!live())return
-  const fence=await send('/context',{serial:''})
-  if(!live())return
-  if(data.epoch!==user.epoch||['epoch','role','actor','house'].some(k=>user[k]!==fence[k])){
-   changed();return
-  }
+  if(data.epoch!==user.epoch){changed();return}
+  if(!await verifySession(user,live)||!live())return
   return data
  }
  function detail(row,day){

@@ -122,6 +122,9 @@ def journeys(b,f,root,login,search,shot):
         c.wait_for_selector('#savedTime')
         assert not c.locator('#read').count()
         c.evaluate("window.denyOld=true;dispatchEvent(new Event('blur'))")
+        # The old roster is a snapshot. Re-open it after acceptance in the guest profile.
+        a.reload()
+        a.get_by_role('button',name='Gỡ · Hà').wait_for()
         remove(a)
         c.evaluate("dispatchEvent(new Event('focus'))")
         c.wait_for_selector('#safe')

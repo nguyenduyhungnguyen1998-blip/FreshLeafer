@@ -107,6 +107,10 @@ def rotations(b,f,root,sid,owner):
                     rec['epoch_changed']=True
                 rec['rotation_ms']=stamp()
                 p.wait_for_timeout(25+15*(i%4))
+                if i in (0,1):
+                    # Stall only the first verification GET after the held response.
+                    stalled=[]
+                    p.route('**/bootstrap',lambda pending:stalled.append(pending),times=1)
                 route.fulfill(response=r)
                 rec['delivery_ms']=stamp()
                 if kind=='logout':
@@ -117,6 +121,9 @@ def rotations(b,f,root,sid,owner):
                     p.get_by_text('Phiên đã thay đổi',exact=True).wait_for()
                 p.wait_for_timeout(120)
                 rec.update(p.evaluate('audit'),end_ms=stamp())
+                if i in (0,1):
+                    assert len(stalled)==1 and any(e[1:]==['/bootstrap','AbortError'] for e in rec['events'])
+                    rec['bounded_retry']=True
                 assert rec['frames']>0 and rec['first'] is not None and rec['added']==rec['exposed']==0
                 private_clear(p)
                 rec['pass']=True

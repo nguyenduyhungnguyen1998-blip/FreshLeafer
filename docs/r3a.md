@@ -64,3 +64,5 @@ Dừng máy thử và bỏ cụm dùng một lần. Khi cần đối chứng a1,
 ### Đối chứng thời gian chờ
 
 Lần đo G1 → G2 của R2c trên 82cc216 đã hết 8,5 giây dù trình thử trả phản hồi 200. Trên bf69a5f một lần đọc danh sách có nhật ký bắt đầu /context sau khi nhận dữ liệu cũ, chưa thấy kết thúc khi hết giờ. Không kết luận về rò rỉ từ các lượt lỗi. Giữ điều kiện kiểm gốc. Chạy `python -m r3a.transport` sau khi tạo dist/r3a để so sánh một kết nối chưa gửi dữ liệu và một yêu cầu tệp công khai. Máy chủ TLS dùng chung của các sandbox chỉ đổi nơi bắt tay sang luồng phục vụ từng kết nối, sau khi áp thời hạn sẵn có. Kiểm đối chứng chứng minh nguyên nhân gây chặn có thể tái tạo, không truy nguyên được toàn bộ kết nối của lần lỗi cũ.
+
+Đối chứng TLS không giải thích hết các lần chờ. Sau khi nhận danh sách hoặc phiếu, kiểm lại /bootstrap và /context trước khi hiện. Nếu yêu cầu kiểm tra không trả lời sau 2,5 giây, hủy và kiểm lại một lần duy nhất khi vẫn còn đúng lượt. Không hiện kết quả nếu kiểm lại thất bại. Không tự lặp yêu cầu kích hoạt, lưu màu hay mời thành viên. Hai ca đầu cố ý giữ GET kiểm tra đầu tiên để xác minh đường phục hồi.

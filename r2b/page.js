@@ -14,7 +14,7 @@
   rotate(token){csrf=token;channel.postMessage('changed')}
  }):null
  if(family)Object.assign(people,family.people)
- const pantry=typeof pantryUI==='function'?pantryUI({main,$,esc,send,layout,move,openPage,current:()=>generation,changed}):null
+ const pantry=typeof pantryUI==='function'?pantryUI({main,$,esc,send,layout,move,openPage,verifySession,current:()=>generation,changed}):null
  function changed(){
   pantry?.clear();purge();csrf='';user=null
   layout('changed','Phiên đã thay đổi',btn('retry','Mở lại','primary'))
@@ -42,13 +42,34 @@
   main.innerHTML='<p role="status">Đang kiểm tra phiên…</p>'
   return generation
  }
- async function send(path,data,token=csrf){
-  const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
+ async function send(path,data,token=csrf,signal){
+  const r=await fetch(path,{signal,method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
    ...(data?{headers:{'Content-Type':'application/json','X-CSRF':token},body:JSON.stringify(data)}:{})})
   if(!r.headers.get('Content-Type')?.startsWith('application/json'))throw Error()
   const json=await r.json()
   if(!r.ok)throw Error(String(r.status))
   return json
+ }
+ // Only the read-only fence can retry. Never replay a business operation.
+ async function verifySession(info,live){
+  for(let attempt=0;attempt<2&&live();attempt++){
+   const controller=new AbortController()
+   const deadline=setTimeout(()=>controller.abort(),2500)
+   try{
+    const latest=await send('/bootstrap',null,csrf,controller.signal)
+    if(!live())return false
+    if(latest.csrf!==csrf){changed();return false}
+    const fence=await send('/context',{serial:''},latest.csrf,controller.signal)
+    if(!live())return false
+    if(!/^[a-f0-9]{64}$/.test(info.epoch)||['actor','house','role','epoch'].some(k=>fence[k]!==info[k])){
+     changed();return false
+    }
+    return true
+   }catch(e){
+    if(!controller.signal.aborted||attempt)throw e
+   }finally{clearTimeout(deadline)}
+  }
+  return false
  }
  function note(msg){
   const a=$('[role=alert]')
@@ -319,16 +340,7 @@
    const info=await send('/context',{serial:sid})
    if(g!==generation)return
    // Fence a delayed summary against the live session and grant before paint.
-   const latest=await send('/bootstrap')
-   if(g!==generation||route!==location.href)return
-   // A rotated session is already disqualified. Never let a second
-   // request obscure that outcome. Unchanged sessions still need the live grant.
-   if(pantry&&latest.csrf!==csrf)return changed()
-   const fence=await send('/context',{serial:''},latest.csrf)
-   if(g!==generation||route!==location.href)return
-   if(!/^[a-f0-9]{64}$/.test(info.epoch)||['actor','house','role','epoch'].some(k=>fence[k]!==info[k])||latest.csrf!==csrf){
-    return changed()
-   }
+   if(!await verifySession(info,()=>g===generation&&route===location.href)||g!==generation||route!==location.href)return
    if(pantry&&document.hidden)return
    if(pantry?.accept(info.epoch))purge()
    user=info
