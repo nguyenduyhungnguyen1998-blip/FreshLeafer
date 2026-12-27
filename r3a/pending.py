@@ -2,9 +2,8 @@
 import json
 import time
 from pathlib import Path
-import psycopg as pg
+from r2c.p1 import blocked
 from r2b.browser import open_browser,private_clear
-from r2b.check import base
 from r2c.check import claimed,counts
 
 OUT=Path('dist/r3a')
@@ -30,15 +29,10 @@ def pending(b,f,root,login,search,shot):
             p.click('#read')
             p.click('#manualColor')
             p.click('#tone1')
-            with pg.connect(dbname=base.database) as lock:
-                assert lock.execute('SELECT 1 FROM df.label WHERE serial=%s FOR UPDATE',(sid,)).fetchone()
+            with f.db.transaction():
+                assert f.db.execute('SELECT 1 FROM df.label WHERE serial=%s FOR UPDATE',(sid,)).fetchone()
                 p.click('#seal')
-                for _ in range(80):
-                    if lock.execute('SELECT EXISTS(SELECT FROM pg_stat_activity WHERE pg_backend_pid()=ANY(pg_blocking_pids(pid)))').fetchone()[0]:
-                        break
-                    p.wait_for_timeout(20)
-                else:
-                    raise AssertionError('missing PG blocker')
+                blocked(f.db,1)
                 mark('PG label blocks seal')
                 for _ in range(2):
                     if width==320:
@@ -55,7 +49,10 @@ def pending(b,f,root,login,search,shot):
                 shot(p,f'{width}-held-detail')
                 private_clear(p)
             mark('released')
-            p.wait_for_function("document.querySelector('#checkSeal,#read')")
+            for _ in range(100):
+                if counts(f)!=before:
+                    break
+                p.wait_for_timeout(10)
             if p.locator('#checkSeal').count():
                 p.click('#checkSeal')
             else:
@@ -63,3 +60,57 @@ def pending(b,f,root,login,search,shot):
             p.wait_for_selector('#savedTime')
             assert len(ops)==1 and counts(f)==tuple(n+1 for n in before)
             mark('confirmed 1/1/1')
+
+
+def disconnects(b,f,root,login,search,shot):
+    from .rotations import post
+    for mode,width in [('lost',320),('resend',390),('epoch',320)]:
+        sid,other=claimed(f),claimed(f)
+        before=counts(f)
+        with open_browser(b,width,720) as ctx:
+            p=ctx.new_page()
+            login(p,root,'mai')
+            search(p,sid)
+            p.click('[data-open]')
+            p.click('#read')
+            p.click('#manualColor')
+            p.click('#tone1')
+            held=[]
+            attempts=[]
+            p.route('**/seal',lambda route:held.append(route),times=1)
+            p.on('request',lambda r:attempts.append(r.post_data_json) if r.url.endswith('/seal') else None)
+            p.click('#seal')
+            p.go_back()
+            p.wait_for_selector('#checkSeal')
+            p.click('#back')
+            p.wait_for_selector('[data-open]')
+            assert len(held)==1 and len(attempts)==1
+            if mode=='lost':
+                assert held[0].fetch().status==200
+            with p.expect_event('requestfailed',predicate=lambda r:r.url.endswith('/seal')):
+                held[0].abort()
+            search(p,other)
+            p.click('[data-open]')
+            p.wait_for_selector('#read')
+            assert p.url.endswith('/'+other)
+            p.click('#back')
+            p.wait_for_selector('[data-open]')
+            search(p,sid)
+            if mode=='epoch':
+                post(ctx,root,'/login',dict(persona='mai'))
+            p.click('[data-open]')
+            if mode=='epoch':
+                p.wait_for_selector('#read')
+                assert not p.locator('#checkSeal,#retrySeal').count() and counts(f)==before
+            else:
+                if mode=='resend':
+                    p.click('#retrySeal')
+                    assert len(attempts)==1 and p.is_disabled('#again')
+                    p.click('#seal')
+                p.wait_for_selector('#savedTime')
+                assert 'Hồng san hô' in p.inner_text('.reading') and 'Bạn tự chọn' in p.inner_text('.reading')
+                assert counts(f)==tuple(n+1 for n in before)
+                shot(p,mode+'-confirmed')
+            assert len(attempts)==(2 if mode=='resend' else 1) and attempts[0]==attempts[-1]
+            private_clear(p)
+            print('PASS seal',mode,width,'other serial independent, no storage, requests',len(attempts),'delta',tuple(x-y for x,y in zip(counts(f),before)))
