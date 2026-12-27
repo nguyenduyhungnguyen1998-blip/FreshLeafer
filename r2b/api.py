@@ -224,6 +224,11 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
                 backend.logout(cookie)
                 # One unauthenticated nonce before all tabs bootstrap after logout.
                 return self.reply(200,{},secrets.token_hex(32))
+            if self.path=='/pantry' and hasattr(backend,'pantry'):
+                try:
+                    return self.reply(200,backend.pantry(cookie,data))
+                except (psycopg.errors.NoDataFound,psycopg.errors.InsufficientPrivilege):
+                    return self.reply(401,{'message':AUTH})
             if self.path=='/context':
                 exact(data,'serial')
                 try:
