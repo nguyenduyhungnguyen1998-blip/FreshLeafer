@@ -9,7 +9,7 @@ HERE=Path(__file__).resolve().parent
 BASE=HERE.parent
 
 
-def local_site(backend):
+def local_site(backend,extend=None):
     with tempfile.TemporaryDirectory() as tmp:
         cert=Path(tmp)/'loopback.pem'
         key=Path(tmp)/'private.pem'
@@ -27,4 +27,6 @@ def local_site(backend):
     for file in ('manrope.woff','manrope-bold.woff','lora-bold.woff','food.webp'):
         files['/'+file]=('font/woff' if file.endswith('woff') else 'image/webp',
                          (BASE/'assets'/file).read_bytes())
+    if extend:
+        extend(files)
     return api.server(backend,files,tls=tls)

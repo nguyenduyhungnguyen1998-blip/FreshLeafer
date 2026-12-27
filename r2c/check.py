@@ -227,6 +227,18 @@ if __name__=='__main__':
         rights(f)
         parallel(f)
         atomic(f)
+        # Distinct papers remain independent, including all supported manual swatches.
+        actor=f.bff.login("", "lan")
+        before=counts(f)
+        seen=set()
+        for i in range(20):
+            sid=claimed(f)
+            body=data_for(f.bff,actor,sid)
+            body["hex"]=("#9861B1","#D66A86","#E69446")[i%3]
+            seen.add(f.bff.seal(actor,body)["observationId"])
+            assert f.bff.context(actor,sid)["observation"]["hex"]==body["hex"]
+        assert len(seen)==20 and counts(f)==tuple(n+20 for n in before)
+        print("PASS 20 independent papers sealed and read back, delta 20/20/20")
         for replay in (False,True):
             for first in (False,True):
                 race(f,replay,first)

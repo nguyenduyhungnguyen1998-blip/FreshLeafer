@@ -9,7 +9,9 @@
  let generation=0,csrf='',user=null,sid='',draft={},proof='',op='',page='',stream,scanFrame,checkingOut=false
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const btn=(id,label,cls='')=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>'
+ let disposePaper
  function stop(){
+  disposePaper?.();disposePaper=null
   cancelAnimationFrame(scanFrame)
   stream?.getTracks().forEach(t=>t.stop())
   stream=null
@@ -76,7 +78,7 @@
   return btn('back','Mở mã khác','text')
  }
  function back(){
-  if(page==='review'||page==='camera')history.back()
+  if(page==='review'||page==='camera'||page==='paper')history.back()
   else if(sid)move('/')
  }
  function choose(){
@@ -303,7 +305,12 @@
    user=info
    if(!sid)return start()
    if(info.food){
-    purge();layout('summary','Giấy đã gắn với món',details(info.food)+backButton())
+    purge()
+    if(typeof paperFlow==='function'){
+     return paperFlow(info,sid,{layout,details,back,btn,esc,send,openPage,note,$,
+      cleanup(fn){disposePaper=fn},current(){return generation}})
+    }
+    layout('summary','Giấy đã gắn với món',details(info.food)+backButton())
    }else if(info.role==='viewer'){
     layout('viewer','Chưa có phiếu trong nhà','<p>Bạn chỉ có quyền xem. Hãy nhờ người quản lý kích hoạt giấy thử.</p>'+backButton())
    }else return edit()
