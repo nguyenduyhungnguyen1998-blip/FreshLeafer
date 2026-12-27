@@ -71,6 +71,9 @@ def exercise(b,f,root):
         supersede(p,search)
         performance(ctx,p,root,search)
     rotations(b,f,root,sid,token)
+    from .journeys import edges,journeys
+    edges(b,root,login,search,shot)
+    journeys(b,f,root,login,search,shot)
     assert not errors
 
 

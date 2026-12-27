@@ -1,6 +1,6 @@
 # R3a1 · Đọc tủ theo việc cần làm
 
-Nhánh thử nối #21–26. Mốc so sánh riêng `dc69c5309b7f876351e5132351f3ca0f42f31fa8`. Chưa có màn hình R3a2, lưu ngoại tuyến hay quyền sản xuất.
+Nhánh thử nối #21–26. Mốc so sánh riêng `dc69c5309b7f876351e5132351f3ca0f42f31fa8`. R3a2 chỉ ghép màn hình trong máy thử. Không lưu dữ liệu riêng ngoại tuyến hoặc cấp quyền sản xuất.
 
 ## Chạy và hoàn tác
 
@@ -35,3 +35,28 @@ taskFor nhận decisionView thật của R0b, cùng dòng và day cho danh sách
 | 3 | Các món còn lại đã ghi màu |
 
 Kiểm 101 và 120 món, 10 trùng tên, hai nhà, dữ liệu ngoài 100 dòng, đối chiếu ưu tiên và các nhóm với R0b trên 120 dòng, mốc nửa đêm VN năm nhuận. Ca thu hồi dùng pg_blocking_pids cả hai thứ tự. Ca kích hoạt và lưu màu dùng hai PID đọc khi bên ghi chưa commit rồi đọc lại sau commit. Thống kê từng giao dịch đọc kiểm cả cập nhật không làm đổi tổng dòng. Chưa đo độ trễ ở quy mô sản xuất hoặc kiểm giao diện. Giữ ca timeout đổi phiên R2c để điều tra trước thử nghiệm riêng tư.
+
+## R3a2 · Tủ của gia đình
+
+Từ cây e8b211aa của 90a7bb0. Chỉ máy chủ HTTPS thử riêng trong r3a/site.py nạp pantry.js. Tệp HTML độc lập, bộ đọc màu, dịch vụ ngoại tuyến, quy tắc SQL và cấu trúc /pantry giữ nguyên. Màn hình lấy ngày của máy chủ. /calendar.js chứa đúng đoạn mã R0b và phụ thuộc từ mã hiện có. Nếu mã băm thay đổi, máy thử từ chối khởi động cho tới khi kiểm tra lại. Không suy nhóm món từ tên, khoảng bảo quản và việc giữ lạnh liên tục đều chưa rõ.
+
+Sau đăng nhập, chọn việc hoặc nơi cất để lọc. Con số trên từng nút luôn tính cho cả nhà. Mỗi món có thể cần làm nhiều việc. Nhấn lại cùng nhóm để bỏ chọn hoặc bấm Bỏ lọc để xem lại từ đầu. HSD là thông tin trên bao bì. Nguồn màu và giờ lưu lấy riêng từ phiếu. Kiểm tra cả mã D1 khi hai món trùng tên. Không có khả năng nhận diện bao bì vật lý.
+
+Bộ lọc, hàng được mở và vị trí cuộn chỉ ở bộ nhớ của tab. Khi mất quyền, đổi phiên hoặc đổi quyền thành viên, xóa trạng thái đó. Đọc lại sau khi che màn hình. Mỗi lần nhận danh sách hoặc phiếu phải còn đúng lượt yêu cầu và đối chiếu epoch với phiên hiện hành. Việc lấy dữ liệu không tạo nhật ký hay ghi thành viên. Không có kết nối đẩy để biết quyền bị gỡ ngay lúc màn hình đang đứng yên.
+
+### Thử lại
+
+Dùng đúng cụm mới, rào kiểm tra và môi trường ở trên. Xem .github/workflows/r3a.yml để biết phiên bản Python, trình duyệt và thư viện. Chạy tuần tự từ gốc.
+
+```bash
+python -u -m r3a.check --disposable
+mkdir -p dist/r3a
+LABEL_PNG=dist/r3a/fake.png python -u -m r3a.legacy_probe --disposable
+python -u -m r3a.browser --disposable
+```
+
+Ca cũ gọi nguyên rotate của r2b/browser.py trên site R2c và ghi thời điểm trả lời. Ghi nhận riêng lần timeout lịch sử, chưa có dữ liệu của lần đó để kết luận nguyên nhân. Bộ R3a giữ phản hồi rồi đổi phiên trước khi giao, ghi thời điểm, khung hình và thay đổi DOM. Các phép đo CPU 4× gồm mở đến hàng đầu trên điều hướng sẵn phiên, tìm bằng Enter và cuộn tới hai nhịp vẽ. Không đo FPS. Zoom dùng CSS, mất tiêu điểm được mô phỏng. Ảnh ở dist/r3a chỉ chứa món và mã giả. Không ghi mật mã kích hoạt, phiên hay mã tham gia.
+
+### Hoàn tác riêng a2
+
+Dừng máy thử và bỏ cụm dùng một lần. Khi cần đối chứng a1, dùng snapshot 90a7bb0 trên cụm mới, chạy lại r3a.check. Không chạy down.sql trên dữ liệu đang sử dụng. Không thay đổi Pages hoặc worker. Chưa thử trên thiết bị vật lý hay với gia đình thật.
