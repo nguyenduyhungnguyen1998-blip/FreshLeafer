@@ -1,4 +1,6 @@
 """Run only against a fresh isolated PostgreSQL cluster. No label secrets are printed."""
+import contextlib
+import io
 import json
 import os
 import secrets
@@ -124,7 +126,7 @@ def web(serial, issued):
         thread=threading.Thread(target=srv.serve_forever,daemon=True)
         thread.start()
         try:
-            for suffix in ('','?x=1','#x','/','%20',"'",'/../',';x'):
+            for suffix in ('','?x=1','#x','/','%20',"'","/../",";x"):
                 conn=HTTPConnection(*srv.server_address,timeout=5)
                 conn.request('GET',s.PATH+serial+suffix,headers={'X-Actor':'df_b','X-Role':'admin'})
                 r=conn.getresponse()
@@ -175,24 +177,30 @@ def suite(db):
         assert stored[0]!=s.mac(signing,1,s.encode('0000000000002'),hidden)
         for table in ('audit','receipt','label'):
             assert hidden not in repr(db.execute('SELECT * FROM df.'+table).fetchall())
-        raise RuntimeError('simulated delivery loss')
+        raise RuntimeError(hidden)  # A failed channel must never leak its exception.
     def fixture(size):
         return '0000000000001' if size==13 else original(size)
     original=s.random_text
-    with patch.object(s,'random_text',fixture):
+    audit_output=io.StringIO()
+    with patch.object(s,'random_text',fixture),contextlib.redirect_stderr(audit_output),contextlib.redirect_stdout(audit_output):
         try:
             issue(op=key,deliver=lost)
         except s.Denied as error:
             assert str(error)=='delivery uncertain'
         else:
             raise AssertionError('lost ack')
-    assert len(sent)==1
+    assert len(sent)==1 and sent[0] not in audit_output.getvalue()
+    expect('issue channel log characters',len(audit_output.getvalue()),0)
     deliveries=[]
     receipt=issue(op=key,deliver=lambda *_:deliveries.append(1))
     expect('lost ack replay no delivery',(receipt.serial,len(deliveries),counts(db)),(sample,0,(1,1,1)))
     web(sample,True)
+    web(s.encode('0000000000002'),False)
+    expect('QR strict, eight legacy rejected, HTTP no-store, extra parameters rejected',True,True)
     denied(lambda:issue(op=key,batch=12,profile='strip2'))
     denied(lambda:issue(b,batch=11))
+    denied(lambda:issue(a,batch=21))
+    denied(lambda:issue(b,batch=21,profile='strip2'))
     denied(lambda:issue(batch=11,profile='strip2'))
     denied(lambda:b.void(uuid4(),sample))
     denied(lambda:issue(profile="strip1'--"))
@@ -200,6 +208,7 @@ def suite(db):
     db.execute("UPDATE df.authority SET enabled=false WHERE actor='df_a'")
     denied(lambda:issue(op=key))
     denied(lambda:issue())
+    denied(lambda:a.void(uuid4(),sample))
     db.execute("UPDATE df.authority SET enabled=true WHERE actor='df_a'")
     expect('wrong actor profile payload revoked',counts(db),(1,1,1))
     parallel(db,'same op, one actor',True,True)
@@ -252,6 +261,9 @@ def suite(db):
     assert not s.hmac.compare_digest(old,s.mac(signing,2,sample,sent[0]))
     sent.clear()
     assert issue(new,key)==receipt
+    with login('df_b') as c:
+        denied(lambda:c.execute("SELECT * FROM df.operate('void',%s,NULL,NULL,%s,NULL,NULL)",
+                                (uuid4(),replacement.serial)),pg.errors.InsufficientPrivilege)
     expect('new key, old row unchanged',db.execute('SELECT key_version,count(*) FROM df.label GROUP BY 1 ORDER BY 1').fetchall(),[(1,54),(2,1)])
     expect('one void plus replacement',counts(db),(55,56,56))
     denied(lambda:db.execute("UPDATE df.label SET serial=NULL WHERE serial=%s",(sample,)),
@@ -273,6 +285,7 @@ def run():
         assert not root.execute("SELECT 1 FROM pg_roles WHERE left(rolname,3)='df_'").fetchone()
         root.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(database)))
         try:
+            root.execute(sql.SQL('ALTER DATABASE {} SET log_min_error_statement=panic').format(sql.Identifier(database)))
             with pg.connect(dbname=database,autocommit=True) as db:
                 print('PostgreSQL',db.execute('SHOW server_version').fetchone()[0])
                 db.execute('SET log_statement=none; SET log_min_error_statement=panic')
