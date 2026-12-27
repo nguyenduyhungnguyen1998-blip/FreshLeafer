@@ -134,17 +134,17 @@ def run(ctx,f,root,out,rec):
         else:
             finish(j,'continueResponse',True)
         until(p,'audit.bc.length==='+('7' if kind=='ack' else '4'))
-        if kind!='ack':
-            p.wait_for_selector('#resumeSession')
-            p.wait_for_timeout(2150 if kind=='lost' else 150)
-            if rec['run']==1:
-                p.screenshot(path=out/('overlap-'+kind+str(i)+'.png'))
-            ctx.set_offline(False)
-            frames(p)
-            assert initial==sum(e[1:3]==[0,'request'] for e in rec['events'])
-            assert not p.locator('#reveal,li,#drop,#keep').count()
-            log('explicit recheck')
-            p.click('#resumeSession')
+        # Even two valid ACKs cannot clear the separate unknown terminal injected above.
+        p.wait_for_selector('#resumeSession')
+        p.wait_for_timeout(2150 if kind=='lost' else 150)
+        if rec['run']==1:
+            p.screenshot(path=out/('overlap-'+kind+str(i)+'.png'))
+        ctx.set_offline(False)
+        frames(p)
+        assert initial==sum(e[1:3]==[0,'request'] for e in rec['events'])
+        assert not p.locator('#reveal,li,#drop,#keep').count()
+        log('explicit recheck')
+        p.click('#resumeSession')
         p.wait_for_selector('#safe,#signIn')
         frames(p)
         assert not p.locator('li,#keep,#drop,#reveal,.stats').count()

@@ -17,7 +17,7 @@ OBSERVE="""function(){
   if(!seen.has(id))seen.set(id,seen.size+1)
   audit.receipts.push([performance.timeOrigin+performance.now(),kind,seen.get(id)])
   audit.bc.push(kind)
-  if(kind==='changing')audit.check=true
+  audit.check=true  // A late joiner's first receipt can be a terminal.
   audit.sample('receipt')
  })
  return channels.length

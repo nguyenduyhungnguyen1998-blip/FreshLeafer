@@ -489,7 +489,11 @@
     pending.add(id)
     return interrupt()
    }
-   if((kind==='changed'||kind==='uncertain')&&pending.delete(id))settle(kind==='changed')
+   if(kind!=='changed'&&kind!=='uncertain')return
+   if(pending.delete(id))return settle(kind==='changed')
+   // A late tab may have missed the intent. Invalidate, never acknowledge a different ID.
+   uncertain=true
+   interrupt()
    return
   }
   pantry?.clear();family?.reset();purge();checkingOut=false;cover()
