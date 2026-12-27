@@ -115,7 +115,8 @@ BEGIN
  g:=household.live(tok);
  SELECT f.fields INTO summary FROM household.binding b JOIN household.food f ON (f.id,f.home)=(b.food_id,b.home)
  WHERE b.serial=sid AND b.home=g.home;
- RETURN jsonb_build_object('actor',g.actor,'house',g.home,'role',g.permission,'food',summary);
+ RETURN jsonb_build_object('actor',g.actor,'house',g.home,'role',g.permission,'food',summary,
+                           '_grant',g.grant_id,'_version',g.version);
 END $$;
 
 CREATE FUNCTION household.challenge(tok bytea, operation uuid, sid text)

@@ -1,3 +1,5 @@
+from datetime import datetime
+from unittest.mock import patch
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
@@ -231,7 +233,10 @@ def checks(f):
 def http_checks(f):
     b=f.bff
     reject(lambda:api.server(b,host='0.0.0.0'))
-    data=payload(f.sample())
+    # Include ambiguous positions in this disposable proof only. Never emit it.
+    random_text=service.random_text
+    with patch.object(service,'random_text',lambda n:'110'+random_text(9) if n==12 else random_text(n)):
+        data=payload(f.sample())
     path=service.PATH+data['serial']
     with api.server(b) as app:
         host='127.0.0.1:'+str(app.server_port)
@@ -280,9 +285,34 @@ def http_checks(f):
             before=call(path)
             assert before==(200,{'message':service.ACTIVE},'')
             assert call(path+'?x')[1]=={'message':service.UNKNOWN}
-            assert b.context(cookie[4:],data['serial'])['food'] is None
+            assert b.context(cookie.split('=',1)[1],data['serial'])['food'] is None
             counts=f.counts()
+            view=call('/context','POST',{'serial':''},session)[1]
+            assert set(view)=={'actor','house','role','food','epoch'} and len(view['epoch'])==64
+            assert view['epoch']==call('/context','POST',{'serial':data['serial']},session)[1]['epoch']
+            assert call('/context','POST',{'serial':'','epoch':view['epoch']},session)[0]==400
+            assert call('/claim','POST',dict(data,epoch=view['epoch']),session)[0]==400
+            with patch.object(api,'datetime',wraps=datetime) as clock:
+                for minute,valid in [('16:59:59',False),('17:00:00',True)]:
+                    now=datetime.fromisoformat('2026-12-31T'+minute+'+00:00')
+                    clock.now.side_effect=now.astimezone
+                    fields=dict(FOOD,bought='2027-01-01',expiry='')
+                    if valid:
+                        assert api.clean_food(fields)==fields
+                    else:
+                        assert call('/claim','POST',dict(data,food=fields),session)[0]==400
+                    fields['expiry']='2026-12-31'
+                    assert call('/claim','POST',dict(data,food=fields),session)[0]==400
+            assert f.counts()==counts
+            print('VN midnight, future and inverted dates rejected without writes, epoch input denied PASS')
+            mixed='ilO'+data['proof'][3:].lower()
+            assert call('/claim','POST',dict(data,proof='U'+mixed[1:]),session)[0]==400
+            assert f.counts()==counts
             first=call('/claim','POST',data,session)
+            for sep in ('','-',' '):
+                typed=sep.join(mixed[i:i+4] for i in range(0,12,4))
+                assert call('/claim','POST',dict(data,proof=typed),session)==first
+            print('HTTP proof case, grouping, I/L/O replay, U refused PASS')
             assert first[0]==200 and set(first[1])=={'op','foodId'}
             assert first==call('/claim','POST',data,session) and call(path)==before
             assert f.counts()==tuple(x+1 for x in counts)

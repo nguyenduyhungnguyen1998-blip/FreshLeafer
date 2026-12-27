@@ -5,6 +5,7 @@ import threading
 from pathlib import Path
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright
+from . import api
 from .sandbox import cluster,service
 from .site import local_site
 
@@ -28,7 +29,7 @@ def frame(p,name):
 
 def fixture(f):
     gen=service.random_text
-    with patch.object(service,'random_text',lambda n:'0000000000001' if n==13 else gen(n)):
+    with patch.object(service,'random_text',lambda n:'0000000000001' if n==13 else '110'+gen(9)):
         code,secret=f.sample()
     assert code==SERIAL
     return secret
@@ -92,9 +93,11 @@ def cases(browser,f,root,secret):
             p.goto(root+'/')
             p.wait_for_selector('#manual')
             frame(p,'start')
-            if w==320:
+            if w in (320,390):
                 p.click('#camera')
                 p.locator('[role=alert]').filter(has_text='camera').wait_for()
+                assert not p.locator('video').count()
+                assert p.evaluate("['[role=alert]','#upload','#serial','#manual button'].every(q=>{let r=document.querySelector(q).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})")
                 frame(p,'camera-denied')
                 p.click('#cancel')
                 p.wait_for_selector('#manual')
@@ -138,7 +141,7 @@ def cases(browser,f,root,secret):
         p.locator('[role=alert]').filter(has_text='Kiểm tra').wait_for()
         assert f.counts()==(0,)*4
         frame(p,'wrong')
-        p.go_back()
+        p.get_by_role('button',name='Quay lại sửa mã',exact=True).click()
         p.wait_for_selector('#entry')
         assert p.input_value('#proof')=='' and p.input_value('[name=name]')==PRIVATE
         submit(p,secret)
@@ -148,6 +151,7 @@ def cases(browser,f,root,secret):
             if len(ops)==1:
                 p.wait_for_timeout(420)
                 assert p.locator('#confirm').is_disabled()
+                assert p.inner_text('#confirm')=='Đang kích hoạt…' and p.text_content('[role=status]')=='Đang kích hoạt…'
                 assert p.locator('#confirm').bounding_box()==target
                 p.keyboard.press('Enter')
                 frame(p,'pending')
@@ -259,6 +263,181 @@ def delayed(browser,f,root):
     print('PASS delayed old summary after revoke and cross-tab logout / switch, zero observed stale frames')
 
 
+def rotate(browser,f,root):
+    # A second HTTP client sharing the browser cookie jar changes auth while the
+    # old response is held. No BroadcastChannel event or route change masks the fence.
+    with open_browser(browser,390,844) as ctx:
+        p=ctx.new_page()
+        via(p,root,'link')
+        sign(p,'mai')
+        p.wait_for_selector('dl')
+        for rejoin in (False,True):
+            verified=[]
+            def hold(route):
+                old=route.fetch()
+                assert route.request.post_data_json['serial']==SERIAL and old.status==200
+                before=old.json()
+                assert before['food']['name']==PRIVATE
+                def post(path,obj):
+                    token=ctx.request.get(root+'/bootstrap').json()['csrf']
+                    result=ctx.request.post(root+path,data=obj,headers={'Origin':root,'X-CSRF':token})
+                    assert result.status==200
+                    return result.json()
+                post('/logout',{})
+                if rejoin:
+                    f.db.execute('UPDATE household.member SET enabled=false WHERE actor=1')
+                    f.db.execute("""WITH g AS (INSERT INTO household.history(actor,home,version,permission)
+                     VALUES(1,1,2,'owner') RETURNING *)
+                     UPDATE household.member m SET grant_id=g.grant_id,version=g.version,enabled=true
+                     FROM g WHERE m.actor=g.actor""")
+                post('/login',{'persona':'mai'})
+                after=post('/context',{'serial':''})
+                assert all(before[k]==after[k] for k in ('actor','house','role'))
+                assert before['epoch']!=after['epoch']
+                p.evaluate("""()=>{window.denyPrivate=true;window.observed=0;window.stale=0
+                  new MutationObserver(changes=>{
+                    for(const c of changes)for(const n of c.addedNodes)
+                      if(n.textContent.includes('Cá hồi Nhà Lá'))stale++
+                  }).observe(document.querySelector('main'),{childList:true,subtree:true})
+                  requestAnimationFrame(function tick(){observed++;requestAnimationFrame(tick)})}""")
+                verified.append(True)
+                route.fulfill(response=old)
+            p.route('**/context',hold,times=1)
+            p.reload()
+            p.get_by_text('Phiên đã thay đổi',exact=True).wait_for()
+            frame(p,'epoch-rejoin' if rejoin else 'epoch-rotation')
+            frames,dom,leaks=p.evaluate('[observed,stale,leaks]')
+            assert verified==[True] and frames>0 and dom==leaks==0 and PRIVATE not in p.inner_text('body')
+            print('PASS delayed same actor/house/role', 'G1 -> G2' if rejoin else 'session rotation',
+                  'frames',frames,'stale DOM',dom,'private frames',leaks)
+            p.evaluate('window.denyPrivate=false')
+            p.click('#retry')
+            p.wait_for_selector('dl')
+
+
+def instances(browser,f):
+    with api.server(f.bff) as first,api.server(f.bff) as second,open_browser(browser,320,568) as ctx:
+        def run(app):
+            threading.Thread(target=app.serve_forever,daemon=True).start()
+            p=ctx.new_page()
+            p.goto('http://127.0.0.1:'+str(app.server_port)+PATH)
+            return p
+        def actor(p,persona=None):
+            return p.evaluate("""async who=>{
+             let csrf=(await (await fetch('/bootstrap')).json()).csrf
+             async function post(url,data){
+              return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':csrf},body:JSON.stringify(data)})
+             }
+             if(who)csrf=(await (await post('/login',{persona:who})).json()).csrf
+             const r=await post('/context',{serial:''})
+             return r.status===401?0:(await r.json()).actor
+            }""",persona)
+        try:
+            a=run(first)
+            assert actor(a,'mai')==1
+            b=run(second)
+            assert actor(b)==0 and actor(b,'an')==4
+            assert actor(a)==1 and actor(b)==4
+            assert len({c['name'] for c in ctx.cookies()})==2
+            print('PASS two HTTP ports, one browser profile, independent login and household')
+        finally:
+            first.shutdown()
+            second.shutdown()
+
+
+def camera_stream(browser,f,root):
+    from reportlab.graphics.barcode.qrencoder import QRCode,QRErrorCorrectLevel
+    def grid(url):
+        qr=QRCode(4,QRErrorCorrectLevel.M)
+        qr.addData(url)
+        qr.make()
+        return qr.modules
+    with open_browser(browser,320,568) as ctx:
+        p=ctx.new_page()
+        foreign=[]
+        p.on('request',lambda req:foreign.append(True) if not req.url.startswith(root+'/') else None)
+        p.goto(root+'/')
+        p.wait_for_selector('#camera')
+        p.evaluate("""grids=>{
+         const c=document.createElement('canvas'),g=c.getContext('2d')
+         c.width=c.height=(grids[0].length+8)*10
+         window.draw=i=>{
+          g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black'
+          grids[i].forEach((r,y)=>r.forEach((v,x)=>{if(v)g.fillRect(40+x*10,40+y*10,10,10)}))
+         }
+         navigator.mediaDevices.getUserMedia=async()=>{
+          window.testStream=c.captureStream(12)
+          draw(0);return testStream
+         }
+        }""",[grid('https://elsewhere.invalid/foreign'),grid(service.ORIGIN+PATH[:-1]+'0'),grid(service.ORIGIN+PATH)])
+        def invalid():
+            p.click('#camera')
+            p.locator('[role=alert]').filter(has_text='Chưa đúng QR').wait_for()
+            assert p.evaluate("testStream.getVideoTracks()[0].readyState==='live'&&document.querySelector('video').srcObject===testStream")
+        stopped="testStream.getVideoTracks().every(t=>t.readyState==='ended')"
+        invalid()
+        frame(p,'live-foreign')
+        p.evaluate('draw(1)')
+        p.locator('[role=alert]').filter(has_text='Chưa nhận ra').wait_for()
+        assert p.evaluate("testStream.getVideoTracks()[0].readyState==='live'")
+        p.evaluate('draw(2)')
+        p.wait_for_selector('#login')
+        assert p.url==root+PATH and p.evaluate(stopped)
+        p.click('#back')
+        p.wait_for_selector('#camera')
+        invalid()
+        p.go_back()
+        p.wait_for_selector('#camera')
+        assert p.evaluate(stopped)
+        invalid()
+        cdp=ctx.new_cdp_session(p)
+        p.evaluate("document.addEventListener('visibilitychange',()=>{if(document.hidden)window.sawHidden=true})")
+        cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
+        cdp.send('Page.setWebLifecycleState',{'state':'active'})
+        if not p.evaluate('!!window.sawHidden'):
+            print('No native hide in headless, dispatching simulated visibilitychange')
+            p.evaluate("""()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true})
+              document.dispatchEvent(new Event('visibilitychange'))}""")
+        assert p.evaluate('!!window.sawHidden&&'+stopped)
+        assert not foreign and f.counts()==(0,)*4
+        print('PASS canvas video foreign -> bad checksum -> valid jsQR, tracks ended success/Back/hidden, no foreign request')
+
+
+def dates(browser,f,root,secret):
+    from datetime import datetime
+    for w,h in [(320,568),(390,844)]:
+        with open_browser(browser,w,h) as ctx:
+            p=ctx.new_page()
+            p.clock.set_fixed_time(datetime.fromisoformat('2026-12-31T16:59:59+00:00'))
+            via(p,root,'link')
+            sign(p,'mai')
+            p.wait_for_selector('#entry')
+            p.fill('[name=name]',PRIVATE)
+            assert all('để trống' in p.text_content('#'+k+'Hint') for k in ('bought','expiry'))
+            p.fill('[name=bought]','2027-01-01')
+            p.fill('#proof',secret)
+            p.click('#entry button')
+            assert p.evaluate("document.activeElement.name==='bought'") and p.input_value('[name=name]')==PRIVATE
+            p.fill('#proof','')
+            frame(p,'future')
+            p.clock.set_fixed_time(datetime.fromisoformat('2026-12-31T17:00:00+00:00'))
+            p.click('summary')
+            p.fill('[name=expiry]','2026-12-31')
+            p.fill('#proof',secret)
+            p.click('#entry button')
+            assert p.evaluate("document.activeElement.name==='expiry'") and p.input_value('[name=name]')==PRIVATE
+            p.fill('#proof','')
+            frame(p,'expiry')
+            p.fill('[name=expiry]','')
+            p.fill('#proof','U'+secret[1:])
+            p.click('#entry button')
+            p.locator('[role=alert]').filter(has_text='12 ký tự').wait_for()
+            typed='ilO'+secret[3:].lower()
+            submit(p,'-'.join(typed[i:i+4] for i in range(0,12,4)))
+            assert '01/01/2027' in p.inner_text('dl') and f.counts()==(0,)*4
+            print('PASS VN midnight UTC 16:59:59 -> 17:00:00, date focus, blank dates, proof alphabet',w)
+
+
 if __name__=='__main__':
     with cluster() as f,local_site(f.bff) as app,sync_playwright() as pw:
         root='https://127.0.0.1:'+str(app.server_port)
@@ -270,8 +449,12 @@ if __name__=='__main__':
         print('Chromium',b.version,flush=True)
         try:
             value=fixture(f)
+            instances(b,f)
+            camera_stream(b,f,root)
+            dates(b,f,root,value)
             cases(b,f,root,value)
             delayed(b,f,root)
+            rotate(b,f,root)
             assert not errors
             print('PASS no page errors',f.counts())
         except Exception as exc:

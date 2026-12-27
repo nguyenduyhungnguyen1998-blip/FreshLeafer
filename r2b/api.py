@@ -71,6 +71,7 @@ class Backend:
         self.connect=connect
         self.public=public
         self.keys=keys
+        self.epoch_key=secrets.token_bytes(32)
         self.csrf_key=secrets.token_bytes(32)
         self.retry_key=secrets.token_bytes(32)
 
@@ -92,7 +93,12 @@ class Backend:
     def context(self,cookie,sid):
         require(sid=='' or codes.canonical(sid))
         with self.connect() as c:
-            return c.execute('SELECT household.context(%s,%s)',(digest(cookie),sid)).fetchone()[0]
+            token=digest(cookie)
+            info=c.execute('SELECT household.context(%s,%s)',(token,sid)).fetchone()[0]
+            # Only the BFF sees the live pointer. Never accept epoch as a credential.
+            pointer=UUID(info.pop('_grant')).bytes+info.pop('_version').to_bytes(4,'big')
+            info['epoch']=hmac.digest(self.epoch_key,b'DOPFRESH/context/v1\0'+token+pointer,'sha256').hex()
+            return info
 
     def claim(self,cookie,data):
         exact(data,'serial','op','proof','food')
@@ -233,7 +239,7 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
             # No tracebacks with request material.
             pass
     app=Local((host,0),Handler)
-    cookie_name=f'__Host-dfb-{app.server_port}' if tls else 'dfb'
+    cookie_name=('__Host-' if tls else '')+f'dfb-{app.server_port}-{secrets.token_hex(8)}'
     if tls:
         app.socket=tls.wrap_socket(app.socket,server_side=True)
     return app

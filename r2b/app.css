@@ -47,3 +47,8 @@ video{width:100%;max-height:36vh;border-radius:16px}
 @media(min-width:720px){.frame{grid-template-columns:38% 1fr;gap:22px}.bar{min-height:76px}aside img{height:auto;aspect-ratio:3/2}aside section{padding:22px}.formgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}}
 @media(max-width:719px){aside:not(.hero) img{display:none}aside:not(.hero) section{padding:10px 15px}aside:not(.hero) p{font-size:14px}.frame{gap:10px}.bar{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.frame:has(#cancel) aside{display:none}
+.frame:has(#cancel){grid-template-columns:minmax(0,560px);justify-content:center}
+label small{display:block;color:#476252;font-weight:400;font-size:14px;min-height:21px}
+[aria-invalid=true]+small{color:#913615}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

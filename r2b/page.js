@@ -23,9 +23,9 @@
   main.innerHTML='<p role="status">Đang kiểm tra phiên…</p>'
   return generation
  }
- async function send(path,data){
+ async function send(path,data,token=csrf){
   const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
-   ...(data?{headers:{'Content-Type':'application/json','X-CSRF':csrf},body:JSON.stringify(data)}:{})})
+   ...(data?{headers:{'Content-Type':'application/json','X-CSRF':token},body:JSON.stringify(data)}:{})})
   if(!r.headers.get('Content-Type')?.startsWith('application/json'))throw Error()
   const json=await r.json()
   if(!r.ok)throw Error(String(r.status))
@@ -33,14 +33,14 @@
  }
  function note(msg){
   const a=$('[role=alert]')
-  if(a){a.textContent=msg;a.scrollIntoView({block:'nearest'})}
+  if(a&&a.textContent!==msg){a.textContent=msg;a.scrollIntoView({block:'nearest'})}
  }
  function layout(stage,title,content){
   ++generation;stop();page=stage
   const top=user?(user.house===1?'Nhà Lá':'Nhà Sen')+' · '+['','Mai','Lan','Minh','An','Bảo'][user.actor]:'Giấy thử màu'
   main.innerHTML='<div class="bar"><span>'+top+'</span>'+(user?btn('logout','Đăng xuất','text'):'')+'</div>'+
    '<div class="frame"><aside class="'+(sid?'':'hero')+'"><img alt="Ảnh minh họa các loại thực phẩm" src="/food.webp"><section>'+
-   (sid?'<strong>Mã trên giấy</strong><code>'+esc(sid)+'</code>':'<strong>Hai mã, hai việc</strong><p>QR mở phiếu. Mã dưới lớp che dùng để kích hoạt.</p>')+
+   (sid?'<strong>Mã trên giấy</strong><code>'+esc(sid)+'</code>':'<p>Quét QR để mở phiếu. Mã dưới lớp che dùng để kích hoạt giấy thử.</p>')+
    '</section></aside><article><h1 tabindex="-1">'+title+'</h1>'+content+'<div role="alert"></div></article></div>'
   $('h1').focus({preventScroll:true});scrollTo(0,0)
   if($('#logout'))$('#logout').onclick=logout
@@ -118,12 +118,12 @@
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height)
   return jsQR(pixels.data,pixels.width,pixels.height)?.data
  }
- function scanValue(value,g){
+ async function scanValue(value,g){
   if(!value||!value.startsWith(origin+prefix)||value.length!==origin.length+prefix.length+19){
-   note('Chưa nhận ra QR trên giấy thử. Chọn ảnh khác hoặc nhập mã.')
+   note(page==='camera'&&stream?'Chưa đúng QR. Hãy đưa mã trên giấy thử vào khung.':'Chưa nhận ra QR trên giấy thử. Chọn ảnh khác hoặc nhập mã.')
    return
   }
-  lookup('qr',value,g)
+  await lookup('qr',value,g)
  }
  async function camera(){
   history.pushState({camera:true},'','/')
@@ -136,27 +136,37 @@
    stream=capture
    const video=$('video')
    video.srcObject=stream;await video.play()
-   let last=0
-   function tick(now){
+   let last=0,previous='',lastLookup=-Infinity
+   async function tick(now){
     if(g!==generation)return
     if(video.readyState>=2&&now-last>220){
      last=now
      const code=decode(video)
-     if(code){stop();scanValue(code,g);return}
+     if(code&&(code!==previous||now-lastLookup>=2000)){
+      previous=code;lastLookup=now
+      await scanValue(code,g)
+      if(g!==generation)return
+     }
     }
     scanFrame=requestAnimationFrame(tick)
    }
    tick(0)
   }catch{
-   if(g===generation){stop();note('Chưa mở được camera. Quay lại để chọn ảnh QR hoặc nhập mã.')}
+   if(g===generation)start(true)
   }
  }
- function start(){
-  layout('start','Mở giấy thử','<div class="stack">'+btn('camera','Quét mã QR','primary')+btn('upload','Chọn ảnh QR')+
+ function start(denied=false){
+  const lead=denied?'':btn('camera','Quét mã QR','primary')
+  layout(denied?'camera':'start','Mở giấy thử','<div class="stack">'+lead+btn('upload','Chọn ảnh QR',denied?'primary':'')+
    '<input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp"></div><hr>'+
-   '<form id="manual"><label>Hoặc nhập mã trên giấy<input id="serial" required maxlength="40" autocomplete="off" placeholder="D1-…"></label><button>Mở phiếu</button></form>')
+   '<form id="manual"><label>Hoặc nhập mã trên giấy<input id="serial" required maxlength="40" autocomplete="off" placeholder="D1-…"></label><button>Mở phiếu</button></form>'+(denied?btn('cancel','Quay lại','text'):''))
   $('#manual').onsubmit=e=>{e.preventDefault();lookup('manual',$('#serial').value,generation)}
-  $('#camera').onclick=camera
+  if(denied){
+   $('.stack').before($('[role=alert]'))
+   $('[role=alert]').textContent='Chưa mở được camera. Chọn ảnh QR hoặc nhập mã trên giấy.'
+   $('#cancel').onclick=back
+  }
+  else $('#camera').onclick=camera
   $('#upload').onclick=()=>$('#file').click()
   $('#file').onchange=async e=>{
    const file=e.target.files[0],g=generation
@@ -170,8 +180,15 @@
    }catch{if(g===generation)note('Không đọc được ảnh. Chọn ảnh khác hoặc nhập mã.')}
   }
  }
+ function vnToday(){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date())
+  return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')
+ }
  function input(k,type='text',more=''){
-  return '<label>'+fields[k]+'<input name="'+k+'" type="'+type+'" maxlength="64" value="'+esc(draft[k])+'" '+more+'></label>'
+  const day=type==='date'
+  if(day)more='aria-describedby="'+k+'Hint"'
+  return '<label>'+fields[k]+'<input name="'+k+'" type="'+type+'" maxlength="64" value="'+esc(draft[k])+'" '+more+'>'+
+   (day?'<small id="'+k+'Hint" aria-live="polite">Có thể để trống.</small>':'')+'</label>'
  }
  function edit(){
   layout('edit','Gắn giấy với món','<p>Chỉ cần tên món và mã kích hoạt. Bạn có thể bỏ trống thông tin chưa rõ.</p>'+
@@ -184,13 +201,29 @@
    '<button class="primary">Xem lại phiếu</button></form>'+backButton())
   $('#back').onclick=back
   const form=$('#entry')
-  form.oninput=()=>{draft=Object.fromEntries(new FormData(form))}
+  form.oninput=()=>{
+   draft=Object.fromEntries(new FormData(form))
+   for(const k of ['bought','expiry']){
+    form.elements[k].removeAttribute('aria-invalid')
+    $('#'+k+'Hint').textContent=draft[k]?'':'Có thể để trống.'
+   }
+  }
+  function dateError(k,text){
+   const field=form.elements[k]
+   if(field.closest('details'))$('details').open=true
+   field.setAttribute('aria-invalid','true')
+   $('#'+k+'Hint').textContent=text
+   field.focus()
+   field.scrollIntoView({block:'center'})
+  }
   form.addEventListener('invalid',e=>{if(e.target.closest('details'))$('details').open=true},true)
   form.onsubmit=e=>{
    e.preventDefault();form.oninput()
    if(!draft.name.trim())return note('Hãy nhập tên món.')
-   if(draft.expiry&&draft.expiry<draft.bought)return note('Hãy kiểm tra lại ngày mua và hạn trên bao bì.')
-   const code=$('#proof').value.toUpperCase()
+   if(draft.bought>vnToday())return dateError('bought','Chọn ngày hôm nay hoặc ngày đã qua.')
+   if(draft.expiry&&draft.expiry<draft.bought)return dateError('expiry','Hạn trên bao bì đang trước ngày mua. Hãy kiểm tra lại.')
+   const raw=$('#proof').value
+   const code=/^[\x00-\x7f]+$/.test(raw)?raw.toUpperCase():''
    if(!/^(?:[0-9A-TV-Z]{12}|[0-9A-TV-Z]{4}([ -])[0-9A-TV-Z]{4}\1[0-9A-TV-Z]{4})$/.test(code))return note('Nhập đủ 12 ký tự dưới lớp che.')
    proof=code;$('#proof').value=''
    op=op||crypto.randomUUID()
@@ -208,13 +241,14 @@
  }
  function review(){
   layout('review','Kiểm tra phiếu',details(draft)+'<p class="note">Mỗi giấy chỉ gắn với một món. Hãy kiểm tra đúng món và đúng nhà.</p>'+
-    btn('confirm','Kích hoạt giấy thử','primary')+btn('edit','Quay lại sửa','text'))
+    btn('confirm','Kích hoạt giấy thử','primary')+btn('edit','Quay lại sửa mã','text')+'<span class="sr" role="status"></span>')
   $('#edit').onclick=back
   $('#confirm').onclick=async()=>{
    const g=generation,button=$('#confirm')
    if(button.disabled)return
    $('[role=alert]').textContent=''
    button.disabled=true;button.setAttribute('aria-busy','true')
+   button.textContent=$('.sr').textContent='Đang kích hoạt…'
    try{
     const receipt=await send('/claim',{serial:sid,op,food:draft,proof})
     if(!receipt.foodId||receipt.op!==op)throw Error()
@@ -222,16 +256,17 @@
    }catch(e){
     if(g!==generation)return
     button.disabled=false;button.removeAttribute('aria-busy')
+    button.textContent='Kích hoạt giấy thử';$('.sr').textContent=''
     if(e.message==='400'){
      try{await send('/context',{serial:''})}
      catch{if(g===generation)openPage();return}
-     if(g===generation)note('Chưa kích hoạt được. Kiểm tra mã trên giấy và mã dưới lớp che, rồi thử lại.')
+     if(g===generation)note('Chưa kích hoạt được. Kiểm tra mã trên giấy. Chọn “Quay lại sửa mã” để nhập lại mã dưới lớp che.')
     }else note('Chưa nhận được xác nhận. Khi có mạng, bấm lại để kiểm tra cùng phiếu.')
    }
   }
  }
  async function openPage(){
-  const g=cover()
+  const g=cover(),route=location.href
   if(checkingOut)return finishLogout()
   const next=location.pathname.startsWith(prefix)?location.pathname.slice(prefix.length):''
   if(next!==sid)purge()
@@ -255,9 +290,16 @@
    const info=await send('/context',{serial:sid})
    if(g!==generation)return
    // Fence a delayed summary against the live session and grant before paint.
-   const fence=await send('/context',{serial:''})
-   if(g!==generation)return
-   if(['actor','house','role'].some(k=>fence[k]!==info[k]))throw Error('401')
+   const latest=await send('/bootstrap')
+   if(g!==generation||route!==location.href)return
+   const fence=await send('/context',{serial:''},latest.csrf)
+   if(g!==generation||route!==location.href)return
+   if(!/^[a-f0-9]{64}$/.test(info.epoch)||['actor','house','role','epoch'].some(k=>fence[k]!==info[k])||latest.csrf!==csrf){
+    purge();csrf=''
+    layout('changed','Phiên đã thay đổi',btn('retry','Mở lại','primary'))
+    $('#retry').onclick=()=>openPage()
+    return
+   }
    user=info
    if(!sid)return start()
    if(info.food){
