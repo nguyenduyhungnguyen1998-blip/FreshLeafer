@@ -83,6 +83,9 @@ def exercise(b,f,root):
             failures.append(check.__name__)
     assert not failures,failures
     assert not errors
+    from .pending import pending
+    pending(b,f,root,login,search,shot)
+    assert not errors
 
 
 if __name__=='__main__':
