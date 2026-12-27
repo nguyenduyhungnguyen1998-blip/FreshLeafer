@@ -84,7 +84,7 @@ def journeys(b,f,root,login,search,shot):
                 }""",base64.b64encode(label.read_bytes()).decode())
                 c.click('#camera')
             else:
-                c.evaluate("navigator.mediaDevices.getUserMedia=async()=>{throw Error('test denial')}")
+                c.evaluate("()=>{navigator.mediaDevices.getUserMedia=async()=>{throw Error('test denial')}}")
                 c.click('#camera')
                 c.wait_for_selector('#cancel')
                 c.fill('#serial',serial)
