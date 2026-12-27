@@ -53,6 +53,8 @@ export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,cur
     <div id="matches"></div>`)
   main.classList.add('pantry')
   const g=current(),box=$('#matches')
+  // The household and role are private too. Reuse them only after this list's fence.
+  const label=$('.bar span'),identity=[...label.childNodes]
   $('#newPaper').onclick=()=>move('/',{scan:true})
   for(const [k,v] of Object.entries(filter))$('#'+k).value=v
   function refresh(delay=0,restore=false,focusGroup=null){
@@ -61,11 +63,13 @@ export function pantryUI({main,$,esc,send,layout,move,openPage,verifySession,cur
    filter=Object.fromEntries(Object.keys(filter).map(k=>[k,$('#'+k).value]))
    if(!restore){anchor='';offset=0}
    $('#reset').hidden=!filter.query&&filter.status==='all'&&filter.storage==='all'
+   label.replaceChildren()
    box.innerHTML='<p role="status">Đang xem tủ…</p>'
    timer=setTimeout(async()=>{
     try{
      const data=await read(filter,user,live)
      if(!data||!live())return
+     label.replaceChildren(...identity)
      const {items,counts,total_household:total,matched_total:n,returned,has_more}=data
      if(!total){box.innerHTML='<h2>Tủ nhà mình còn trống</h2><p>'+(user.role==='viewer'?'Khi gia đình thêm món, bạn sẽ thấy phiếu ở đây.':'Chọn “Mở giấy thử” để gắn giấy với món đầu tiên.')+'</p>';return}
      const stats=Object.entries(labels).map(([k,v])=>'<button type="button" data-group="'+k+'" aria-pressed="'+(filter.status===k)+'"><b>'+counts[k]+'</b> '+v+'</button>').join('')

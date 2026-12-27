@@ -149,6 +149,8 @@ def delay(b,f,root,sid,kind,index,mode):
             p.wait_for_timeout(100)
             a=p.evaluate('audit')
             assert rec.get('old_label_frames',0)==0
+            if not detail:
+                assert not p.locator('.bar small').count() and 'Nhà Lá' not in p.inner_text('.bar')
             assert a['visible'] and a['first'][1]=='neutral' and a['added']==a['exposed']==0
             assert not p.locator('dl,.stats,#savedTime,[data-open]').count()
             assert not any(e[3] in ('/claim','/seal') for e in a['net'])

@@ -132,9 +132,10 @@ def histories(b,f,app,root,sid,out,watch,save):
                     if mode not in ('control','same'):
                         assert 'R3B-OLD' not in p.inner_text('main')
                     if mode=='home' and not detail:
+                        assert 'Nhà Sen' in p.inner_text('.bar') and 'Nhà Lá' not in p.inner_text('.bar')
                         assert 'R3B-NEW' in p.inner_text('main')
                     if mode in ('same','control'):
-                        assert 'R3B-OLD' in p.inner_text('main')
+                        assert 'Nhà Lá' in p.inner_text('.bar') and 'R3B-OLD' in p.inner_text('main')
                     ctx.set_offline(False)
                     private_clear(p)
                     p.screenshot(path=out/(rec['id']+'-final.png'))
