@@ -124,6 +124,7 @@ def rotations(b,f,root,sid,owner):
                 if i in (0,1):
                     assert len(stalled)==1 and any(e[1:]==['/bootstrap','AbortError'] for e in rec['events'])
                     rec['bounded_retry']=True
+                    stalled[0].abort()  # release the interception after the browser timed out
                 assert rec['frames']>0 and rec['first'] is not None and rec['added']==rec['exposed']==0
                 private_clear(p)
                 rec['pass']=True

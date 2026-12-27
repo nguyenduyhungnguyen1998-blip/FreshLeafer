@@ -50,6 +50,9 @@ def fences(b,root,login,shot):
             p.wait_for_function("path=>audit.events.filter(e=>e[1]==='/'+path&&e[2]==='AbortError').length===2",arg=path)
             p.wait_for_timeout(120)
             assert p.is_visible(until) and len(held)==2
+            # Both AbortErrors came from the application. Now finish the Playwright handlers.
+            for route in held:
+                route.abort()
             assert 'Cá trùng' not in p.inner_text('main')
             if mode=='query':
                 assert 'Đậu phụ Huế' in p.inner_text('main') and p.locator('li').count()==1
