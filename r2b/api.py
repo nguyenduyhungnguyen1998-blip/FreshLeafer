@@ -117,9 +117,12 @@ class Backend:
         return {'op':str(op),'foodId':str(item)}
 
 
-def server(backend,static=None,host='127.0.0.1'):
+def server(backend,static=None,host='127.0.0.1',tls=None):
     require(host=='127.0.0.1')
     assets=static or {}
+
+    scheme='https://' if tls else 'http://'
+    secure='; Secure' if tls else ''
 
     class Handler(BaseHTTPRequestHandler):
         server_version='DOPFRESH'
@@ -144,7 +147,7 @@ def server(backend,static=None,host='127.0.0.1'):
                               ('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'")]:
                 self.send_header(key,value)
             if cookie is not None:
-                self.send_header('Set-Cookie',f'dfb={cookie}; Path=/; HttpOnly; SameSite=Strict'+
+                self.send_header('Set-Cookie',f'{cookie_name}={cookie}; Path=/; HttpOnly; SameSite=Strict'+secure+
                                  ('' if cookie else '; Max-Age=0'))
             self.send_header('Content-Length',str(len(body)))
             self.end_headers()
@@ -158,7 +161,7 @@ def server(backend,static=None,host='127.0.0.1'):
 
         def session(self):
             raw=self.headers.get_all('Cookie') or []
-            values=re.findall(r'(?:^|;\s*)dfb=([^;]*)',';'.join(raw))
+            values=re.findall(r'(?:^|;\s*)'+re.escape(cookie_name)+r'=([^;]*)',';'.join(raw))
             require(len(values)<=1)
             if not values:
                 return ''
@@ -171,15 +174,19 @@ def server(backend,static=None,host='127.0.0.1'):
             require(all(not k.lower().startswith(('x-actor','x-role','x-issuer','x-user',
                         'x-forwarded','x-household','authorization','forwarded')) for k in self.headers))
             if self.command=='GET':
+                if 'Origin' in self.headers:
+                    require(self.one('Origin')==scheme+authority)
                 if self.path=='/bootstrap':
                     token=self.session() or secrets.token_hex(32)
                     return self.reply(200,{'csrf':backend.csrf(token)},token if not self.session() else None)
                 if self.path.startswith(codes.PATH):
                     serial=codes.parse_qr(codes.ORIGIN+self.path)
+                    if serial and self.headers.get('Sec-Fetch-Mode')=='navigate' and '/' in assets:
+                        return self.reply(200,assets['/'])
                     return self.reply(200,{'message':codes.resolve(backend.public,serial)})
                 return self.reply(200,assets[self.path]) if self.path in assets else self.send_error(404)
 
-            require(self.one('Origin')=='http://'+authority)
+            require(self.one('Origin')==scheme+authority)
             cookie=self.session()
             require(cookie and hmac.compare_digest(self.one('X-CSRF'),backend.csrf(cookie)))
             require(self.one('Content-Type')=='application/json' and 'Transfer-Encoding' not in self.headers)
@@ -188,6 +195,13 @@ def server(backend,static=None,host='127.0.0.1'):
             raw=self.rfile.read(int(length))
             require(len(raw)==int(length))
             data=json.loads(raw.decode('utf8'),object_pairs_hook=unique)
+            if self.path=='/lookup':
+                exact(data,'mode','value')
+                require(data['mode'] in ('qr','manual'))
+                parse=codes.parse_qr if data['mode']=='qr' else codes.manual
+                serial=parse(data['value'])
+                require(serial)
+                return self.reply(200,{'serial':serial})
             if self.path=='/login':
                 exact(data,'persona')
                 token=backend.login(cookie,data['persona'])
@@ -218,4 +232,8 @@ def server(backend,static=None,host='127.0.0.1'):
         def handle_error(self,*args):
             # No tracebacks with request material.
             pass
-    return Local((host,0),Handler)
+    app=Local((host,0),Handler)
+    cookie_name=f'__Host-dfb-{app.server_port}' if tls else 'dfb'
+    if tls:
+        app.socket=tls.wrap_socket(app.socket,server_side=True)
+    return app
