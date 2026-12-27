@@ -12,6 +12,7 @@ from r2b.check import payload
 from r2c import backend as paper,site as standalone
 from r2c.check import data_for
 from r3a import backend as pantry,site as composed
+from .headers import check_header,previous
 from r3a.rotations import post,held_response
 
 OUT=Path('dist/r3b0')
@@ -70,7 +71,7 @@ def restore(f,mode):
         f.db.execute('UPDATE household.member SET enabled=true WHERE actor=1')
 
 
-def delay(b,f,root,sid,kind,index,mode):
+def delay(b,f,root,sid,kind,index,mode,control=False):
     detail=kind=='r2c' or index%2
     path='context' if detail else 'pantry'
     url=root+('/r2/v1/'+sid if detail else '/')
@@ -81,7 +82,10 @@ def delay(b,f,root,sid,kind,index,mode):
         return round(1000*(time.monotonic()-start),2)
     with open_browser(b,width,720) as ctx:
         p=ctx.new_page()
-        p.add_init_script(WATCH)
+        p.add_init_script(('window.paperOnly=true;' if kind=='r2c' else '')+WATCH)
+        if control:
+            rec['id']='positive-278669f'
+            p.route('**/pantry.js',previous)
         try:
             post(ctx,root,'/login',dict(persona='mai'))
             initial=post(ctx,root,'/context',dict(serial=''))
@@ -90,6 +94,7 @@ def delay(b,f,root,sid,kind,index,mode):
                 other.goto(root+'/')
                 other.wait_for_selector('#logout')
             route,r=held_response(p,path,url)
+            p.evaluate("headerMark('held')")
             old=r.json()
             assert old['epoch']==initial['epoch']
             assert (old['food'] if detail else old['items'][0])['name']=='R3B-OLD'
@@ -97,6 +102,7 @@ def delay(b,f,root,sid,kind,index,mode):
             p.wait_for_function('audit.first!==null')
             if index<2:
                 p.screenshot(path=OUT/(rec['id']+'-neutral.png'))
+            p.evaluate("headerMark('rotating')")
             rotate_db(f,mode)
             expected='#retry'
             if mode in ('same','home','grant'):
@@ -127,6 +133,7 @@ def delay(b,f,root,sid,kind,index,mode):
                 cdp.on('Fetch.requestPaused',lambda e:requests.append(e['requestId']))
                 cdp.send('Fetch.enable',{'patterns':[{'urlPattern':root+'/bootstrap'}]})
                 expected='#retry,#again'
+            p.evaluate("headerMark('rotated')")
             rec['changed_ms']=ms()
             if mode=='home' and path=='pantry':
                 # The previous household label is private even if the result region is empty.
@@ -140,6 +147,7 @@ def delay(b,f,root,sid,kind,index,mode):
                 }""")
                 p.screenshot(path=OUT/(rec['id']+'-after-switch.png'))
             route.fulfill(response=r)
+            p.evaluate("headerMark('delivered')")
             rec['delivered_ms']=ms()
             if mode in ('same','home','grant'):
                 p.get_by_text('Phiên đã thay đổi',exact=True).wait_for()
@@ -147,8 +155,12 @@ def delay(b,f,root,sid,kind,index,mode):
                 p.wait_for_selector(expected)
             rec['settled_ms']=ms()
             p.wait_for_timeout(100)
-            a=p.evaluate('audit')
-            assert rec.get('old_label_frames',0)==0
+            a=p.evaluate("()=>{headerMark('terminal');return audit}")
+            check_header(a,'',start='held',control=control)
+            if control:
+                assert rec['old_label_frames']==5
+            else:
+                assert rec.get('old_label_frames',0)==0
             if not detail:
                 assert not p.locator('.bar small').count() and 'Nhà Lá' not in p.inner_text('.bar')
             assert a['visible'] and a['first'][1]=='neutral' and a['added']==a['exposed']==0
@@ -184,6 +196,8 @@ def run():
                 threading.Thread(target=app.serve_forever,daemon=True).start()
                 try:
                     sid=seed(f)
+                    if kind=='r3a':
+                        delay(b,f,root,sid,kind,2,'home',control=True)
                     matrix=['same','grant','home','expire','revoke','logout','same','grant','home','same','grant',
                             '401','403','captive','disconnected','double']
                     for i,mode in enumerate(matrix[:11]+matrix):

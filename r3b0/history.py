@@ -2,6 +2,7 @@
 import json
 import time
 from playwright.sync_api import Error
+from .headers import check_header
 from r2b.browser import open_browser,private_clear
 from r2d.check import issue,join
 from r3a.rotations import post
@@ -115,7 +116,12 @@ def histories(b,f,app,root,sid,out,watch,save):
                     events=rec['events'][rec['return_index']:]
                     shows=[e for e in events if e[1:3]==['life','pageshow']]
                     assert shows and all(e[6]!='protected' for e in shows)
-                    rec['persisted']=any(e[4] for e in shows)
+                    rec['persisted']=not rec.get('no_document') and any(e[4] for e in shows)
+                    a=p.evaluate("()=>{headerMark('terminal');return audit}")
+                    rec['headerWindow']='online-reopen' if rec.get('no_document') else 'return'
+                    rec['audit']=a
+                    expected=('A' if mode in ('control','same') else 'B' if mode=='home' or rec.get('no_document') else '')
+                    check_header(a,expected)
                     first=next(e for e in events if e[1]=='first-visible' and e[3]!='empty')
                     assert first[3]!='protected'
                     rec['first']=first[3]

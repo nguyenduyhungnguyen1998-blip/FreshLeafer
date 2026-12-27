@@ -1,4 +1,5 @@
 """One committed seal across a lost ACK, a superseded query and a read-only retry."""
+from .headers import check_header
 from r2b.browser import open_browser,private_clear
 from r2b.check import payload
 from r2c.backend import counts
@@ -51,6 +52,7 @@ def pending(b,f,root,watch,out,save):
                   if(n.textContent.includes('Không tìm thấy món'))audit.stale++
               }).observe(document.querySelector('main'),{childList:true,subtree:true})
             }""")
+            p.evaluate("headerMark('superseded')")
             late[0].fulfill(response=snapshot)
             p.wait_for_timeout(150)
             assert p.inner_text('.unread')=='Chờ xác nhận lưu màu'
@@ -82,7 +84,9 @@ def pending(b,f,root,watch,out,save):
             p.wait_for_selector('#savedTime')
             assert 'Hồng san hô' in p.inner_text('.reading')
             p.screenshot(path=out/'confirmed.png')
+            p.wait_for_function("audit.header.some(r=>r[2]==='frame'&&r[3]==='A') && !!document.querySelector('#savedTime')")
             a=p.evaluate('audit')
+            check_header(a,'A')
             assert sum(e[3:5]==['/bootstrap','deadline'] for e in a['net'])>=1
             assert sum(e[3:5]==['/seal','sent'] for e in a['net'])==1
             record['delta']=[x-y for x,y in zip(f.counts()+counts(f),before)]
