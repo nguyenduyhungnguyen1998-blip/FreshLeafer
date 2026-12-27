@@ -5,7 +5,15 @@
  const people={mai:'Mai · Nhà Lá · Chủ hộ',lan:'Lan · Nhà Lá · Cùng quản lý',minh:'Minh · Nhà Lá · Chỉ xem',an:'An · Nhà Sen · Chủ hộ',bao:'Bảo · Nhà Sen · Cùng quản lý'}
  const places={'':'Chưa rõ',cool:'Ngăn mát',frozen:'Ngăn đông',room:'Bên ngoài tủ',other:'Nơi khác'}
  const fields={name:'Món gì?',bought:'Mua khi nào?',place:'Đang để ở đâu?',expiry:'HSD trên bao bì',grams:'Khối lượng (g)',shop:'Nơi mua',alias:'Tên gọi riêng'}
- const channel=new BroadcastChannel('dfb-session')
+ // Only the disposable RAM composition enables the pre-ACK fence.
+ const ramSite=typeof temporarySession!=='undefined'&&temporarySession===true
+ let channel
+ try{channel=new BroadcastChannel('dfb-session')}
+ catch{
+  main.innerHTML='<p role="alert">Không thể kiểm tra thay đổi tài khoản giữa các tab. Hãy mở lại bằng trình duyệt hỗ trợ tính năng này.</p>'
+  return
+ }
+ let interrupted=false,parked=null,reads=new AbortController()
  let generation=0,csrf='',user=null,sid='',draft={},proof='',op='',page='',stream,scanFrame,checkingOut=false
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const btn=(id,label,cls='')=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>'
@@ -33,6 +41,7 @@
   clearDraft()
  }
  function clearDraft(){
+  parked=null
   proof='';draft={};op=''
  }
  function cover(){
@@ -43,12 +52,25 @@
   return generation
  }
  async function send(path,data,token=csrf,signal){
-  const r=await fetch(path,{signal,method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
-   ...(data?{headers:{'Content-Type':'application/json','X-CSRF':token},body:JSON.stringify(data)}:{})})
-  if(!r.headers.get('Content-Type')?.startsWith('application/json'))throw Error()
-  const json=await r.json()
-  if(!r.ok)throw Error(String(r.status))
-  return json
+  const rotating=ramSite&&['/login','/logout','/family/accept'].includes(path)
+  if(ramSite){
+   // Only anonymous intent crosses tabs. A committed session change still sends 'changed'.
+   if(rotating)channel.postMessage('changing')
+   if(signal||path==='/pantry'||path==='/bootstrap'){
+    signal=signal?AbortSignal.any([signal,reads.signal]):reads.signal
+   }
+  }
+  try{
+   const r=await fetch(path,{signal,method:data?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
+    ...(data?{headers:{'Content-Type':'application/json','X-CSRF':token},body:JSON.stringify(data)}:{})})
+   if(!r.headers.get('Content-Type')?.startsWith('application/json'))throw Error()
+   const json=await r.json()
+   if(!r.ok)throw Error(String(r.status))
+   return json
+  }catch(error){
+   if(rotating)channel.postMessage('uncertain')
+   throw error
+  }
  }
  // Only the read-only fence can retry. Never replay a business operation.
  async function verifySession(info,live){
@@ -315,9 +337,34 @@
    }
   }
  }
+ function interruption(){
+  if(interrupted==='waiting'){
+   main.innerHTML='<p role="status">Đang chờ đổi tài khoản ở tab khác. Nếu tab đó đã đóng, hãy tải lại trang.</p>'
+   return
+  }
+  main.innerHTML='<article><h1>Chưa xác nhận thay đổi</h1><p>Kiểm tra lại phiên trước khi mở tủ.</p>'+
+   btn('resumeSession','Kiểm tra lại tài khoản','primary')+'</article>'
+  $('#resumeSession').onclick=()=>{
+   interrupted=false
+   openPage()
+  }
+ }
+ function interrupt(){
+  // Do not reset the sign-out retry or a submitted claim/seal on an unconfirmed intent.
+  if(checkingOut)return
+  if(user&&sid&&(page==='edit'||page==='review')){
+   parked={epoch:user.epoch,sid,route:location.href,stage:page,code:$('#proof')?.value??proof}
+  }
+  interrupted='waiting'
+  reads.abort();reads=new AbortController()
+  cover()
+  interruption()
+ }
  async function openPage(){
   const g=cover(),route=location.href
   if(checkingOut)return finishLogout()
+  if(parked&&parked.route!==route)clearDraft()
+  if(interrupted)return interruption()
   const next=location.pathname.startsWith(prefix)?location.pathname.slice(prefix.length):''
   // Pantry navigation clears proof and form, not an unconfirmed seal in this epoch.
   if(next!==sid){
@@ -347,6 +394,7 @@
    if(!await verifySession(info,()=>g===generation&&route===location.href)||g!==generation||route!==location.href)return
    if(pantry&&document.hidden)return
    if(pantry?.accept(info.epoch))purge()
+   if(parked&&(parked.epoch!==info.epoch||parked.sid!==sid))clearDraft()
    user=info
    if(family?.member(info))return
    if(!sid)return pantry&&!history.state?.scan&&!history.state?.camera?pantry.show(info):start()
@@ -373,7 +421,14 @@
     layout('summary','Giấy đã gắn với món',details(info.food)+backButton())
    }else if(info.role==='viewer'){
     layout('viewer','Chưa có phiếu trong nhà','<p>Bạn chỉ có quyền xem. Hãy nhờ người quản lý kích hoạt giấy thử.</p>'+backButton())
-   }else return edit()
+   }else{
+    const resume=parked
+    parked=null
+    if(resume?.stage==='review'){proof=resume.code;return review()}
+    edit()
+    if(resume)$('#proof').value=resume.code
+    return
+   }
    $('#back').onclick=back
   }catch(e){
    if(g!==generation)return
@@ -387,8 +442,21 @@
    else offline()
   }
  }
- channel.onmessage=()=>{pantry?.clear();family?.reset();purge();checkingOut=false;cover();if(!document.hidden)openPage()}
- addEventListener('pagehide',()=>{family?.reset();cover()})
+ channel.onmessage=e=>{
+  if(ramSite&&e.data==='changing')return interrupt()
+  if(ramSite&&e.data==='uncertain'&&interrupted){
+   interrupted='retry'
+   return interruption()
+  }
+  if(ramSite&&e.data!=='changed')return
+  if(ramSite){
+   reads.abort();reads=new AbortController()
+   interrupted=false
+  }
+  pantry?.clear();family?.reset();purge();checkingOut=false;cover()
+  if(!document.hidden)openPage()
+ }
+ addEventListener('pagehide',()=>{if(parked)clearDraft();family?.reset();cover()})
  addEventListener('pageshow',()=>openPage())
  addEventListener('popstate',()=>openPage())
  addEventListener('hashchange',()=>openPage())

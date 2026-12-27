@@ -10,6 +10,7 @@ from r3a.rotations import post
 from .backend import cluster
 from .site import local_site
 from .history import histories
+from .tabs import tab_cases
 
 OUT=Path('dist/r3b1')
 OUT.mkdir(exist_ok=True,parents=True)
@@ -148,6 +149,9 @@ def exercise(ctx,p,root,kind,width):
         disconnect(ctx,p)
         assert p.locator('li').count()==100 and '100/120' in p.inner_text('main')
         assert not p.locator('input,select,video,canvas,#family,#seal,#logout,#newPaper').count()
+        assert 'Chỉ một phần tủ' in p.inner_text('main')
+        assert p.locator('.labelDay').evaluate_all(r"""nodes=>nodes.length===100&&nodes.every(n=>
+          /^HSD trên bao bì · (Chưa ghi|[0-9]{2}\/[0-9]{2}\/[0-9]{4})$/.test(n.innerText))""")
         if kind.startswith('screen'):
             if width==768:
                 p.evaluate("document.body.style.zoom='200%'")
@@ -233,6 +237,7 @@ if __name__=='__main__':
             seed(f,f.bff.login('','mai'))
             try:
                 run(b,root)
+                tab_cases(b,f,root,OUT)
             finally:
                 histories(pw,root,WATCH,OUT)
         finally:

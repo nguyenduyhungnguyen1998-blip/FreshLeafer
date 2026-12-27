@@ -46,7 +46,10 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
  }
  function neutral(){
   clear();phase='closed'
-  screen('Kết nối mạng để mở lại tủ','<p>Không thể mở thêm mã giấy khi chưa có mạng.</p><button id="recheck">Thử kết nối lại</button>')
+  const online=navigator.onLine
+  screen(online?'Bản tạm không còn khả dụng':'Kết nối mạng để mở lại tủ',
+   '<p>'+(online?'Kiểm tra lại quyền xem tủ.':'Không thể mở thêm mã giấy khi chưa có mạng.')+
+   '</p><button id="recheck">'+(online?'Mở lại tủ':'Thử kết nối lại')+'</button>')
   $('#recheck').onclick=openPage
  }
  function guard(){
@@ -71,7 +74,8 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
   const time=new Date(Date.parse(issued_at)+25200000).toISOString()
   const title='Đang mất mạng · Chỉ xem'
   const html='<p>Bản cập nhật lúc '+time.slice(11,16)+', '+day.slice(8)+'/'+day.slice(5,7)+
-   ' · '+returned+'/'+total_household+' món</p><button id="leave">'+(detail?'Về danh sách':'Đóng bản tạm')+
+   '/'+day.slice(0,4)+' · '+returned+'/'+total_household+' món'+
+   (returned<total_household?' · Chỉ một phần tủ':'')+'</p><button id="leave">'+(detail?'Về danh sách':'Đóng bản tạm')+
    '</button><ul>'+rows.map(r=>rowHTML(r,day,true)).join('')+'</ul>'
   if(!guard())return
   phase=detail?'detail':'list'
@@ -131,7 +135,7 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
     lease={start,last:start,data}
     if(!guard())return
     phase='ready'
-    slot.innerHTML='<p role="status">Đã giữ '+data.returned+'/'+data.total_household+' món trên tab này, tối đa 5 phút. Giữ trang này mở. Khi mất mạng, bạn có thể chọn xem bản tạm.</p><button id="drop">Xóa bản tạm và về tủ</button>'
+    slot.innerHTML='<p role="status">Đã giữ '+data.returned+'/'+data.total_household+' món'+(data.has_more?' (chỉ một phần tủ)':'')+' trên tab này, tối đa 5 phút. Giữ trang này mở. Khi mất mạng, bạn có thể chọn xem bản tạm.</p><button id="drop">Xóa bản tạm và về tủ</button>'
     $('#drop').onclick=openPage
     tick();watch()
    }catch{if(id===version)neutral()}
