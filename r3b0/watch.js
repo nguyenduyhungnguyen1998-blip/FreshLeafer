@@ -24,9 +24,11 @@
   if(!span)return ''
   const text=span.textContent.trim(),role=span.querySelector('small')?.textContent||''
   if(!role&&['','Giấy thử màu','Gia đình','Lời mời gia đình'].includes(text))return ''
+  // Only standalone R2c and the reader layout omit family.decorate's role.
+  const compact=window.paperOnly||!!document.querySelector('main article h1 + p.dish')
   return Object.keys(fixtures).find(k=>{
    const [title,r]=fixtures[k]
-   return text===title+role&&role===(window.paperOnly?'':r)
+   return text===title+role&&role===(compact?'':r)
   })||'other'
  }
  const sample=event=>stamp(event,label(document.querySelector('main .bar span')))

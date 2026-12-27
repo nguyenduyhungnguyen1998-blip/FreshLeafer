@@ -84,7 +84,7 @@ def pending(b,f,root,watch,out,save):
             p.wait_for_selector('#savedTime')
             assert 'Hồng san hô' in p.inner_text('.reading')
             p.screenshot(path=out/'confirmed.png')
-            p.wait_for_function("audit.header.some(r=>r[2]==='frame'&&r[3]==='A') && !!document.querySelector('#savedTime')")
+            p.wait_for_function("audit.header.some(r=>r[2]==='frame'&&r[3]==='A'&&r[1]===audit.net.length) && !!document.querySelector('#savedTime')")
             a=p.evaluate('audit')
             check_header(a,'A')
             assert sum(e[3:5]==['/bootstrap','deadline'] for e in a['net'])>=1

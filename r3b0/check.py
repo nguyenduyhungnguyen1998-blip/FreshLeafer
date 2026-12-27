@@ -175,6 +175,19 @@ def delay(b,f,root,sid,kind,index,mode,control=False):
             if index<2 or mode=='double':
                 p.screenshot(path=OUT/(rec['id']+'-final.png'))
             private_clear(p)
+            if control:
+                # Detached calibration after terminal. No paint or app assertion depends on this.
+                rec['transientControl']=p.evaluate("""async()=>{
+                  const el=document.querySelector('.bar span'),start=audit.header.length
+                  const node=el.firstChild,prev=node.data
+                  node.data='Nhà Sen · An';node.data=prev
+                  const role=document.createElement('small')
+                  role.textContent='Cùng quản lý';el.append(role);role.remove()
+                  await Promise.resolve()
+                  return audit.header.slice(start)
+                }""")
+                assert any(r[2:4]==['previous','B'] for r in rec['transientControl'])
+                assert any(r[2:4]==['part','C'] for r in rec['transientControl'])
         except Exception as e:
             rec['audit']=p.evaluate('audit')
             save(rec,e)
