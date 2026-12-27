@@ -45,7 +45,10 @@ jobs:
           PGDATABASE: postgres
           PGUSER: postgres
           PGPASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
-        run: python -u -m r3a.browser --disposable
+        run: |
+          mkdir -p dist/r3a
+          LABEL_PNG=dist/r3a/fake.png python -u -m r3a.legacy_probe --disposable
+          python -u -m r3a.browser --disposable
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

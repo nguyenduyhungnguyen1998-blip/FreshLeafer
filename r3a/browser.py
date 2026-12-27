@@ -60,6 +60,17 @@ def exercise(b,f,root):
             p.wait_for_selector('#savedTime')
             private_clear(p)
             print('PASS pantry',width,'search x3 focus Esc forward no storage')
+    from .extra import performance,parity,supersede
+    from .rotations import rotations
+    with open_browser(b,390,844) as ctx:
+        p=ctx.new_page()
+        login(p,root,'lan')
+        p.wait_for_selector('[data-open]')
+        rows=[r for k in ('missing','cool','room','other','frozen') for r in f.bff.pantry(token,dict(ALL,storage=k))['items']]
+        parity(p,rows,day)
+        supersede(p,search)
+        performance(ctx,p,root,search)
+    rotations(b,f,root,sid,token)
     assert not errors
 
 
