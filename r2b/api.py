@@ -201,6 +201,12 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
             raw=self.rfile.read(int(length))
             require(len(raw)==int(length))
             data=json.loads(raw.decode('utf8'),object_pairs_hook=unique)
+            if self.path.startswith('/family/') and hasattr(backend,'family'):
+                try:
+                    result,rotated=backend.family(cookie,self.path[8:],data)
+                except (Invalid,ValueError,TypeError,psycopg.Error):
+                    return self.reply(400,{'message':backend.family_error})
+                return self.reply(200,result,rotated)
             if self.path=='/lookup':
                 exact(data,'mode','value')
                 require(data['mode'] in ('qr','manual'))
