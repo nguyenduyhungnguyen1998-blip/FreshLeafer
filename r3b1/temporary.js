@@ -23,11 +23,11 @@ function valid(x,epoch){
 }
 
 export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTML}){
- let version=0,lease,slot,phase='',timer,probe
+ let version=0,lease,slot,phase='',timer,probe,frame
  function clear(){
   ++version
   lease=null;phase=''
-  clearTimeout(timer);probe?.abort();probe=null
+  cancelAnimationFrame(frame);clearTimeout(timer);probe?.abort();probe=null
   slot?.remove();slot=null
  }
  function alive(){
@@ -52,6 +52,11 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
  function guard(){
   if(!alive()){neutral();return false}
   return true
+ }
+ function watch(){
+  if(!guard())return
+  if(navigator.onLine&&phase!=='ready'){clear();openPage();return}
+  frame=requestAnimationFrame(watch)
  }
  function tick(){
   if(!guard())return
@@ -112,6 +117,11 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
    const ok=()=>id===version&&live()&&navigator.onLine
    if(!ok()||phase!=='available')return
    phase='loading';button.disabled=true
+   // No old household header, rows or search terms while a lease is in flight.
+   box.replaceChildren()
+   slot.innerHTML='<p role="status">Đang kiểm tra quyền xem tủ…</p><button id="cancelKeep">Hủy và về tủ</button>'
+   main.replaceChildren(slot,box)
+   $('#cancelKeep').onclick=openPage
    const start=stamp()
    try{
     const data=await send('/pantry',{snapshot:true,epoch:user.epoch})
@@ -121,9 +131,9 @@ export function temporaryView({main,$,send,verifySession,changed,openPage,rowHTM
     lease={start,last:start,data}
     if(!guard())return
     phase='ready'
-    slot.innerHTML='<p role="status">Đã giữ '+data.returned+'/'+data.total_household+' món trên tab này, tối đa 5 phút.</p><button id="drop">Xóa bản tạm</button>'
+    slot.innerHTML='<p role="status">Đã giữ '+data.returned+'/'+data.total_household+' món trên tab này, tối đa 5 phút. Giữ trang này mở. Khi mất mạng, bạn có thể chọn xem bản tạm.</p><button id="drop">Xóa bản tạm và về tủ</button>'
     $('#drop').onclick=openPage
-    tick()
+    tick();watch()
    }catch{if(id===version)neutral()}
   }
  }

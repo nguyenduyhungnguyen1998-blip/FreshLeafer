@@ -9,6 +9,7 @@ from r3a.browser import login,seed,open_browser,private_clear,errors
 from r3a.rotations import post
 from .backend import cluster
 from .site import local_site
+from .history import histories
 
 OUT=Path('dist/r3b1')
 OUT.mkdir(exist_ok=True,parents=True)
@@ -35,6 +36,7 @@ def disconnect(ctx,p):
 def acquire(p):
     p.click('#keep')
     p.wait_for_selector('#drop')
+    p.evaluate('pairFrames()')
     assert p.evaluate('meter.snapshot')==1
 
 
@@ -46,6 +48,7 @@ def delayed(ctx,p,root,kind):
         if held:
             break
         p.wait_for_timeout(25)
+    p.evaluate("arm(true,'held')")
     r=held[0].fetch()
     assert r.status==200
     if kind=='purge':
@@ -71,6 +74,16 @@ def exercise(ctx,p,root,kind,width):
     p.wait_for_selector('#keep')
     assert p.evaluate('meter.snapshot')==0
     p.evaluate('meter.writes=0')
+    if kind=='positive':
+        p.evaluate("""()=>{
+          arm(true,'calibration')
+          const n=document.createElement('div')
+          n.textContent='Nhà Lá · Cá trùng · Bản cập nhật lúc'
+          document.querySelector('main').append(n)
+        }""")
+        p.wait_for_function("meter.errors.some(r=>r[1]==='frame')&&meter.errors.some(r=>r[1]==='insert')")
+        assert p.evaluate("meter.errors.every(r=>r.slice(2).every(Boolean))")
+        return
     if kind in ('home','same','purge','logout'):
         delayed(ctx,p,root,kind)
     elif kind=='none':
@@ -129,9 +142,13 @@ def exercise(ctx,p,root,kind,width):
         elif kind=='channel':
             p.evaluate("new BroadcastChannel('dfb-session').postMessage('changed')")
             p.wait_for_function("!document.querySelector('li')")
-        elif kind=='history':
+        elif kind=='new-home':
+            # An independently authorized second client changes the shared browser session.
+            post(ctx,root,'/login',dict(persona='an'))
             ctx.set_offline(False)
-            p.wait_for_selector('#retry,#keep')
+            p.wait_for_selector('#matches h2')
+            assert 'Nhà Sen' in p.inner_text('.bar') and not p.locator('li,#reveal,#drop').count()
+            assert p.evaluate("meter.snapshot===1&&meter.log.filter(r=>r[1]==='/pantry'&&r[2]===200).length===2")
         else:
             jump={'forward':600000,'back':-20000,'elapsed':301000,'sleep':5000}[kind]
             p.evaluate("""([n,both])=>{
@@ -140,17 +157,21 @@ def exercise(ctx,p,root,kind,width):
               Date.now=()=>w()+n
               if(both)performance.now=()=>m()+n
             }""",[jump,kind in ('elapsed','sleep')])
-        if kind not in ('reconnect','channel','history'):
+        if kind not in ('reconnect','channel','new-home'):
             p.wait_for_selector('#recheck')
     p.wait_for_timeout(100)
     private_clear(p)
     assert not p.evaluate('meter.errors.length||meter.writes')
+    if kind in ('forward','back','elapsed','sleep'):
+        assert p.evaluate('meter.early.length<=1')
+    else:
+        assert not p.evaluate('meter.early.length')
 
 
 def run(b,root):
     failed=[]
     for kind in ['screen320','screen390','screen768','screen1366','none','signal','same','home','logout','purge',
-                 '401','403','400','html','timeout','forward','back','elapsed','sleep','reconnect','channel']:
+                 '401','403','400','html','timeout','forward','back','elapsed','sleep','reconnect','channel','new-home','positive']:
         width=int(kind[6:]) if kind.startswith('screen') else 390
         with open_browser(b,width,568 if width==320 else 844) as ctx:
             p=ctx.new_page()
@@ -179,6 +200,7 @@ if __name__=='__main__':
         try:
             seed(f,f.bff.login('','mai'))
             run(b,root)
+            histories(pw,root,WATCH,OUT)
         finally:
             b.close()
             app.shutdown()
