@@ -242,12 +242,20 @@ def delayed(browser,f,root):
                     f.db.execute("UPDATE household.member SET enabled=false WHERE actor=1")
                 p.evaluate('window.denyPrivate=true')
                 route.fulfill(response=r)
+                delivered.append(switch)
             else:
                 route.fulfill(response=r)
         for switch in (False,True):
+            delivered=[]
             p.route('**/context',hold,times=1)
             p.reload()
             p.wait_for_selector('#login')
+            # Broadcast logout can show login before the intercepted response is delivered.
+            for _ in range(160):
+                if delivered:
+                    break
+                p.wait_for_timeout(25)
+            assert delivered==[switch]
             p.wait_for_timeout(140)
             assert p.evaluate('leaks')==0 and PRIVATE not in p.inner_text('body')
             if not switch:

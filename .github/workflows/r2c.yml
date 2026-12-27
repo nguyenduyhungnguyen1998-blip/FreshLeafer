@@ -16,7 +16,6 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
-          POSTGRES_INITDB_ARGS: '-c track_commit_timestamp=on'
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 3s --health-timeout 3s --health-retries 15

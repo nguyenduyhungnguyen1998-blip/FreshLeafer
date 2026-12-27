@@ -21,6 +21,7 @@ MANUAL={'#9861B1','#D66A86','#E69446'}
 
 class Backend(api.Backend):
     def context(self,cookie,sid):
+        api.require(sid=='' or api.codes.canonical(sid))
         # Use a single live identity for both projections.
         with self.connect() as c:
             token=api.digest(cookie)

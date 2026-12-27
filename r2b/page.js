@@ -17,6 +17,10 @@
   stream=null
  }
  function purge(){
+  if(typeof paperFlow==='function')paperFlow.reset()
+  clearDraft()
+ }
+ function clearDraft(){
   proof='';draft={};op=''
  }
  function cover(){
@@ -305,7 +309,7 @@
    user=info
    if(!sid)return start()
    if(info.food){
-    purge()
+    clearDraft()
     if(typeof paperFlow==='function'){
      return paperFlow(info,sid,{layout,details,back,btn,esc,send,openPage,note,$,
       cleanup(fn){disposePaper=fn},current(){return generation}})

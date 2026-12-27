@@ -187,6 +187,11 @@ def http(f):
             initial=call(public)
             t=login('mai')
             assert call('/claim','POST',data,t)[0]==200
+            assert call('/context','POST',dict(serial=''),t)[0]==200
+            for invalid in (1,None,False,[],{},'FL-83480001',sid+'?',sid.lower(),'not-a-serial'):
+                status,msg,_=call('/context','POST',dict(serial=invalid),t)
+                assert status==400 and msg=={'message':api.FAIL}
+            print('PASS context empty/canonical and 9 generic malformed/legacy denials')
             body=dict(serial=sid,source='photo',hex='#d66a86',op=str(uuid4()),epoch=info(t)['epoch'])
             def post(obj,session=t,extra=None):
                 return call('/seal','POST',obj,session,extra)
@@ -198,11 +203,20 @@ def http(f):
                 assert post(dict(body,**{k:'x'}))[0]==400
             assert post({k:v for k,v in body.items() if k!='hex'})[0]==400
             assert counts(f)==before
+            start=f.db.execute('SELECT clock_timestamp()').fetchone()[0]
             result=post(body)
+            end=f.db.execute('SELECT clock_timestamp()').fetchone()[0]
+            stored=f.db.execute('SELECT saved_at FROM paper.observation WHERE serial=%s',(sid,)).fetchone()[0]
+            assert start<=stored<=end
             assert result[0]==200 and post(body)==result and call(public)==initial
             viewer=info(login('minh'))
             assert viewer['observation']==info(t)['observation']==info(login('lan'))['observation']
-            assert viewer['observation']['saved_at'] and f.db.execute('SELECT bool_and(pg_xact_commit_timestamp(xmin) IS NOT NULL) FROM paper.observation').fetchone()[0]
+            from datetime import datetime
+            assert datetime.fromisoformat(viewer['observation']['saved_at'])==stored
+            f.db.execute('VACUUM FREEZE paper.observation')
+            assert info(t)['observation']==viewer['observation']
+            print('PASS insert timestamp bounded, replay, three members, VACUUM FREEZE, tracking',
+                  f.db.execute('SHOW track_commit_timestamp').fetchone()[0])
             assert set(viewer['observation'])=={'hex','source','saved_at'} and viewer['observation']['hex']=='#D66A86'
             other=info(login('an'))
             assert other['food'] is None and 'observation' not in other

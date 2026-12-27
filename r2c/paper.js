@@ -1,5 +1,16 @@
 import {tones,names,hueFamily,extractColor} from './reader.mjs'
 
+// One tab, one active paper. Never keep a canvas, file or session credential here.
+let pending=null
+paperFlow.reset=()=>{pending=null}
+
+export function savedTime(value){
+ const parts=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hourCycle:'h23',
+  hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date(value))
+ const t=Object.fromEntries(parts.map(p=>[p.type,p.value]))
+ return 'Lưu lúc '+t.hour+':'+t.minute+' · '+t.day+'/'+t.month+'/'+t.year
+}
+
 function color({source,hex}){
  const name=source==='manual'?names[tones.indexOf(hex.toLowerCase())]:hueFamily(hex)
  return '<div class="reading"><i></i><div><strong>'+name+'</strong><br>'+
@@ -8,13 +19,29 @@ function color({source,hex}){
 
 export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage,note,$,cleanup,current}){
  const name=esc(info.food.name),saved=info.observation
+ if(saved||pending?.body.serial!==serial||pending?.body.epoch!==info.epoch)pending=null
  const cancel=btn('abort','Quay lại','text')
  const limit='Màu giấy không cho biết món còn tươi hay an toàn để ăn.'
- const upload='<input type="file" id="image" accept="image/jpeg,image/png,image/webp" hidden>'
+ const upload='<input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.bmp,.heic,.heif" hidden>'
  const intro='<p class="dish">'+name+'</p>'
  function summary(){
+  if(pending){
+   const task=pending
+   layout('summary',name,'<p role="status">Đang kiểm tra lần lưu trước</p>'+
+    '<p>Quay lại không hủy lần lưu. Kiểm tra phiếu trước khi thử lại.</p>'+
+    btn('checkSeal','Kiểm tra phiếu','primary')+
+    btn('retrySeal','Xem lại màu đã gửi','text')+
+    details(info.food)+btn('back','Mở mã khác','text'))
+   $('#checkSeal').onclick=()=>openPage()
+   $('#retrySeal').onclick=()=>{
+    history.pushState({paper:true},'',location.pathname)
+    review(task.body,task)
+   }
+   $('#back').onclick=back
+   return
+  }
   const action=info.role==='viewer'?'<p>Nhà mình chưa lưu màu giấy thử.</p>':btn('read','Đọc ô đổi màu','primary')
-  const state=saved?'<p class="state">Đã lưu · Màu giấy ghi nhận</p>'+color(saved)+'<p>'+limit+'</p>':
+  const state=saved?'<p class="state">Đã lưu · Màu giấy ghi nhận</p>'+color(saved)+'<p id="savedTime">'+savedTime(saved.saved_at)+'</p><p>'+limit+'</p>':
    '<p class="state">Đã kích hoạt · Chưa đọc màu</p>'+action
   layout('summary',name,state+details(info.food)+btn('back','Mở mã khác','text'))
   if(saved)$('.reading i').style.backgroundColor=saved.hex
@@ -60,6 +87,7 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
    file.value=''
    if(!input)return
    const id=++job
+   file.disabled=true
    if($('#use')){
     $('#use').disabled=true
     $('#use').onclick=null
@@ -67,12 +95,16 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
    }
    let bitmap
    try{
-    if(!['image/jpeg','image/png','image/webp'].includes(input.type)||input.size>16*1024*1024)throw Error()
+    if(!input.size||input.size>16*1024*1024)return note('Chọn ảnh có dữ liệu, tối đa 16 MB.')
+    const type=input.type.toLowerCase()
+    if(!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif|bmp)$/.test(type)&&
+     !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(input.name)))
+     return note('Không mở được loại ảnh này. Hãy chọn ảnh khác.')
     bitmap=await createImageBitmap(input)
     if(alive()&&job===id)aim(bitmap,bitmap.width,bitmap.height)
    }catch{
     if(alive()&&job===id)note('Không mở được ảnh. Chọn ảnh JPEG, PNG hoặc WebP tối đa 16 MB.')
-   }finally{bitmap?.close()}
+   }finally{file.disabled=false;bitmap?.close()}
   }
  }
  async function camera(){
@@ -99,9 +131,15 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
   }
  }
  function aim(image,width,height){
-  const scale=Math.min(1,1600/Math.max(width,height))
+  function rejectImage(message){
+   if($('video'))choose()
+   note(message)
+  }
+  if(Math.min(width,height)<48)return rejectImage('Ảnh quá nhỏ để đọc màu. Hãy chọn ảnh lớn hơn.')
+  const scale=Math.min(1,1400/Math.max(width,height))
   const w=Math.round(width*scale),h=Math.round(height*scale)
-  if(Math.min(w,h)<8){choose();note('Ảnh quá nhỏ. Hãy chọn ảnh khác.');return}
+  if(Math.min(w,h)<48||Math.max(w,h)>6*Math.min(w,h))
+   return rejectImage('Ảnh quá hẹp. Hãy cắt quanh giấy thử.')
   const canvas=document.createElement('canvas')
   canvas.width=w;canvas.height=h
   const ctx=canvas.getContext('2d',{willReadFrequently:true})
@@ -112,8 +150,13 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
    btn('use','Xem lại màu','primary')+'<div class="row">'+btn('choose','Đổi ảnh','text')+cancel+'</div>'+upload)
   const box=$('#aim'),ring=$('#ring'),lens=$('#lens'),out=$('#observed'),use=$('#use')
   const zoom=$('#lens canvas').getContext('2d')
-  cleanup(()=>{canvas.width=0;zoom.canvas.width=0})
-  box.style.width='min(100%, '+(36*w/h)+'vh)'
+  let drag=null,tick=0,latest=null
+  function cancelDrag(){
+   if(tick)cancelAnimationFrame(tick)
+   tick=0;drag=null;latest=null
+  }
+  cleanup(()=>{cancelDrag();canvas.width=0;zoom.canvas.width=0})
+  box.style.width='min(100%, '+(39*w/h)+'vh)'
   canvas.tabIndex=0
   canvas.setAttribute('aria-label','Vùng chọn màu. Nhấn Enter để đọc ở giữa ảnh hoặc dùng các phím mũi tên.')
   box.prepend(canvas)
@@ -122,7 +165,7 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
   const r=Math.max(3,Math.round(Math.min(w,h)*.025)),d=r*2+1
   let x=w/2,y=h/2
   function sample(a,b){
-   if(!alive())return
+   if(!alive()||$('#image').disabled)return
    $('[role=alert]').textContent=''
    x=Math.max(r,Math.min(w-r-1,Math.round(a)))
    y=Math.max(r,Math.min(h-r-1,Math.round(b)))
@@ -147,35 +190,63 @@ export function paperFlow(info,serial,{layout,details,back,btn,esc,send,openPage
    const rect=canvas.getBoundingClientRect()
    sample((e.clientX-rect.left)*w/rect.width,(e.clientY-rect.top)*h/rect.height)
   }
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point(e)}
-  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))point(e)}
+  canvas.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||drag!==null)return
+   drag=e.pointerId
+   try{canvas.setPointerCapture(drag)}catch{}
+   point(e)
+  }
+  canvas.onpointermove=e=>{
+   if(e.pointerId!==drag)return
+   latest=e
+   if(!tick)tick=requestAnimationFrame(()=>{
+    tick=0
+    if(latest)point(latest)
+    latest=null
+   })
+  }
+  canvas.onpointerup=e=>{
+   if(e.pointerId!==drag)return
+   cancelDrag()
+   point(e)
+  }
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+   if(drag===e.pointerId)cancelDrag()
+  }
   canvas.onkeydown=e=>{
-   const step=e.shiftKey?10:1
+   const step=e.shiftKey?r:1
    const v={ArrowRight:[step,0],ArrowLeft:[-step,0],ArrowUp:[0,-step],ArrowDown:[0,step],Enter:[0,0]}[e.key]
-   if(v){e.preventDefault();sample(x+v[0],y+v[1])}
+   if(v){e.preventDefault();cancelDrag();sample(x+v[0],y+v[1])}
   }
  }
- function review(value){
-  const op=crypto.randomUUID()
+ function review(value,retry=null){
+  const body=retry?.body||{serial,op:crypto.randomUUID(),epoch:info.epoch,...value}
+  const task=retry||{body,attempt:0}
   const alive=screen('Màu giấy ghi nhận',color(value)+'<p class="note">Chỉ lưu một lần, không thể sửa. '+limit+'</p>'+
    btn('seal','Lưu màu giấy thử','primary')+'<span class="sr" role="status"></span>'+
    '<div class="row">'+btn('again','Chọn lại','text')+cancel+'</div>')
   $('.reading i').style.backgroundColor=value.hex
   $('#again').onclick=choose
+  if(retry){$('#again').disabled=true;$('#seal').textContent='Thử lưu lại cùng màu'}
   const save=$('#seal'),status=$('.sr')
   save.onclick=async()=>{
    if(!alive()||save.disabled)return
    $('[role=alert]').textContent=''
+   const attempt=++task.attempt
+   pending=task
    save.disabled=$('#again').disabled=true
    save.textContent=status.textContent='Đang lưu màu…'
    save.setAttribute('aria-busy','true')
    try{
-    const response=await send('/seal',{serial,op,epoch:info.epoch,...value})
-    if(!response.observationId||response.op!==op)throw Error()
-    if(alive())openPage()
+    const response=await send('/seal',body)
+    if(!response.observationId||response.op!==body.op)throw Error()
+    if(pending===task&&alive())openPage()
    }catch(error){
+    if(pending!==task||attempt!==task.attempt)return
+    const denied=error.message==='400'||error.message==='401'
+    if(denied&&attempt===1)pending=null
     if(!alive())return
-    if(error.message==='400'||error.message==='401')return openPage()
+    if(denied)return openPage()
     save.disabled=false
     save.removeAttribute('aria-busy')
     save.textContent='Kiểm tra và thử lại'

@@ -1,11 +1,11 @@
 -- Disposable only. Apply after R2b in a single administrative transaction.
-DO $$ BEGIN IF current_setting('track_commit_timestamp') <> 'on' THEN RAISE EXCEPTION 'Require disposable cluster with track_commit_timestamp=on'; END IF; END $$;
 CREATE SCHEMA paper AUTHORIZATION bind_owner;
 REVOKE ALL ON SCHEMA paper FROM PUBLIC;
 GRANT USAGE ON SCHEMA paper TO bind_api,bind_server;
 GRANT SELECT(profile) ON df.label TO bind_api;
 SET LOCAL ROLE bind_owner;
 CREATE TABLE paper.observation(
+ saved_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  observation_id uuid PRIMARY KEY, serial text NOT NULL UNIQUE, food_id uuid NOT NULL, home int NOT NULL,
  actor int NOT NULL, grant_id uuid NOT NULL, version int NOT NULL,
  profile text NOT NULL CHECK(profile IN ('strip1','strip2')),
@@ -45,9 +45,9 @@ CREATE FUNCTION paper.summary(tok bytea,sid text) RETURNS jsonb
 DECLARE g household.history; result jsonb;
 BEGIN
  g:=household.live(tok);
- SELECT jsonb_build_object('source',o.source,'hex',o.hex,'saved_at',pg_xact_commit_timestamp(a.xmin))
- INTO result FROM paper.observation o JOIN paper.seal_receipt USING(observation_id,actor)
- JOIN paper.seal_audit a USING(actor,op) WHERE o.serial=sid AND o.home=g.home;
+ SELECT jsonb_build_object('source',o.source,'hex',o.hex,'saved_at',o.saved_at)
+ INTO result FROM paper.observation o
+ WHERE o.serial=sid AND o.home=g.home;
  RETURN result;
 END $$;
 
@@ -78,7 +78,7 @@ BEGIN
    IS DISTINCT FROM (sid,s.item,s.family,s.gid,s.ver,s.kind,src,rgb,build,fp) THEN RAISE insufficient_privilege; END IF;
   RETURN prev.observation_id;
  END IF;
- INSERT INTO paper.observation VALUES(result,sid,s.item,s.family,s.who,s.gid,s.ver,s.kind,build,src,rgb);
+ INSERT INTO paper.observation VALUES(DEFAULT,result,sid,s.item,s.family,s.who,s.gid,s.ver,s.kind,build,src,rgb);
  INSERT INTO paper.seal_receipt VALUES(s.who,operation,result,fp);
  INSERT INTO paper.seal_audit(actor,op) VALUES(s.who,operation);
  RETURN result;
