@@ -8,6 +8,16 @@ from r2d.check import grant,issue,join,op
 OUT=Path('dist/r3a/rotations.jsonl')
 # Start before scripts. Do not log payloads, cookies, CSRF values, epochs or proofs.
 WATCH="""window.audit={frames:0,exposed:0,added:0,first:null}
+audit.events=[]
+const mark=(...event)=>audit.events.push([Math.round(performance.now()),...event])
+const original=window.fetch
+window.fetch=async function(path,...args){
+ const key=String(path).startsWith('/r2/')?'public':String(path)
+ mark(key,'start')
+ try{const r=await original.call(this,path,...args);mark(key,r.status);return r}
+ catch(e){mark(key,e.name);throw e}
+}
+for(const e of ['visibilitychange','blur','focus','pageshow','pagehide','popstate'])addEventListener(e,()=>mark(e,document.hidden))
 window.deny=true
 function privateNode(n){
  return n.nodeType===1&&(n.matches('.stats,[data-open],#savedTime,dl')||
@@ -51,7 +61,7 @@ def held_response(p,path,url):
 
 def rotations(b,f,root,sid,owner):
     OUT.write_text('')
-    for i in range(24):
+    for i in range(36):
         kind=['session','house','regrant','revoke','logout','session'][i//2%6]
         detail=i%2
         person='ha' if kind in ('regrant','revoke') else 'mai'
@@ -111,6 +121,8 @@ def rotations(b,f,root,sid,owner):
                 private_clear(p)
                 rec['pass']=True
             finally:
+                rec['controls']=p.evaluate("Array.from(document.querySelectorAll('button'),b=>b.id).slice(0,10)")
+                rec['state']=p.evaluate("['Phiên đã thay đổi','Chưa kết nối được','Đang kiểm tra phiên…','Bạn không còn quyền mở tủ này'].find(x=>document.body.innerText.includes(x))||'other'")
                 if 'pass' not in rec:
                     rec.update(p.evaluate('audit'),end_ms=stamp(),failed=True)
                 with OUT.open('a') as out:

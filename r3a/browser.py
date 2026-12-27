@@ -70,10 +70,16 @@ def exercise(b,f,root):
         parity(p,rows,day)
         supersede(p,search)
         performance(ctx,p,root,search)
-    rotations(b,f,root,sid,token)
     from .journeys import edges,journeys
-    edges(b,root,login,search,shot)
-    journeys(b,f,root,login,search,shot)
+    failures=[]
+    for check,args in [(edges,(b,root,login,search,shot)),(rotations,(b,f,root,sid,token)),(journeys,(b,f,root,login,search,shot))]:
+        try:
+            check(*args)
+        except Exception as exc:
+            import traceback
+            print('FAILED',check.__name__,type(exc).__name__,[(Path(frame.filename).name,frame.lineno) for frame in traceback.extract_tb(exc.__traceback__)])
+            failures.append(check.__name__)
+    assert not failures,failures
     assert not errors
 
 

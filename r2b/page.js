@@ -321,6 +321,9 @@
    // Fence a delayed summary against the live session and grant before paint.
    const latest=await send('/bootstrap')
    if(g!==generation||route!==location.href)return
+   // A rotated session is already disqualified. Never let a second
+   // request obscure that outcome. Unchanged sessions still need the live grant.
+   if(pantry&&latest.csrf!==csrf)return changed()
    const fence=await send('/context',{serial:''},latest.csrf)
    if(g!==generation||route!==location.href)return
    if(!/^[a-f0-9]{64}$/.test(info.epoch)||['actor','house','role','epoch'].some(k=>fence[k]!==info[k])||latest.csrf!==csrf){
