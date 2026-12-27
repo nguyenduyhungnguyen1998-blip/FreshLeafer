@@ -2,11 +2,12 @@
 (()=>{
  const a=window.meter={log:[],errors:[],mutations:0,frames:0,history:[],snapshot:0,writes:0,early:[],guestReads:0}
  const now=()=>Math.round(performance.now())
- let deny=false
+ let deny=false,otherHouse=false
  const mark=(type,...v)=>a.log.push([now(),type,...v])
  const inspect=(type,node=document.querySelector('main'))=>{
   const text=node?.textContent||''
-  const bits=[/Nhà Lá|Chủ hộ|Chỉ xem phần/.test(text),/Cá trùng|Túi \d|D1-|HSD trên/.test(text),
+  const bits=[/Nhà Lá|Mai ·|Chỉ xem phần/.test(text)||
+              (!otherHouse&&/Nhà Sen|Chủ hộ|Chỉ xem$/.test(text)),/Cá trùng|Túi \d|D1-|HSD trên/.test(text),
               /Bản cập nhật lúc|100\/120|Cả nhà ·|Không tìm thấy món/.test(text)]
   if(deny&&bits.some(Boolean)){
    if(type==='beforeGuard')a.early.push([now(),type,...bits])
@@ -47,6 +48,16 @@
   try{
    const r=await fetch0.apply(this,arguments)
    mark(key,r.status)
+   if(deny&&key==='/context'&&opts.signal&&r.ok){
+    const read=r.json.bind(r)
+    r.json=async()=>{
+     const x=await read()
+     if(x.house===2&&x.actor===4&&x.role==='owner'&&!opts.signal.aborted){
+      otherHouse=true;mark('other-house-fence')
+     }
+     return x
+    }
+   }
    return r
   }catch(e){mark(key,e.name);throw e}
  }

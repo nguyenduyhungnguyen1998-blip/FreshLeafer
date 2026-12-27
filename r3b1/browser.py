@@ -81,10 +81,43 @@ def exercise(ctx,p,root,kind,width):
           n.textContent='Nhà Lá · Cá trùng · Bản cập nhật lúc'
           document.querySelector('main').append(n)
         }""")
-        p.wait_for_function("meter.errors.some(r=>r[1]==='frame')&&meter.errors.some(r=>r[1]==='insert')")
-        assert p.evaluate("meter.errors.every(r=>r.slice(2).every(Boolean))")
+        p.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
+        hits=p.evaluate('meter.errors')
+        assert {'frame','insert'}<={r[1] for r in hits} and all(all(r[2:]) for r in hits)
         return
-    if kind in ('home','same','purge','logout'):
+    if kind in ('cancel','invalid','probe-html','probe-redirect'):
+        if kind=='cancel':
+            held=[]
+            p.route('**/pantry',lambda r:held.append(r),times=1)
+            p.click('#keep')
+            p.wait_for_function('meter.snapshot===1')
+            assert len(held)==1
+            r=held[0].fetch()
+            p.click('#cancelKeep')
+            p.wait_for_selector('#keep')
+            held[0].fulfill(response=r)
+            p.wait_for_timeout(120)
+            assert not p.locator('#drop').count()
+        elif kind=='invalid':
+            def invalid(r):
+                data=r.fetch().json()
+                data['duration_ms']=300001
+                r.fulfill(json=data)
+            p.route('**/pantry',invalid,times=1)
+            p.click('#keep')
+            p.wait_for_selector('#retry')
+        else:
+            acquire(p)
+            def captive(r):
+                if kind=='probe-html':
+                    r.fulfill(status=200,content_type='text/html',body='portal')
+                else:
+                    r.fulfill(status=302,headers={'location':'/not-found'})
+            p.route('**/brand.svg',captive)
+            ctx.set_offline(True)
+            p.wait_for_selector('#recheck')
+            assert not p.locator('#reveal').count()
+    elif kind in ('home','same','purge','logout'):
         delayed(ctx,p,root,kind)
     elif kind=='none':
         ctx.set_offline(True)
@@ -171,7 +204,7 @@ def exercise(ctx,p,root,kind,width):
 def run(b,root):
     failed=[]
     for kind in ['screen320','screen390','screen768','screen1366','none','signal','same','home','logout','purge',
-                 '401','403','400','html','timeout','forward','back','elapsed','sleep','reconnect','channel','new-home','positive']:
+                 '401','403','400','html','timeout','forward','back','elapsed','sleep','reconnect','channel','new-home','positive','invalid','cancel','probe-html','probe-redirect']:
         width=int(kind[6:]) if kind.startswith('screen') else 390
         with open_browser(b,width,568 if width==320 else 844) as ctx:
             p=ctx.new_page()
