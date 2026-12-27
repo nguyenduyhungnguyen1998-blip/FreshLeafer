@@ -6,8 +6,11 @@
  const mark=(type,...v)=>a.log.push([now(),type,...v])
  const inspect=(type,node=document.querySelector('main'))=>{
   const text=node?.textContent||''
-  const bits=[/Nhà Lá|Mai ·|Chỉ xem phần/.test(text)||
-              (!otherHouse&&/Nhà Sen|Chủ hộ|Chỉ xem$/.test(text)),/Cá trùng|Túi \d|D1-|HSD trên/.test(text),
+  // “Chỉ xem” is also a public heading. A role belongs to the identity bar.
+  const el=node?.nodeType===1?node:node?.parentElement
+  const role=el?.closest('.bar small')||el?.querySelector('.bar small')
+  const bits=[/Nhà Lá|Mai ·/.test(text)||!!role&&role.textContent!=='Chủ hộ'||
+              (!otherHouse&&/Nhà Sen|Chủ hộ|Cùng quản lý/.test(text)),/Cá trùng|Túi \d|D1-|HSD trên/.test(text),
               /Bản cập nhật lúc|100\/120|Cả nhà ·|Không tìm thấy món/.test(text)]
   if(deny&&bits.some(Boolean)){
    if(type==='beforeGuard')a.early.push([now(),type,...bits])

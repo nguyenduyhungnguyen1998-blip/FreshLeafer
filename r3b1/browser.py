@@ -219,8 +219,7 @@ def run(b,root):
             with (OUT/'cases.jsonl').open('a') as stream:
                 print(json.dumps(record),file=stream)
             print('RAM',kind,record.get('error','PASS'))
-            if len(failed)>=3:
-                break
+
     assert not errors and not failed,(errors,failed)
 
 
@@ -232,8 +231,10 @@ if __name__=='__main__':
         print('Chromium',b.version)
         try:
             seed(f,f.bff.login('','mai'))
-            run(b,root)
-            histories(pw,root,WATCH,OUT)
+            try:
+                run(b,root)
+            finally:
+                histories(pw,root,WATCH,OUT)
         finally:
             b.close()
             app.shutdown()
