@@ -23,7 +23,7 @@ def calendar():
     return code
 
 
-def local_site(backend):
+def local_site(backend,extra=None):
     def extend(files):
         js,page=files['/page.js']
         files['/page.js']=(js,b"import {pantryUI} from '/pantry.js'\n"+page)
@@ -32,4 +32,6 @@ def local_site(backend):
             files['/'+name]=(js,(HERE/name).read_bytes())
         css,style=files['/app.css']
         files['/app.css']=(css,style+b'\n'+(HERE/'pantry.css').read_bytes())
+        if extra:
+            extra(files)
     return family_site(backend,extend)

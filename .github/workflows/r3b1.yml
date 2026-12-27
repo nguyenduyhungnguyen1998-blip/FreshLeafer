@@ -9,7 +9,7 @@ permissions:
 jobs:
   disposable:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 9
     container: python:3.12-bookworm
     services:
       pg:
@@ -35,6 +35,18 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
         run: python -u -m r3b1.check --disposable
+      - name: Install Chromium for the disposable household
+        run: |
+          python -m pip install playwright==1.55.0 'qrcode[pil]==8.2'
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Exercise real loopback screens
+        env:
+          PGHOST: pg
+          PGDATABASE: postgres
+          PGUSER: postgres
+          PGPASSWORD: fixture-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          python -u -m r3b1.browser --disposable
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
