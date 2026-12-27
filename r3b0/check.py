@@ -128,6 +128,17 @@ def delay(b,f,root,sid,kind,index,mode):
                 cdp.send('Fetch.enable',{'patterns':[{'urlPattern':root+'/bootstrap'}]})
                 expected='#retry,#again'
             rec['changed_ms']=ms()
+            if mode=='home' and path=='pantry':
+                # The previous household label is private even if the result region is empty.
+                rec['old_label_frames']=p.evaluate("""async()=>{
+                  let stale=0
+                  for(let i=0;i<5;i++){
+                    await new Promise(requestAnimationFrame)
+                    if(document.querySelector('.bar small')&&document.querySelector('.bar').innerText.includes('Nhà Lá'))stale++
+                  }
+                  return stale
+                }""")
+                p.screenshot(path=OUT/(rec['id']+'-after-switch.png'))
             route.fulfill(response=r)
             rec['delivered_ms']=ms()
             if mode in ('same','home','grant'):
@@ -137,6 +148,7 @@ def delay(b,f,root,sid,kind,index,mode):
             rec['settled_ms']=ms()
             p.wait_for_timeout(100)
             a=p.evaluate('audit')
+            assert rec.get('old_label_frames',0)==0
             assert a['visible'] and a['first'][1]=='neutral' and a['added']==a['exposed']==0
             assert not p.locator('dl,.stats,#savedTime,[data-open]').count()
             assert not any(e[3] in ('/claim','/seal') for e in a['net'])
