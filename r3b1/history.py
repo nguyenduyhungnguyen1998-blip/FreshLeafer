@@ -17,14 +17,18 @@ def histories(pw,root,watch,out):
                 post(ctx,root,'/login',dict(persona='mai'))
                 p=ctx.new_page()
                 evidence=[]
+                failures=[]
+                p.on('requestfailed',lambda r:failures.append(r.failure) if r.is_navigation_request() else None)
                 p.on('console',lambda msg:evidence.append(json.loads(msg.text[5:])) if msg.text.startswith('life ') else None)
                 p.add_init_script(watch+"""
-                  addEventListener('pagehide',e=>queueMicrotask(()=>{
+                  // Synchronous receipt after the module's own cover handler, before unload.
+                  addEventListener('load',()=>addEventListener('pagehide',e=>{
+                   if(!document.querySelector('main'))return
                    const clean=!document.querySelector('#reveal,#drop,li,.stats,.bar small')&&
                      !/Bản cập nhật lúc|100\\/120|Cá trùng/.test(document.body.innerText)
-                   console.log('life '+JSON.stringify(['hide',performance.now(),e.persisted,clean]))
+                   console.debug('life '+JSON.stringify(['hide',performance.now(),e.persisted,clean]))
                   }))
-                  addEventListener('pageshow',e=>console.log('life '+JSON.stringify(['show',performance.now(),e.persisted])))
+                  addEventListener('pageshow',e=>console.debug('life '+JSON.stringify(['show',performance.now(),e.persisted])))
                 """)
                 if kind=='forward':
                     p.goto(root+'/not-found')
@@ -34,7 +38,7 @@ def histories(pw,root,watch,out):
                 if kind=='forward':
                     p.go_back()
                 elif kind.endswith('back'):
-                    p.goto(root+'/not-found')
+                    p.goto(root+'/food.webp')
                 post(ctx,root,'/login',dict(persona='an'))
                 offline=kind.startswith('offline')
                 if offline:
@@ -49,9 +53,10 @@ def histories(pw,root,watch,out):
                     error=True
                 p.wait_for_timeout(200)
                 hides=[x for x in evidence if x[0]=='hide']
+                print('RAM history events',kind,evidence,failures)
                 assert hides and all(x[-1] for x in hides)
                 record=dict(kind=kind,life=evidence,chromium=b.version,disable_bfcache=False)
-                if offline and error and not p.locator('main').count():
+                if offline and (error or 'net::ERR_INTERNET_DISCONNECTED' in failures) and not p.locator('main').count():
                     record['no_document']=True
                 else:
                     if not offline:
