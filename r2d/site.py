@@ -19,7 +19,7 @@ ENTRY=b"""const takeInvitation=(()=>{
 })()"""
 
 
-def local_site(backend):
+def local_site(backend,extend=None):
     backend.script_hash=base64.b64encode(hashlib.sha256(ENTRY).digest()).decode('ascii')
     def assets(files):
         paper_assets(files)
@@ -31,4 +31,6 @@ def local_site(backend):
         files['/family.js']=(js,(HERE/'family.js').read_bytes())
         css,style=files['/app.css']
         files['/app.css']=(css,style+b'\n'+(HERE/'family.css').read_bytes())
+        if extend:
+            extend(files)
     return fixture_site(backend,assets)

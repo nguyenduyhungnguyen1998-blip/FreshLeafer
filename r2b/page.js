@@ -14,8 +14,15 @@
   rotate(token){csrf=token;channel.postMessage('changed')}
  }):null
  if(family)Object.assign(people,family.people)
+ const pantry=typeof pantryUI==='function'?pantryUI({main,$,esc,send,layout,move,openPage,current:()=>generation,changed}):null
+ function changed(){
+  pantry?.clear();purge();csrf='';user=null
+  layout('changed','Phiên đã thay đổi',btn('retry','Mở lại','primary'))
+  $('#retry').onclick=()=>openPage()
+ }
  let disposePaper
  function stop(){
+  pantry?.stop()
   disposePaper?.();disposePaper=null
   cancelAnimationFrame(scanFrame)
   stream?.getTracks().forEach(t=>t.stop())
@@ -64,6 +71,7 @@
  }
  async function logout(){
   family?.reset()
+  pantry?.clear()
   checkingOut=true
   purge();cover()
   return finishLogout()
@@ -91,6 +99,7 @@
  }
  function back(){
   if(family?.back(page))return
+  if(pantry&&user&&(page==='start'&&history.state?.scan||page==='summary'&&history.state?.fromPantry))return history.back()
   if(page==='review'||page==='camera'||page==='paper')history.back()
   else if(sid)move('/')
  }
@@ -176,6 +185,10 @@
   layout(denied?'camera':'start','Mở giấy thử','<div class="stack">'+lead+btn('upload','Chọn ảnh QR',denied?'primary':'')+
    '<input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp"></div><hr>'+
    '<form id="manual"><label>Hoặc nhập mã trên giấy<input id="serial" required maxlength="40" autocomplete="off" placeholder="D1-…"></label><button>Mở phiếu</button></form>'+(denied?btn('cancel','Quay lại','text'):''))
+  if(pantry&&user&&!denied){
+   $('#manual').insertAdjacentHTML('afterend',btn('back','Về tủ','text'))
+   $('#back').onclick=back
+  }
   $('#manual').onsubmit=e=>{e.preventDefault();lookup('manual',$('#serial').value,generation)}
   if(denied){
    $('.stack').before($('[role=alert]'))
@@ -294,7 +307,7 @@
   try{
    const init=await send('/bootstrap')
    if(g!==generation)return
-   if(csrf!==init.csrf)purge()
+   if(csrf!==init.csrf){pantry?.clear();purge()}
    csrf=init.csrf
    if(sid){
     const status=await send(prefix+sid)
@@ -311,19 +324,32 @@
    const fence=await send('/context',{serial:''},latest.csrf)
    if(g!==generation||route!==location.href)return
    if(!/^[a-f0-9]{64}$/.test(info.epoch)||['actor','house','role','epoch'].some(k=>fence[k]!==info[k])||latest.csrf!==csrf){
-    purge();csrf=''
-    layout('changed','Phiên đã thay đổi',btn('retry','Mở lại','primary'))
-    $('#retry').onclick=()=>openPage()
-    return
+    return changed()
    }
+   if(pantry&&document.hidden)return
+   if(pantry?.accept(info.epoch))purge()
    user=info
    if(family?.member(info))return
-   if(!sid)return start()
+   if(!sid)return pantry&&!history.state?.scan&&!history.state?.camera?pantry.show(info):start()
    if(info.food){
     clearDraft()
     if(typeof paperFlow==='function'){
-     return paperFlow(info,sid,{layout,details,back,btn,esc,send,openPage,note,$,
+     let priority=''
+     if(pantry){
+      const data=await pantry.read({query:sid,status:'all',storage:'all'},info,()=>g===generation&&route===location.href&&!document.hidden)
+      if(!data)return
+      const item=data.items.find(r=>r.first_serial===sid)
+      if(!item||!!item.observation!==!!info.observation)return offline()
+      priority=pantry.detail(item,data.day)
+     }
+     paperFlow(info,sid,{layout,details,back,btn,esc,send,openPage,note,$,
       cleanup(fn){disposePaper=fn},current(){return generation}})
+     if(pantry){
+      $('h1').insertAdjacentHTML('afterend',priority)
+      if($('#read'))$('#read').textContent='Đọc ô màu'
+      if($('#back'))$('#back').textContent='Về tủ'
+     }
+     return
     }
     layout('summary','Giấy đã gắn với món',details(info.food)+backButton())
    }else if(info.role==='viewer'){
@@ -332,7 +358,9 @@
    $('#back').onclick=back
   }catch(e){
    if(g!==generation)return
+   if(pantry&&['403','400'].includes(e.message))return changed()
    if(e.message==='401'){
+    pantry?.clear()
     purge()
     if(family&&await family.anonymous(g))return
     if(g===generation)sid?choose():start()
@@ -340,14 +368,18 @@
    else offline()
   }
  }
- channel.onmessage=()=>{family?.reset();purge();checkingOut=false;cover();if(!document.hidden)openPage()}
+ channel.onmessage=()=>{pantry?.clear();family?.reset();purge();checkingOut=false;cover();if(!document.hidden)openPage()}
  addEventListener('pagehide',()=>{family?.reset();cover()})
  addEventListener('pageshow',()=>openPage())
  addEventListener('popstate',()=>openPage())
  addEventListener('hashchange',()=>openPage())
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cover();else openPage()})
  if(family){
-  addEventListener('blur',()=>{if(user||page==='family')main.classList.add('rechecking')})
+  addEventListener('blur',()=>{
+   if(pantry&&(main.classList.contains('pantry')||page==='summary'||!page)){
+    cover();main.classList.add('rechecking');return
+   }
+   if(user||page==='family')main.classList.add('rechecking')})
   addEventListener('focus',async()=>{
    if(document.hidden||!main.classList.contains('rechecking'))return
    if(!user||['summary','family','start','viewer'].includes(page))return openPage()
