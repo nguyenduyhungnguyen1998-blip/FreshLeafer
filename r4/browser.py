@@ -120,6 +120,30 @@ def boundaries(b,root,sid,secret):
           if(!e.defaultPrevented)throw Error('unbounded paste')
         }""")
         assert not p.input_value('#phrase')
+        traffic=[]
+        def record(req):
+            traffic.append(req.method)
+        p.on('request',record)
+        for n in (239,240,257):
+            p.fill('#phrase','')
+            text='Tôm 300g'.ljust(n) if n<257 else 'Tôm 300g'.ljust(249)+'thịt vịt'
+            p.keyboard.insert_text(text)
+            assert len(p.input_value('#phrase'))==min(n,240)
+            if n>=240:
+                assert 'Câu quá dài' in p.inner_text('#quickStatus')
+                assert not p.locator('#applyQuick').count()
+            p.click('#suggest')
+            if n>=240:
+                assert not p.locator('#applyQuick').count()
+                assert 'Câu quá dài' in p.inner_text('#quickStatus')
+                p.focus('#phrase')
+                p.keyboard.press('Control+End')
+                p.keyboard.press('Backspace')
+                assert len(p.input_value('#phrase'))==239
+                assert not p.inner_text('#quickStatus')
+                p.click('#suggest')
+            assert p.input_value('[data-field=grams]')=='300'
+        p.fill('#phrase','')
         p.keyboard.insert_text('x'*300)
         assert len(p.input_value('#phrase'))==240
         p.fill('#phrase','tôm 300g')
@@ -129,6 +153,9 @@ def boundaries(b,root,sid,secret):
         p.evaluate("stale.click()")
         assert not p.input_value('[name=grams]')
         assert p.input_value('#proof')==secret
+        p.remove_listener('request',record)
+        assert traffic==[]
+        print('PASS native 239/240/257, shorten to 239, paste guard, zero requests')
         p.context.set_offline(True)
         p.wait_for_selector('#expand:disabled')
         assert not p.input_value('#phrase')

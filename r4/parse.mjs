@@ -15,7 +15,7 @@ function grams(m){
  const fraction=n.split(/[.,]/)[1]?.replace(/0+$/,'')||''
  if(fraction.length>Math.log10(scale))return ''
  const g=Math.round((value+(half ? 0.5:0))*scale)
- if(!Number.isSafeInteger(g)||g<1||g>999999||half&&n==='nửa')return ''
+ if(!Number.isSafeInteger(g)||g<1||g>999999||half&&(n==='nửa'||/[.,]/.test(n)))return ''
  return String(g)
 }
 const days={'hôm nay':0,'sáng nay':0,'hôm qua':1,'hôm kia':2}
@@ -25,10 +25,11 @@ function offset(today,n){
  return d.toISOString().slice(0,10)
 }
 export const limit=240
+export const tooLong='Câu quá dài. Chỉ nhập một gói dưới 240 ký tự.'
 export function propose(raw,today){
  const fields={}, hints=[]
  const stop=message=>({fields:{},hints:[message],blocked:true})
- if(typeof raw!=='string'||raw.length>limit)return stop('Gõ gọn trong 240 ký tự cho một gói nhé.')
+ if(typeof raw!=='string'||raw.length>=limit)return stop(tooLong)
  const s=raw.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/gu,' ').trim()
  if(!s)return stop('Nhập vài thông tin về một gói trước nhé.')
  if(/hủy|huỷ|không lưu|bỏ qua/.test(s))return stop('Chưa thay đổi gì. Chọn Hủy để bỏ câu vừa nhập.')
@@ -40,6 +41,10 @@ export function propose(raw,today){
  const names=[...s.matchAll(dish)]
  const many='Mỗi giấy dùng cho một gói. Chọn một gói rồi nhập lại nhé.'
  if(names.length>1||/mỗi thứ|mỗi loại|(?:hai|ba|[2-9]) (?:gói|túi|món)|[;]| và | cùng | cộng | hoặc | \+ /.test(s))return stop(many)
+ // Count dish-like clauses without guessing the name of an unfamiliar food.
+ const clauses=s.split(/(?<!\d),|,(?!\d)|[.!](?!\d)/u).map(c=>c.trim())
+ const foodClauses=clauses.filter(c=>c.search(dish)>=0||/(?:^| )(?:cá|thịt|rau|củ|đậu|trứng|tôm|mực|gà|vịt|bò)(?: |$)/u.test(c))
+ if(foodClauses.length>1)return stop(many)
  const combo=/ với /.test(s)
  if(combo&&!/^(nửa|một|\d+) (cân|ký|kí|kg) với (một|\d+) lạng /.test(s))return stop(many)
  if(/không mua|chưa mua|đừng|không phải/.test(s))return stop('Hãy ghi lại món và thông tin bạn muốn dùng.')
@@ -67,17 +72,30 @@ export function propose(raw,today){
   fields.bought=offset(today,days[dates[0][0]])
  else if(dates.length||/hôm|tháng|ngày|chiều|sáng|tối|\d[/:-]\d/.test(s))hints.push('Chưa rõ ngày mua. Bạn có thể để trống.')
  const shops=[...s.matchAll(/siêu thị|chợ/g)]
- if(!/không (?:ở |mua |mua ở )?(?:siêu thị|chợ)|hay ở/.test(s)){
+ const purchase=clauses.find(c=>
+  !/không|chưa|hay |nhớ|chắc|định|sẽ |mai |ngang|gần |mang |ghé |đi qua|[?]/.test(c)&&
+  /(?:^| )(?:mua (?:ở |tại )?|(?:mua .*|hôm qua|hôm kia|hôm nay) (?:ở|tại) )(?:chợ|siêu thị)(?= |$)/.test(c))
+ if(purchase&&!gift){
   if(shops.length===1)fields.shop=shops[0][0]
-  else if(shops.length===2&&/ủa (siêu thị|chợ) mới đúng/.test(s)){
+  else if(shops.length===2&&/^ủa (siêu thị|chợ) mới đúng$/.test(clauses.at(-1))){
    fields.shop=shops[1][0];hints.push('Kiểm tra lại nơi mua vừa sửa.')
   }
  }
  if(shops.length&&!fields.shop)hints.push('Chưa rõ nơi mua.')
- const storage=s.split(/[,;]| chỉ /u).filter(c=>!/(không|chưa|đừng|hay |nhớ|chắc|định|đã từng|trước đó|đã bỏ|sẽ |[?]|lấy ra|tránh|đừng|khỏi)/.test(c)).join(' ')
- const possible=[[/ngăn mát|để mát/,'cool'],[/ngăn đông|để đông|tủ đông/,'frozen'],[/ngoài tủ|nhiệt độ phòng/,'room']]
-   .filter(([re])=>re.test(storage))
- if(possible.length===1&&!/ hay |không rõ|chưa rõ|không chỉ|không,|chưa,/.test(s))fields.place=possible[0][1]
+ // Require a present placement in its own clause. A source or plan is not a location.
+ const places=new Set()
+ for(const clause of clauses){
+  if(/không chỉ/.test(clause))continue
+  for(const part of clause.split(/(?:^| )chỉ /)){
+   const location=part.replace(/(?:hôm qua|hôm kia|hôm nay) (?:ở|tại) (?:siêu thị|chợ) (?=để )/,'')
+   if(/không|chưa|đừng|hay |nhớ|chắc|định|từng|trước|sẽ |mai|lát |sau|hôm qua|hôm kia|[?]|lấy|từ |khỏi|ra |tránh|đã |chuyển|muốn|mang|đem|nhận|cho |có lẽ|có thể|gửi|dự tính|sắp/.test(location))continue
+   const c=location.replace(dish,' ').replace(amount,' ').replace(/\s+/g,' ').trim()
+   const m=c.match(/^(?:(?:hiện|hiện tại|bây giờ) )?(?:đang )?(?:(?:để|bỏ|cất) (?:vào |ở )?|ở )?(ngăn mát|mát|ngăn đông|đông|tủ đông|ngoài tủ|nhiệt độ phòng)(?: hôm nay)?$/)
+   if(m&&(!/^(mát|đông)$/.test(m[1])||c.includes('để ')))
+    places.add(m[1].includes('mát')?'cool':m[1].includes('đông')?'frozen':'room')
+  }
+ }
+ if(places.size===1)fields.place=[...places][0]
  else if(/đông|mát|tủ|nhiệt độ/.test(s))hints.push('Chọn nơi đang để món nếu biết.')
  return {fields,hints,blocked:false}
 }

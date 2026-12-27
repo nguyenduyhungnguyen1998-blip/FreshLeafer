@@ -1,4 +1,4 @@
-import {limit,propose} from './parse.mjs'
+import {limit,propose,tooLong} from './parse.mjs'
 
 // Sibling of #entry. No named controls, draft, proof, session or transport access.
 export function quickEntry(form,today,labels,places,current){
@@ -48,13 +48,19 @@ export function quickEntry(form,today,labels,places,current){
    e.preventDefault();e.stopImmediatePropagation();cancel()
   }
  }
- input.oninput=()=>{reset();status.textContent=''}
+ // Native maxlength may already have discarded a second dish.
+ function capped(){
+  if(input.value.length<limit)return false
+  reset();status.textContent=tooLong
+  return true
+ }
+ input.oninput=()=>{reset();status.textContent='';capped()}
  // Refuse a truncated paste, which could otherwise hide a second package.
  input.onpaste=e=>{
   const size=input.value.length-input.selectionEnd+input.selectionStart
-  if(size+e.clipboardData.getData('text').length>limit){
+  if(size+e.clipboardData.getData('text').length>=limit){
    e.preventDefault();reset();input.value=''
-   status.textContent='Câu quá dài. Chỉ nhập một gói trong 240 ký tự.'
+   status.textContent=tooLong
   }
  }
  function add(parent,tag,text){
@@ -64,7 +70,7 @@ export function quickEntry(form,today,labels,places,current){
   return el
  }
  $('#suggest').onclick=()=>{
-  if(!active())return
+  if(!active()||capped())return
   reset();status.textContent=''
   const day=today()
   const {fields,hints,blocked}=propose(input.value,day)
@@ -99,7 +105,7 @@ export function quickEntry(form,today,labels,places,current){
   const apply=add(out,'button','Áp dụng vào ô trống')
   apply.type='button';apply.id='applyQuick';apply.className='primary'
   apply.onclick=()=>{
-   if(!active()||!out.contains(apply))return
+   if(!active()||!out.contains(apply)||capped())return
    if(fields.bought&&day!==today()){
     reset();status.textContent='Đã sang ngày mới. Hãy kiểm tra lại ngày mua.';return focus(input)
    }

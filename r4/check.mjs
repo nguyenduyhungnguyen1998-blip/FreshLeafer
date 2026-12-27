@@ -51,3 +51,40 @@ for(const [i,[text,out,hint]] of [...fixtures,...extra].entries()){
 for(const [d,y] of [['2024-03-01','2024-02-29'],['2027-01-01','2026-12-31']])
  assert.equal(propose('mua hôm qua',d).fields.bought,y)
 console.log('PASS',fixtures.length,'specified text cases +',extra.length,'variants + 2 date edges')
+
+const p1=[
+ ['tôm 300g, mai để ngăn đông',{name:'Tôm',grams:'300'}],
+ ['tôm 300g, lấy từ ngăn đông',{name:'Tôm',grams:'300'}],
+ ['mới lấy từ tủ đông',{}],
+ ['thịt bò 500g, không mang ra chợ',{name:'Thịt bò',grams:'500'}],
+ ['đi ngang siêu thị',{}],
+ ['mua tôm hôm qua ở nhà, gần chợ',{name:'Tôm',bought:'2026-12-27'}],
+ ['thịt bò, 1.5 kg rưỡi',{name:'Thịt bò'}],
+ ['cá trắm, tôm 300g',null],
+ ['tôm 300g, thịt vịt',null],
+ ['tôm 300g, rau cải',null],
+ ['tôm 300g, chưa rõ ngày mua, để ngăn mát',{name:'Tôm',grams:'300',place:'cool'}],
+ ['cá hồi, nhận hôm nay ở chợ',{name:'Cá hồi'}],
+ ['được cho tôm ở siêu thị',{name:'Tôm'}],
+ ['ngày mai mua ở chợ',{}],
+ ['đã từng để ngăn đông',{}],
+ ['không để đông, chưa rõ ngăn mát',{}],
+ ['lấy ra khỏi ngăn mát',{}],
+ ['để ngăn đông hay ngăn mát',{}],
+ ['để ngăn đông, để mát',{}],
+ ['hôm qua ở siêu thị',{shop:'siêu thị'}],
+ ['đang để ngăn đông',{place:'frozen'}],
+ ['tôm 300g, mai sẽ để mát',{name:'Tôm',grams:'300'}],
+ ['tôm, 0,5 ký rưỡi',{name:'Tôm'}],
+ ['rau dền, cá trắm',null],
+ ['Tôm 300g'.padEnd(239),{name:'Tôm',grams:'300'}],
+ ['Tôm 300g'.padEnd(240),null],
+ ['Tôm 300g'.padEnd(249)+'thịt vịt',null]
+]
+for(const [i,[phrase,expected]] of p1.entries()){
+ const result=propose(phrase,day)
+ assert.deepEqual(result.fields,expected||{},'P1 '+(i+1))
+ assert.equal(result.blocked,expected===null,'P1 '+(i+1))
+ if(i>=7&&i<=9)assert.match(result.hints[0],/một gói/)
+}
+console.log('PASS P1',p1.length,'including 10 QA cases')
