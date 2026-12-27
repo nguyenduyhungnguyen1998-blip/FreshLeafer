@@ -223,6 +223,8 @@ def server(backend,static=None,host='127.0.0.1',tls=None):
                 except (psycopg.errors.NoDataFound,psycopg.errors.InsufficientPrivilege):
                     return self.reply(401,{'message':AUTH})
                 return self.reply(200,info)
+            if self.path=="/seal" and hasattr(backend,"seal"):
+                return self.reply(200,backend.seal(cookie,data))
             if self.path=='/claim':
                 return self.reply(200,backend.claim(cookie,data))
             raise Invalid()
