@@ -4,7 +4,7 @@ from pathlib import Path
 from r3a.site import local_site as pantry_site
 
 
-def local_site(backend):
+def local_site(backend, *, extend=None):
     def add(files):
         mime,page=files['/page.js']
         files['/page.js']=(mime,b'const temporarySession=true;\n'+page)
@@ -28,4 +28,6 @@ def local_site(backend):
             code=code.replace(old,new)
         files['/pantry.js']=(js,b"import {temporaryView} from '/temporary.js'\n"+code.encode())
         files['/temporary.js']=(js,Path(__file__).with_name('temporary.js').read_bytes())
+        if extend is not None:
+            extend(files)
     return pantry_site(backend,add)
