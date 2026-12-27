@@ -3,8 +3,8 @@ const date=n=>n===null?"—":new Date(base+n*dayms).toISOString().slice(0,10).sp
 const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
 const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-loadPersonal()
-const defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
+if(!window.dopPilot)loadPersonal()
+let defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
 let inPageRoute=''
 const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>inPageRoute||location.hash.slice(1)||defaultShelf
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
@@ -14,15 +14,19 @@ function add(x){
  added=x; foods[6]=[foods[x.kind][0],x.weight,x.end,0];cats[6]=cats[x.kind]
 }
 function valid(x){return x&&Number.isInteger(x.kind)&&x.kind>=0&&x.kind<6&&Number.isInteger(x.weight)&&x.weight>0&&x.weight<=99999&&Number.isInteger(x.start)&&Number.isInteger(x.end)&&x.start<=0&&x.end>=x.start&&x.start>=-3650&&x.end<3650}
+function restoreSample(){
 try{
- const mem=JSON.parse(localStorage.getItem(KEY))
+ const mem=window.dopPilot?.publicOnly?null:JSON.parse(localStorage.getItem(KEY))
  if(mem){
  restoreLabels(mem.labels);
  if(valid(mem.item))add(mem.item)
  foods.forEach((f,i)=>{const rec=mem.log&&mem.log[i];if(rec&&[1,2,3].includes(rec.hue)){readings[i]=rec;f[3]=rec.hue}})
  }
 }catch(e){saveOK=false}
+}
+if(!window.dopPilot)restoreSample()
 function save(){
+ if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return 'Chưa lưu'
  if(personal)return writePackage(index)
  try{if(saveOK)localStorage.setItem(KEY,JSON.stringify({item:added,log:readings,labels}))}catch(e){saveOK=false}
  return saveOK?'Đã lưu trên trình duyệt này':'Chỉ giữ trong phiên này'
@@ -126,8 +130,8 @@ function picture(i){
  const [n,g]=foods[i],k=i===6?added.kind:i
  return `<div class="pack"><div class="picture">${i===0?'<img src="'+photo+'" alt="Gói cá hồi có ô tròn màu cạnh QR">':thumb(k,false).replace('thumb','product')}<label>${short(i)} · ${i===6?'Đã thêm vào tủ trải nghiệm':'Gói trải nghiệm'}</label></div><div class="pair"><div><h1>${esc(n)}</h1>${alias(i)}<p>${g} g · Ngăn ${cold(i)}</p></div><strong>${date(foods[i][2]).slice(0,5)} · HSD</strong></div></div>`
 }
-function schedule(i){
- if(personal)return storageCard(i)
+function schedule(i,view){
+ if(personal)return storageCard(i,view)
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><small class="sampleDate">Ngày trải nghiệm: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
@@ -152,22 +156,73 @@ function result(k,source){
  }
  selected=k;mode='result';via=source;paint()
 }
-function actionArea(i){
- if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i)
+function actionArea(i,view){
+ if(personal&&mode!=='manual'&&mode!=='unclear')return readingCard(i,view)
  const previous=foods[i][3],last=readings[i],cap=t=>'<div class="cap">'+t+'</div>'
  if(mode==='manual')return cap(personal?'Phiếu của tôi':'Phiếu trải nghiệm')+`<h2>Chọn màu giống giấy thử</h2><p class="muted">Chọn màu gần nhất với ô đổi màu trên giấy thử.</p>${personal?colorLimit():'<p class="shortnote">Chọn màu trong bài thực hành.</p>'}<div class="swatches">${[1,2,3].map(k=>btn('pick'+k,'<i style="background:'+tones[k]+'"></i>'+names[k],'sw')).join('')}</div><div class="choice" aria-live="polite">Nếu khó phân biệt, hãy chọn “Không rõ màu”.</div>`+btn('unclear','Không rõ màu','outline')+btn('start','Quay lại','textbtn')
  if(mode==='unclear')return cap('Chưa ghi nhận')+'<h2>Thử chọn lại màu</h2><p class="muted">Hãy xem lại dưới ánh sáng tự nhiên, tránh chỗ bị lóa. Nếu vẫn chưa rõ, bạn có thể bỏ qua.</p>'+btn('manual','Chọn lại màu')+btn('start','Bỏ qua lần này','textbtn')
- if(showingResult())return resultPanel(i,mode==='result'?{hue:selected,source:via}:last,mode!=='result')
+ if(showingResult())return resultPanel(i,last,mode!=='result',view)
  return cap(previous?'Lần gần nhất · '+names[previous]:'Phiếu trải nghiệm')+'<h2>'+(previous?'Xem lại màu giấy thử':'Xem màu giấy thử')+'</h2>'+
  (i===0?'<p class="muted">Hãy thử đọc màu trên ảnh bên dưới.</p><div class="hintpic"><div class="crop"><img src="'+photo+'" alt=""></div><span><b>Tìm ô tròn cạnh mã QR</b><br>Không cần mở camera.</span></div>'+btn('scan',scan+'Tập đọc ô màu')+btn('manual','Tự chọn màu','outline'):'<p class="muted">So sánh ô đổi màu trên giấy thử với bảng màu bên dưới. Bạn có thể bỏ qua nếu chưa rõ.</p>'+btn('manual','Tự chọn màu'))+
  (previous?'<div class="later"><span>'+dot(tones[previous])+names[previous]+'</span><span>'+sampleSource(i)+'</span></div>':'')
 }
+// Take one civil date and color snapshot for both halves of the receipt.
+function paperDecision(i,live=mode==='result'){
+ const context=personal?'personal':'sample'
+ const p=personal?packages[i]:{exp:foods[i][2]===null?null:iso(base+foods[i][2]*dayms)}
+ const saved=personal?p.result:readings[i]
+ const reading=live?(personal?{hex:measurement||tones[selected],manual:!measurement}:{hue:selected,source:via}):saved
+ const observed=reading?colorView(context,reading,live,!!activePhoto?.selection):null
+ return decisionView(p,{day:iso(base),context,observed})
+}
+// Rebase only date-dependent DOM. Keep the live form, image, comparison,
+// drawer and controls in place, including when a sleeping tab resumes.
+function refreshDay(updateReceipt=true){
+ if(!personal)return
+ const today=dayNow()
+ if(base===today)return
+ const focus=document.activeElement,act=focus.closest('.hist')?null:focus.dataset?.act
+ const bar=focus.closest('.hist')&&base+Number(focus.dataset.act.slice(1))*dayms
+ const drawer=$('.detail16'),y=scrollY,top=drawer?.scrollTop
+ base=today
+ packages.forEach((p,j)=>{foods[j][2]=decisionView(p,{day:iso(base)}).expiry})
+ if($('#buy'))$('#buy').max=iso(base)
+ refreshShelfDay()
+ if(updateReceipt&&index>=0&&$('.storage')){
+  const view=paperDecision(index)
+  const active=$('.active16')
+  const focusedLink=focus.closest('.storage,.qualityEstimate')&&focus.href
+  $('.storage').outerHTML=storageCard(index,view)
+  if($('.qualityEstimate'))$('.qualityEstimate').outerHTML=remainingCard(view)
+  active.parentElement.querySelector('.safety')?.remove()
+  active.insertAdjacentHTML('beforebegin',safety(view.expiry))
+  if(focusedLink)all('.storage a,.qualityEstimate a').find(a=>a.href===focusedLink)?.focus({preventScroll:true})
+ }
+ if(bar)($('.hist [data-act="d'+(bar-base)/dayms+'"]')||$('#inventoryTitle')).focus({preventScroll:true})
+ if(!focus.isConnected&&act)($('[data-act="'+act+'"]')||$('#inventoryTitle'))?.focus({preventScroll:true})
+ if(drawer)drawer.scrollTop=top
+ window.scrollTo(0,y)
+}
+let midnightTimer
+function syncDay(){
+ if(window.dopPilot?.paused)return
+ clearTimeout(midnightTimer)
+ const now=Date.now()
+ const next=Date.parse(vnDay(now)+'T00:00:00+07:00')+dayms
+ midnightTimer=setTimeout(syncDay,next-now)
+ refreshDay()
+}
+window.addEventListener('pageshow',syncDay)
+window.addEventListener('focus',syncDay)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDay()})
 function paint(){
  endMotion()
  const pane=panel.firstChild?$('.detail16'):main
  const i=index
+ refreshDay(false)
+ const view=paperDecision(i)
  const compact=personal&&mode==='result'&&!measurement
- pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Ngày trải nghiệm: 23/12')+'</span>':btn('examples','Mã thực hành ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i)}</article>${schedule(i)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
+ pane.innerHTML=`<div class="wrap ${showingResult()?'measured':''}${compact?' handPick':''}"><div class="breadcrumb">${panel.firstChild?btn('back',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back'):btn(personal?'shelf':'demoShelf',backIcon+(personal?'Tủ của tôi':'Tủ trải nghiệm'),'back')}${personal||panel.firstChild?'<span>'+(personal?short(index):'Ngày trải nghiệm: 23/12')+'</span>':btn('examples','Mã thực hành ›','sampleMenu')}${panel.firstChild?btn('help','Hướng dẫn','drawerGuide'):''}</div><div class="flow">${picture(i)}<div class="right16">${foods[i][2]!==null&&foods[i][2]<=0?safety(foods[i][2]):''}<article class="surface active16">${actionArea(i,view)}</article>${schedule(i,view)}${foods[i][2]===null||foods[i][2]>0?safety(foods[i][2]):''}</div></div></div>`
  if(panel.firstChild) $('.detail16').classList.toggle('reading',showingResult())
  if(pane===main&&$('.measured')){
   const left=document.createElement('div')
@@ -213,6 +268,7 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ if(window.dopPilot?.defer(state()))return
  editing=false;exitTo=null
  quick=false
  activePhoto=null;measurement=null
@@ -222,6 +278,7 @@ function render(){
  guideHistoryURL=history.state?.guide?location.href:''
  panel.innerHTML='';document.body.style.overflow='';main.removeAttribute('aria-hidden')
  mode='start';selected=0;index=-1
+ if(window.dopPilot?.intercept(route))return
  if(customerRoute(route,was))return
  const direct=route.match(/^FL-0([1-7])$/),drawer=route.match(/^tu-([1-7])$/)
  if(route==='tu'){dash();window.scrollTo(0,was.startsWith('tu-')?position:0);if(was.startsWith('tu-')){const b=$('[data-act="p'+(+was.slice(-1)-1)+'"]');if(b)b.focus({preventScroll:true})}return}
@@ -242,15 +299,20 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]')
  if(!b||overlay.firstChild&&!overlay.contains(b)||panel.firstChild&&main.contains(b)||e.detail>1)return
  const a=b.dataset.act
+ if(window.dopPilot?.paused)return
+ if(window.dopPilot?.publicOnly&&['record','activate','applyMeta','resetdemo','liveQR','livePhoto','metadata','askreset'].includes(a))return
  if(personal&&['bind','seal','applyMeta','deleteOne'].includes(a))return saveFromTab(a,b)
  if(personal&&a==='discardLocal'){
+  if(window.dopPilot?.issue&&!confirm('Bỏ phần đang làm và trở về tủ?'))return
+  window.dopPilot?.discardTemporary(tag)
   if($('#paper')||$('.confirm52'))removeDraft(tag)
   editing=false;pending=null;resetShelf();go('my');return
  }
  if(a==='retrySerial'||a==='retryQR'){
   addOrigin='tu';go('home')
-  if(a==='retryQR')cameraAction('liveQR')
-  else $('#serial').focus()
+  const again=()=>{if($('#serial')){if(a==='retryQR')cameraAction('liveQR');else $('#serial').focus()}}
+  if(window.dopPilot)window.dopPilot.navigation.then(again)
+  else again()
   return
  }
  if(a==='hint')return toggleHint(b)
@@ -303,6 +365,7 @@ document.addEventListener('click',e=>{
  else if(state()==='tu')action(a)
 })
 document.addEventListener('keydown',e=>{
+ if(window.dopPilot?.paused)return
  const m=overlay.firstChild||$('.detail16');if(!m)return
  if(e.key==='Escape'){e.preventDefault()
   const hint=$('.assist[aria-expanded=true]')

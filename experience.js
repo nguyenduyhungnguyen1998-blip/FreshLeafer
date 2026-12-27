@@ -3,10 +3,13 @@ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const preferenceKey='freshleaf-preferences-v5'
 const prefs={buzz:true,level:'auto'}
 let labels={},slow=false,stopFlight=null
+function restorePreferences(){
 try{
- const v=JSON.parse(localStorage.getItem(preferenceKey))
+ const v=window.dopPilot?.publicOnly?null:JSON.parse(localStorage.getItem(preferenceKey))
  if(v && ['auto','lite','full'].includes(v.level)){prefs.level=v.level;prefs.buzz=!!v.buzz}
 }catch{}
+}
+if(!window.dopPilot)restorePreferences()
 function lightMode(){return systemMotion.matches||prefs.level==='lite'||(prefs.level==='auto'&&slow)}
 function applyMotion(){
  document.documentElement.classList.toggle('lite',lightMode())
@@ -128,6 +131,7 @@ function help(opener,settings=false){
  updateMotionNote()
  $('#motion').onchange=$('#buzz').onchange=()=>{
   prefs.level=$('#motion').value;prefs.buzz=$('#buzz').checked;applyMotion()
+  if(window.dopPilot?.publicOnly||window.dopPilot?.paused)return
   try{localStorage.setItem(preferenceKey,JSON.stringify(prefs))}catch{$('#motionNote').textContent+=' Chỉ giữ đến khi đóng hoặc tải lại trang.'}
  }
 }
