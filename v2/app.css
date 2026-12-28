@@ -476,3 +476,15 @@ body:has(.pantry #find) li [data-open]{font-size:14px;padding:8px;min-width:48px
 
 textarea{width:100%;max-width:100%;font:inherit;border:1px solid #aabfb5;border-radius:12px;padding:10px;margin-top:5px;color:#134d37;background:#fffefb}
 body:has(.pantry #find) .bar .demoNav button{min-height:48px}
+
+/* Public V2 navigation: independent of the sandbox small-container overrides. */
+body{min-height:100vh}
+main .bar{min-height:48px;gap:6px}
+main .bar .demoNav{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;min-width:0}
+body main .bar .demoNav button.text{width:auto!important;min-width:48px;min-height:48px;flex:0 1 auto!important;white-space:normal;overflow-wrap:normal;margin:0!important;padding-inline:6px;font-size:14px}
+@media(max-width:719px){
+ main .bar>span{display:none}
+ main .bar .demoNav{width:100%;flex:1 1 100%;justify-content:space-between;gap:3px}
+ body main .bar .demoNav button.text{width:auto!important;flex:1 1 0!important;min-width:0;padding-inline:2px}
+}
+@media(max-width:359px){main .bar .demoNav .text{font-size:14px}}

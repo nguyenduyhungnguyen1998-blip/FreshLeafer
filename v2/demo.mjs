@@ -13,10 +13,10 @@ const code=n=>'MẪU-'+String(n).padStart(2,'0');
 const thumb=(r,cls='sampleThumb')=>r.photo?'<img class="'+cls+'" src="../assets/'+r.photo+'" alt="Ảnh minh họa '+esc(r.name)+'">':'';
 function seed(){return [
  {id:code(1),name:'Tôm sú',alias:'Túi nấu canh',grams:300,place:'cool',expiry:day(0),attention:true,photo:'dish-shrimp.webp'},
- {id:code(2),name:'Tôm sú',alias:'Túi để dành',grams:500,place:'frozen',expiry:day(6),photo:'dish-shrimp.webp',saved:{hex:'#9861B1',source:'manual',time:'Mốc minh họa'}},
+ {id:code(2),name:'Tôm sú',alias:'Túi để dành',grams:500,place:'frozen',expiry:day(6),photo:'dish-shrimp.webp',saved:{hex:'#9861B1',source:'manual',seeded:true,time:'Mốc minh họa'}},
  {id:code(3),name:'Thịt ba chỉ',alias:'Bữa tối',grams:400,place:'cool',expiry:day(1),attention:true,photo:'dish-pork.webp'},
  {id:code(4),name:'Ức gà',alias:'Túi nhỏ',grams:350,place:'',expiry:'',photo:'dish-chicken.webp'},
- {id:code(5),name:'Cá hồi',alias:'Phần hai người',grams:500,place:'frozen',expiry:day(7),photo:'dish-salmon.webp',saved:{hex:'#D66A86',source:'manual',time:'Mốc minh họa'}}
+ {id:code(5),name:'Cá hồi',alias:'Phần hai người',grams:500,place:'frozen',expiry:day(7),photo:'dish-salmon.webp',saved:{hex:'#D66A86',source:'manual',seeded:true,time:'Mốc minh họa'}}
 ]}
 let rows=seed(),entryDraft={},selected='',query='',group='all',storage='all',turn=0,media=null,photo=null,candidate=null,route='home';
 const safety='Màu không cho biết độ tươi, hạn dùng hay độ an toàn.';
@@ -34,7 +34,7 @@ function layout(title,body,{pantryMode=false,identity='',focus=true,klass=''}={}
  if(focus){$('h1').focus({preventScroll:true});scrollTo(0,0)}
 }
 function home(){
- clean();route='home';layout('Mở một phiếu thử','<p>Khám phá DOPFRESH 2.0 với các gói minh họa. Thao tác trong tab này, tải lại sẽ trở về mẫu ban đầu.</p><div class="stack">'+btn('example','Mở phiếu mẫu','primary')+btn('seePantry','Xem tủ trải nghiệm')+'<form id="manual"><label for="sampleCode">Nhập mã mẫu<input id="sampleCode" maxlength="20" placeholder="MẪU-01" autocomplete="off"></label><button type="submit">Mở mã mẫu</button></form><a class="link" href="../#home">Mở giấy thử của bạn (bản 1.0)</a></div><p class="demoTag">Mã MẪU-01 đến MẪU-06 chỉ dùng trong bản trải nghiệm, không phải mã giấy thật.</p>',{klass:'demoHome'});
+ clean();route='home';layout('Mở một phiếu thử','<p>Khám phá DOPFRESH 2.0 với các gói minh họa. Thao tác trong tab này, tải lại sẽ trở về mẫu ban đầu.</p><div class="stack">'+btn('example','Mở phiếu mẫu','primary')+btn('seePantry','Xem tủ trải nghiệm')+'<a class="link" href="../#home">Mở giấy thử của bạn (bản 1.0)</a><form id="manual"><label for="sampleCode">Nhập mã mẫu<input id="sampleCode" maxlength="20" placeholder="MẪU-01" autocomplete="off"></label><button type="submit">Mở mã mẫu</button></form></div><p class="demoTag">Mã MẪU-01 đến MẪU-06 chỉ dùng trong bản trải nghiệm, không phải mã giấy thật.</p>',{klass:'demoHome'});
  on('example',()=>go('mau-01'));on('seePantry',()=>go('tu'));$('#manual').onsubmit=e=>{e.preventDefault();let v=$('#sampleCode').value.trim().toUpperCase();if(!/^MẪU-0[1-6]$/.test(v))return alert('Chọn một mã mẫu MẪU-01 đến MẪU-06. Giấy thật mở ở bản 1.0.');go('mau-'+v.slice(-2))};
 }
 function help(){clean();route='help';layout('Ba bước trải nghiệm','<ol><li>Mở phiếu mẫu hoặc tìm đúng gói trong tủ.</li><li>Đối chiếu mã, tên và vị trí của gói.</li><li>Đọc ô đổi màu từ ảnh hoặc tự chọn, xem lại rồi chốt màu mô phỏng.</li></ol><p>'+safety+' HSD là thông tin trên bao bì, không suy ra từ màu.</p><p>Với giấy thật đã in, dùng đường dẫn 1.0. Bản này không tạo tài khoản hay lưu thông tin lâu dài.</p>'+btn('start','Bắt đầu bằng phiếu mẫu','primary')+btn('resetDemo','Đặt lại tủ trải nghiệm','text')+'<a class="link" href="../#home">Mở giấy thử của bạn</a>');on('start',()=>go('mau-01'));on('resetDemo',()=>{rows=seed();entryDraft={};query='';group='all';storage='all';go('tu')})}
@@ -42,7 +42,8 @@ const groups={label:'Xem hạn',storage:'Xem chỗ cất',unread:'Chưa đọc',
 const matches=(r,g)=>g==='all'||g==='label'&&r.attention||g==='storage'&&!r.place||g==='unread'&&!r.saved||g==='saved'&&!!r.saved;
 const colour=s=>s.source==='manual'?names[tones.indexOf(s.hex.toLowerCase())]:hueFamily(s.hex);
 const sourceLabel=s=>s==='manual'?'Bạn tự chọn':s==='sample'?'Từ ảnh minh họa':'Từ ảnh bạn chọn';
-const colourText=s=>esc(colour(s))+' · '+sourceLabel(s.source);
+const recordSource=s=>s.seeded?'Chọn tay · Dữ liệu mẫu':sourceLabel(s.source);
+const colourText=s=>esc(colour(s))+' · '+recordSource(s);
 function listCard(r){return '<li>'+thumb(r)+'<div><h2>'+esc(r.name)+(r.grams?' · '+esc(r.grams)+' g':'')+'</h2>'+(r.alias?'<b>'+esc(r.alias)+'</b>':'')+'<code>'+esc(r.id)+'</code><p>'+esc(places[r.place]||'Chưa ghi')+'</p><p class="labelDay">HSD bao bì · '+esc(r.expiry||'Chưa ghi')+'</p>'+(r.saved?'<p class="pantryTone"><i style="background:'+r.saved.hex+'"></i>'+colourText(r.saved)+'<br>'+esc(r.saved.time)+'</p>':'<span class="unread">Chưa đọc màu</span>')+'</div><button type="button" data-open="'+r.id+'" aria-label="Mở phiếu '+esc(r.name)+' '+r.id+'">Mở phiếu</button></li>'}
 function pantry(){
  clean();route='pantry';layout('Tủ trải nghiệm',btn('newPaper',rows.some(r=>r.id===code(6))?'Mở MẪU-06':'Gắn giấy mẫu','primary')+'<form id="find" autocomplete="off"><label><input type="search" id="query" aria-label="Tìm theo tên, biệt danh hoặc mã mẫu" placeholder="Tên, biệt danh, mã"></label><div class="filters"><label><select aria-label="Nơi cất" id="storage"><option value="all">Mọi nơi cất</option><option value="cool">Ngăn mát</option><option value="frozen">Ngăn đông</option><option value="room">Ngoài tủ</option><option value="other">Nơi khác</option><option value="missing">Chưa ghi</option></select></label><button type="button" id="reset" class="text" hidden>Bỏ lọc</button></div></form><div id="matches"><p role="status" id="result"></p><div id="rows"></div></div>',{pantryMode:true});
@@ -61,7 +62,7 @@ function pantry(){
 function detail(){
  clean();route='detail';const r=row();if(!r)return activate();
  const data='<div class="bag">'+thumb(r,'samplePhoto')+'<b>'+esc(r.alias||'Gói mẫu')+(r.grams?' · '+esc(r.grams)+' g':'')+'</b><p>HSD trên bao bì · '+esc(r.expiry||'Chưa ghi')+'</p></div><section class="priority">Bạn ghi: '+esc(places[r.place]||'Chưa ghi')+'<br>Đối chiếu mã trên giấy với mã trên phiếu.</section>';
- const state=r.saved?'<p class="state">Đã ghi màu trong bản trải nghiệm</p><div class="reading"><i style="background:'+r.saved.hex+'"></i><div><strong>'+esc(colour(r.saved))+'</strong><br>'+esc(sourceLabel(r.saved.source))+'</div></div><p id="savedTime">'+esc(r.saved.time)+'</p><p>'+safety+'</p>':'<p class="state">Chưa đọc màu</p>'+btn('read','Đọc ô đổi màu','primary');
+ const state=r.saved?'<p class="state">Đã ghi màu trong bản trải nghiệm</p><div class="reading"><i style="background:'+r.saved.hex+'"></i><div><strong>'+esc(colour(r.saved))+'</strong><br>'+esc(recordSource(r.saved))+'</div></div><p id="savedTime">'+esc(r.saved.time)+'</p><p>'+safety+'</p>':'<p class="state">Chưa đọc màu</p>'+btn('read','Đọc ô đổi màu','primary');
  layout(r.name,data+state+btn('back','Về tủ','text'),{identity:r.id});on('read',choose);on('back',()=>go('tu'));
 }
 function activate(){
