@@ -193,7 +193,7 @@ async function run(){
   // A disposable personal code. Feed the actual WebP through the file input, not the sample picker.
   const id='FL-DA110001',receipt=url.replace('#tu','#'+id)
   await viewport(390,844);await open(receipt)
-  assert(await evaluate("document.title.includes('DOPFRESH')&&$('header svg').getAttribute('aria-label')==='DOPFRESH'&&$('.paperEntry').textContent.includes('Kích hoạt giấy thử')"))
+  assert(await evaluate("document.title.includes('DropFresh')&&$('header svg').getAttribute('aria-label')==='DropFresh'&&$('.paperEntry').textContent.includes('Kích hoạt giấy thử')"))
   await evaluate("$('#foodGroup').value='seafood';$('#foodGroup').onchange();$('#which').value=5;$('#which').onchange();$('#condition').value=0;$('#buy').value=iso(base-dayms);$('#expire').value=iso(base+dayms);$('#paper').requestSubmit()")
   assert.equal(await evaluate("$('[data-act=bind]').innerText"),'Kích hoạt giấy thử')
   await tap('bind');await open(receipt)
