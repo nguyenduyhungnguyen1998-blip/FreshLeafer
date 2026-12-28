@@ -355,6 +355,15 @@ try{
     assert(await ev("$('.quickApply').disabled&&$('#quickStatus').textContent.includes('Tôm')"));
     await typeQuick('500g');await quickPointer('.quickReview');assert(await ev("$('.quickApply').disabled"));
     await closeQuick();assert.equal(await quickSnapshot(),manualBefore,'manual fields and conflicting name preserved');
+    // An explicit purchase name must not acquire a contradictory inferred
+    // category when the shopper deliberately left the category unknown.
+    await ev("$('#placeKind').value='unknown';$('#placeKind').dispatchEvent(new Event('change',{bubbles:true}))");
+    const namedPurchase=await quickSnapshot();
+    assert(await ev("$('#place').value==='Chợ A'&&$('#placeKind').value==='unknown'"));
+    await openQuick();await typeQuick('mua ở siêu thị');await quickPointer('.quickReview');
+    assert(await ev("$('.quickApply').disabled&&$('.quickNotes').textContent.includes('Giữ nguyên nơi mua đã nhập.')&&$('#place').value==='Chợ A'&&$('#placeKind').value==='unknown'"));
+    await closeQuick();assert.equal(await quickSnapshot(),namedPurchase,'manual purchase name and unknown category preserved');
+    await ev("$('#placeKind').value='market';$('#placeKind').dispatchEvent(new Event('change',{bubbles:true}))");
     await ev("$('#grams').value='';$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");
     await openQuick();await typeQuick('500g');await quickPointer('.quickReview');
     await ev("$('#grams').value='351'");await quickPointer('.quickApply');

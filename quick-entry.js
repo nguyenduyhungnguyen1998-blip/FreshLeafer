@@ -33,8 +33,8 @@ function quickEntryPlan(result,s,today){
   else add('buy',f.bought,'Ngày mua',dayText(f.bought))
  }
  if(f.shop&&Object.prototype.hasOwnProperty.call(quickShopValues,f.shop)){
-  if(s.placeKind==='unknown')add('placeKind',quickShopValues[f.shop],'Nơi mua',f.shop==='chợ'?'Chợ':'Siêu thị')
-  else filled('placeKind','nơi mua')
+  if(s.placeKind==='unknown'&&!s.place.trim())add('placeKind',quickShopValues[f.shop],'Nơi mua',f.shop==='chợ'?'Chợ':'Siêu thị')
+  else notes.push('Giữ nguyên nơi mua đã nhập.')
  }
  if(f.place&&Object.prototype.hasOwnProperty.call(quickPlaceLabels,f.place))notes.push('Bạn nhắc đến '+quickPlaceLabels[f.place].toLocaleLowerCase('vi')+'. Chọn điều kiện bảo quản ở phần bên dưới.')
  return {entries,notes,blocked:false}

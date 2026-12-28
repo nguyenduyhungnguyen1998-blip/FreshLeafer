@@ -124,6 +124,12 @@ assert.deepEqual(selected('mua hôm qua',{...blank,badInput:{expire:true}}).fiel
 assert.deepEqual(selected('300g',{...blank,badInput:{grams:true}}).fields,{})
 assert.deepEqual(selected('300g',{...blank,grams:'350'}).fields,{})
 assert.deepEqual(selected('mua ở chợ',{...blank,placeKind:'supermarket'}).fields,{})
+const namedPurchase={...blank,place:'Chợ Bến Thành'}
+assert.deepEqual(selected('mua ở siêu thị',namedPurchase).fields,{})
+assert(selected('mua ở siêu thị',namedPurchase).notes.includes('Giữ nguyên nơi mua đã nhập.'))
+assert.deepEqual(selected('300g',namedPurchase).fields,{grams:'300'})
+assert(!selected('300g',namedPurchase).notes.includes('Giữ nguyên nơi mua đã nhập.'))
+assert.deepEqual(selected('mua ở siêu thị',{...blank,place:'  '}).fields,{placeKind:'supermarket'})
 const manual={...blank,description:'Thịt bò',grams:'350',buy:'2026-12-26',placeKind:'supermarket',place:'Tên cửa hàng',condition:'1'}
 assert.deepEqual(selected('thịt bò 500g, mua hôm qua ở chợ',manual).fields,{})
 assert.equal(selected('tôm 300g',manual).blocked,true)
