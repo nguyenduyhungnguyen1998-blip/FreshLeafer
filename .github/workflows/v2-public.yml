@@ -1,0 +1,28 @@
+name: DOPFRESH public V2
+on:
+  pull_request:
+    branches: [deploy]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  public-v2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: |
+          set -euo pipefail
+          node --check v2/demo.mjs
+          node --check v2/reader.mjs
+          node --check v2/parse.mjs
+          node --check tests/v2-public.mjs
+          echo 'e24ff5591180bc4e6526676b7832ed68dfd7f56b68d6d9bb5493c5928f057e25  v2/reader.mjs' | sha256sum -c -
+          echo '41fcc0a32d8bb9b84734889503afe3f71eb85eab10994e5f8c37fa0f140bfd85  v2/parse.mjs' | sha256sum -c -
+          node tests/v2-public.mjs
