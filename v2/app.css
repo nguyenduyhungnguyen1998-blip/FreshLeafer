@@ -284,6 +284,7 @@ article{display:grid;gap:12px;align-content:start}
  .stats button{font-size:14px}
  .stats{margin:0}
  .countLine{order:1}
+ .countLine strong{flex-basis:100%}
  #charts{order:2}
  .records,#empty{order:3}
  .item{flex-wrap:wrap}

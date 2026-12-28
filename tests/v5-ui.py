@@ -20,10 +20,21 @@ def run(browser, url):
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("request", lambda r: errors.append(r.method) if r.method != "GET" or
              r.resource_type in ("fetch", "xhr") or not r.url.startswith(url) else None)
-        p.clock.install(time=datetime(2026, 12, 31, 16, 59, 30, tzinfo=timezone.utc))
+        p.clock.install(time=datetime(2026, 12, 31, 16, 58, 0, tzinfo=timezone.utc))
         p.goto(url + "v2/")
         p.click("#shelf")
         p.evaluate("document.fonts.ready")
+        for zoom in (2, 1):
+            p.evaluate("(z) => document.documentElement.style.zoom=z", zoom)
+            top = "document.querySelector('#rows').getBoundingClientRect().top+scrollY"
+            start = p.evaluate(top)
+            for group in ("label", "storage", "unread", "saved"):
+                selector = f"[data-group={group}]"
+                p.click(selector)
+                assert abs(p.evaluate(top)-start) < 1, (width, zoom, group)
+                assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                p.click(selector)
+        p.evaluate("scrollTo(0,0)")
         toggle = p.locator("#chartToggle")
         if width < 700:
             assert not p.is_visible("#charts")
@@ -43,7 +54,7 @@ def run(browser, url):
         p.click("[data-group=saved]")
         p.fill("#query", "MẪU-02")
         assert p.locator("[data-open]").count() == 1
-        p.clock.fast_forward(31000)
+        p.clock.fast_forward(121000)
         assert "01/01/2027" in p.inner_text("#charts")
         assert p.locator(".bars b").all_text_contents() == list("1000011")
         assert "1 đã qua hạn" in p.inner_text(".balance")
