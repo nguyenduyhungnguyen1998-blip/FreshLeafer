@@ -117,6 +117,108 @@ try{
   console.log('ROI synthetic two-region/keyboard/invalid/reduced-motion/reset PASS',w,a,b,invalid);
  }
  await command('Emulation.setEmulatedMedia',{media:'screen',features:[]});
+ // Exercise the same code in the public V2 workflow. Keep the original gates above.
+ const hostTZ=process.env.TZ;
+ try{await import('./v5-summary.mjs')}finally{
+  if(hostTZ===undefined)delete process.env.TZ;else process.env.TZ=hostTZ;
+ }
+ const clock=await command('Page.addScriptToEvaluateOnNewDocument',{source:`
+  if(location.pathname.endsWith('/FreshLeafer/v2/')){
+   window.fixtureNow=Date.UTC(2026,11,31,16,59,59,800);
+   window.Date=class extends Date{
+    constructor(...args){super(...(args.length?args:[window.fixtureNow]))}
+    static now(){return window.fixtureNow}
+   };
+  }`});
+ try{
+  const count=()=>ev("Number(document.querySelector('[data-group=label] b').textContent)");
+  const bars=()=>ev("[...document.querySelectorAll('.bars b')].map(b=>Number(b.textContent))");
+  const openSix=async iso=>{
+   await open('#mau-06');
+   await ev(`(()=>{const f=document.querySelector('#entry');f.elements.name.value='Túi thử';f.elements.place.value='room';f.elements.expiry.value=${JSON.stringify(iso)};f.requestSubmit()})()`);
+   await click('#commit');await click('#back');
+  };
+  for(const [w,h] of [[320,568],[390,844],[768,1024],[1024,768],[1366,936]]){
+   await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
+   await open('#tu');
+   assert.equal(await count(),2);
+   assert.deepEqual(await bars(),[1,1,0,0,0,0,1]);
+   for(const z of [2,1]){
+    await ev(`document.documentElement.style.zoom=${z};document.fonts.ready.then(()=>true)`);
+    assert(await ev(`(()=>{
+     const visible=e=>e.getBoundingClientRect().width>2&&e.getBoundingClientRect().height>2;
+     const seed=document.querySelectorAll('.sampleCard')[1];
+     const chip=seed.querySelector('.hue'),height=chip.getBoundingClientRect().height/${z};
+     return visible(document.querySelector('header>span'))&&document.querySelector('header').innerText.includes('Trải nghiệm')
+      &&[...document.querySelectorAll('.countLine small,#result')].some(e=>visible(e)&&e.textContent.includes('Nhóm có thể trùng'))
+      &&height>=22&&height<=26&&chip.innerText==='Tím'&&visible(seed.querySelector('.origin'))
+      &&seed.innerText.includes('Mốc minh họa')&&seed.innerText.includes('06/01/2027')
+      &&document.querySelector('#rows').innerText.includes('Chưa ghi nơi cất')
+      &&document.documentElement.scrollWidth<=innerWidth;
+    })()`),JSON.stringify({w,z}));
+    const top=()=>ev("document.querySelector('#rows').getBoundingClientRect().top+scrollY");
+    const y=await top();
+    for(const k of ['label','storage','unread','saved']){
+     const selector='[data-group='+k+']';
+     await click(selector);assert(Math.abs(await top()-y)<1,JSON.stringify({w,z,k}));await click(selector);
+    }
+   }
+   if(w<700){
+    assert(await ev("!document.querySelector('#charts').offsetWidth"));
+    await ev("document.querySelector('#chartToggle').focus()");
+    for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13});
+    assert(await ev("document.querySelector('#chartToggle').ariaExpanded==='true'&&document.querySelector('#charts').offsetWidth>0"));
+   }
+   await openSix('2027-01-02');
+   assert.equal(await count(),2);
+   await click('[data-group=label]');
+   const beforeY=await ev(`(()=>{
+    const q=document.querySelector('#query'),s=document.querySelector('#storage');
+    s.value='room';q.value='MẪU-06';q.dispatchEvent(new Event('input'));q.focus();scrollTo(0,24);return scrollY;
+   })()`);
+   assert(await ev("!document.querySelector('#empty').hidden"));
+   await ev("window.fixtureNow+=1000");
+   await until(()=>ev("document.querySelector('#charts').textContent.includes('01/01/2027')&&document.querySelector('.due')?.textContent==='Hạn ngày mai'"),'VN day change');
+   assert.equal(await count(),3);
+   assert.deepEqual(await bars(),[1,1,0,0,0,1,1]);
+   assert.equal(await ev('scrollY'),beforeY);
+   assert(await ev(`document.activeElement.id==='query'&&document.activeElement.value==='MẪU-06'
+    &&document.querySelector('#storage').value==='room'&&document.querySelector('[data-group=label]').ariaPressed==='true'
+    &&document.querySelectorAll('[data-open]').length===1&&document.querySelector('.donut b').textContent==='6'`));
+   await click('#reset');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),6);
+   await click('#help');await click('#resetDemo');assert.equal(await count(),2);
+   assert.equal(await ev("document.querySelector('.donut b').textContent"),'5');
+   console.log('V5 visible provenance, year, scope, filter stability, midnight, reset PASS',w);
+  }
+  for(const [iso,n,note] of [['2026-12-30',3,'Đã qua hạn'],['2026-12-31',3,'Hạn hôm nay'],['2027-01-01',3,'Hạn ngày mai'],['',2,''],['2027-01-07',2,'']]){
+   await openSix(iso);assert.equal(await count(),n);
+   assert.equal(await ev("document.querySelector('.sampleCard:last-child .due')?.textContent||''"),note);
+   await click('[data-group=label]');
+   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),n);
+   assert.equal(await ev("!!document.querySelector('[data-open=\"MẪU-06\"]')"),!!note);
+  }
+  for(const [method,source] of [['manualColor','Bạn chọn'],['samplePhoto','Ảnh minh họa'],['image','Từ ảnh của bạn']]){
+   await open('#mau-01');await click('#read');
+   if(method==='image'){
+    await ev(`(async()=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.fillStyle='#9861b1';x.fillRect(0,0,c.width,c.height);
+     const dt=new DataTransfer();dt.items.add(new File([await new Promise(r=>c.toBlob(r))],'fixture.png',{type:'image/png'}));
+     const input=document.querySelector('#image');input.files=dt.files;input.dispatchEvent(new Event('change'))})()`);
+   }else await click('#'+method);
+   if(method==='manualColor')await click('#tone0');
+   else{
+    await until(()=>ev("!!document.querySelector('#aim')"),'aim');
+    await ev("document.querySelector('#aim').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))");
+    await click('#use');
+   }
+   await click('#seal');
+   const stamp=await ev("document.querySelector('#savedTime').textContent");
+   await click('#back');
+   const row=await ev("document.querySelector('.sampleCard .origin').innerText");
+   assert.equal(row.replace(/\s+/g,' '),source+' · '+stamp.replace(/^Đã lưu lúc | · Trong tab$/g,''));
+   assert(row.includes('31/12/2026'));
+  }
+  console.log('V5 MẪU-06 expiry matrix and all saved sources PASS');
+ }finally{await command('Page.removeScriptToEvaluateOnNewDocument',{identifier:clock.identifier})}
  // The V2 test retains its original strict project-prefix boundary before visiting V1.
  assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));
  const v2RequestCount=all.length;
