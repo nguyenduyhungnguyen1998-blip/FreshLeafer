@@ -691,3 +691,7 @@ body:has(.pantry #find) li.sampleCard .pantryMeta code{color:#214a39;font-weight
  .detailStage .desktopNext ol{margin:7px 0 0;padding-left:22px;line-height:1.5;color:#405d4e}
  .detailStage .unreadHint{display:none}
 }
+
+/* A single selected task group can clear itself, avoiding a new form row.
+   Compound search/location filters keep the separate full reset control. */
+body:has(.pantry #find) .stats .clearGroup{display:block;font-size:14px;line-height:1.15;font-weight:400;text-decoration:underline;text-underline-offset:2px}

@@ -52,7 +52,13 @@ try{
    await click('[data-group="'+group+'"]');
    assert.equal(await ev("document.querySelectorAll('[data-open]').length"),count);
    assert(await ev("(()=>{let b=document.querySelector('[data-group="+group+"]');return b.getAttribute('aria-pressed')==='true'&&getComputedStyle(b.querySelector('.statCheck')).visibility==='visible'&&document.querySelectorAll('.stats [aria-pressed=true]').length===1})()"));
-   await bounds('[data-group="'+group+'"]');if(group==='unread'||group==='saved'){await ev('scrollTo(0,0)');await shot(w,h,'filter-'+group)}
+   await bounds('[data-group="'+group+'"]');assert(await ev("document.querySelector('#reset').hidden&&document.querySelector('.stats [aria-pressed=true] .clearGroup').textContent==='Bỏ lọc'"));
+   if(group==='unread'||group==='saved'){
+    await ev('scrollTo(0,0)');
+    const activeGeometry=await ev("(()=>{let b=document.querySelector('[data-open]'),r=b.getBoundingClientRect(),a=b.closest('li').getBoundingClientRect();return {first:a.top,top:r.top,bottom:r.bottom,height:r.height,hits:[.2,.5,.8].every(x=>[.2,.5,.8].every(y=>b.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height*y))))}})()");
+    if(w===320||w===390)assert(Math.abs(activeGeometry.first-shelfGeometry.first)<1&&activeGeometry.bottom<=h+1&&activeGeometry.height>=47.99&&activeGeometry.hits,JSON.stringify({w,group,activeGeometry}));
+    console.log('Group-only action geometry',w,group,JSON.stringify(activeGeometry));await shot(w,h,'filter-'+group)
+   }
    if(group==='saved')assert(await ev("[...document.querySelectorAll('[data-open]')].every(e=>e.textContent==='Xem màu')"));
    if(group==='unread')assert(await ev("[...document.querySelectorAll('[data-open]')].every(e=>e.textContent==='Mở phiếu')"));
    await click('[data-group="'+group+'"]');
@@ -60,6 +66,10 @@ try{
    assert(await ev("!document.querySelector('.stats [aria-pressed=true]')"));
   }
   await ev("scrollTo(0,0)");await shot(w,h,'pantry-filters-reset');
+  await ev("let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'));let s=document.querySelector('#storage');s.value='cool';s.dispatchEvent(new Event('change'))");
+  assert.equal(await ev("document.querySelectorAll('[data-open]').length"),1);await click('[data-group="saved"]');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),0);
+  assert(await ev("!document.querySelector('#reset').hidden&&!document.querySelector('.clearGroup')"));await bounds('#reset');await shot(w,h,'filter-compound');await click('#reset');
+  assert(await ev("document.querySelector('#query').value===''&&document.querySelector('#storage').value==='all'&&document.querySelector('#reset').hidden&&!document.querySelector('.stats [aria-pressed=true]')&&document.querySelectorAll('[data-open]').length===5"));
   await ev("let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Dữ liệu mẫu')&&document.querySelector('#savedTime').textContent.includes('Mốc minh họa')&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
