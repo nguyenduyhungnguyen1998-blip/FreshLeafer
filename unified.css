@@ -358,3 +358,63 @@ main{container-type:inline-size;container-name:df-main}
 @container df-main (min-width:241px) and (max-width:330px){
  .reportMetrics .purchaseValue{font-size:16px;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 }
+
+/* A zoomed desktop/tablet can enter the same actual narrow pantry width as
+   a phone without crossing its viewport media query. The old two-column
+   charts and nowrap table then retain desktop intrinsic widths. Keep the
+   dashboard and its real controls within their actual content container.
+   Normal phone layout is unchanged; normal wide tablet/desktop retains the
+   existing table and two-chart layout. */
+@media(min-width:711px){
+ @container df-main (max-width:710px){
+  .heading{flex-wrap:wrap;gap:8px}
+  .heading>div,.heading .dashActions{min-width:0;max-width:100%}
+  .heading .dashActions{flex-wrap:wrap;margin-left:auto}
+  .heading .dashActions button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics button{min-width:0;overflow-wrap:anywhere}
+  .graphs{grid-template-columns:minmax(0,1fr)}
+  .graphs article,.graphs section,.distribution,.keys{min-width:0;max-width:100%}
+  .graphs section{flex-wrap:wrap;gap:4px 8px}
+  .distribution{height:auto;gap:8px}
+  .wheel{flex:0 0 min(110px,35%);width:min(110px,35%);height:auto;aspect-ratio:1;margin:0}
+  .keys button{min-width:0;overflow-wrap:anywhere}
+  .keys small{width:auto;min-width:0}
+  .hist{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0;max-width:100%;gap:2px}
+  .hist button{min-width:0;min-height:48px;padding-inline:0;overflow-wrap:anywhere}
+  .hist small{max-width:100%;white-space:normal;text-align:center}
+  .hist button em{display:none} /* visible date/count and aria-label retained */
+  .inventory{min-width:0;max-width:100%}
+  .inventory table,.inventory tbody{display:block;width:100%;min-width:0}
+  /* Retain the sort button at the top of the card list. Other column
+     headings are redundant in this layout; the data stays on each card. */
+  .inventory thead,.inventory thead tr{display:block;width:100%}
+  .inventory thead th{display:none}
+  .inventory thead #sortcol{display:block;padding:0 12px}
+  .inventory thead #sortcol button{min-height:48px;white-space:normal}
+  .inventory tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:10px 11px;text-align:left;align-items:start}
+  .inventory tbody th,.inventory tbody td{padding:0;white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:0}
+  .inventory tbody th{grid-column:1/-1}
+  .inventory tbody th button{width:100%;min-height:48px;gap:7px}
+  .inventory tbody th button .openLabel{display:block;flex:none;margin-left:auto}
+  .inventory tbody th button small{display:block;font-size:12px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+  .inventory tbody .thumb{width:38px;height:38px;flex:none;margin:0}
+  .inventory tbody td:nth-child(2),.inventory tbody td:nth-child(3),.inventory tbody td:nth-child(8){display:none}
+  .inventory tbody td:nth-child(4){display:block;grid-column:1;grid-row:2;font-size:12px;max-width:none}
+  .inventory tbody td:nth-child(5){display:block;grid-column:2;grid-row:2;font-size:12px}
+  .inventory tbody td:nth-child(5):before{content:'Hạn bao bì · ';color:var(--df-muted)}
+  .inventory tbody td:nth-child(6){display:block;grid-column:1;grid-row:3;font-size:12px}
+  .inventory tbody td:nth-child(7){display:block;grid-column:2;grid-row:3;padding:0;text-align:left}
+  .inventory tbody td:nth-child(6) small{font-size:11px;max-width:100%}
+  .inventory tbody td .badge{padding:3px 7px;font-size:11px;border-radius:99px;white-space:normal;text-align:left}
+  .inventory tbody .nothing{grid-column:1/-1;text-align:center;width:100%;height:auto;padding:14px}
+  .inventory tbody .nothing:before{content:none}
+  .inventory .tools{display:grid;padding:10px;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inventory .tools h2,.inventory .tools label{grid-column:1/-1;min-width:0}
+  .inventory .tools input,.inventory .tools select{min-height:48px;min-width:0;width:100%;max-width:100%;margin:0;font-size:14px}
+  .inventory .tools h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+  .inventory .tools h2 small{font-size:12px;margin:0}
+  #reset{flex-wrap:wrap;gap:5px;overflow-wrap:anywhere}
+  #reset button{min-height:48px}
+ }
+}
