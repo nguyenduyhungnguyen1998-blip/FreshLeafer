@@ -50,7 +50,7 @@ def run(b,f,suite):
     else:
         for module,func,runner in [(overlap,overlap.run,overlap.overlap_cases),
                                     (late_join,late_join.exercise,late_join.late_cases)]:
-            mask=edit(module.METER,'Nhà Lá','Nhà Lá|Nhà 81|Thành viên 100')
+            mask=edit(module.METER,'Nhà Lá','Nhà Lá|Nhà 81|Thành viên 100|TV 100')
             scope=dict(vars(module),login=login,METER=mask)
             src=edit(inspect.getsource(func),"post(ctx,root,'/login',dict(persona='mai'))","login(ctx,'mai')")
             src=edit(src,'actor=1 AND revoked','actor=100 AND revoked')

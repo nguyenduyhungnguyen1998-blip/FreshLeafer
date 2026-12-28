@@ -75,7 +75,9 @@ def shot(p,key,stage,selector,z):
     el=p.locator(selector).first
     if stage=='pantry':
         m['first']=p.locator('li').first.bounding_box()
-        if key.startswith('320-1'):assert m['first']['y']<350
+        if key.startswith('320-1'):
+            print('Pantry 320',m['first'],flush=True)
+            assert m['first']['y']<350
     prefix=LOG/(key+'-'+stage)
     p.screenshot(path=str(prefix)+'-fold.jpg')
     p.screenshot(path=str(prefix)+'-full.jpg',full_page=True)

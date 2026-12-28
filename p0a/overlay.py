@@ -52,7 +52,7 @@ def adapt(files):
     s=edit(s,"const home=id=>id===1?'Nhà Lá':'Nhà Sen'","const home=id=>'Nhà '+Number(id)")
     s=edit(s,'household({main,$','household({esc,main,$')
     s=span(s,' const people=', ' const post=')
-    s=edit(s,"names[u.actor]","'Thành viên '+Number(u.actor)")
+    s=edit(s,"names[u.actor]","'TV '+Number(u.actor)")
     s=edit(s,"'Tài khoản thử · '+names[guest]","'Thành viên '+Number(guest)")
     s=edit(s,"'Đăng nhập thử'","'Đăng nhập'")
     s=edit(s,'Chọn đúng người được mời để xem lời mời. Đây là tài khoản thử.','Đăng nhập đúng tài khoản được mời.')
