@@ -1,0 +1,57 @@
+name: DOPFRESH P0a local adapter
+on:
+  pull_request:
+    branches: [deploy]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['p0a/**', '.github/workflows/p0a.yml']
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, rotation, overlap, 320, 390, 768, 1366]
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Build from pinned source
+        run: |
+          python3 -m venv "$RUNNER_TEMP/p0"
+          source "$RUNNER_TEMP/p0/bin/activate"
+          python -m pip install 'psycopg[binary]==3.2.13' playwright==1.55.0 'qrcode[pil]==8.2' 'pyjwt[crypto]==2.10.1' uvicorn==0.35.0
+          python -B -m p0a.build
+          node r4/check.mjs
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Isolated PostgreSQL 16 and direct HTTPS
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/p0/bin/activate"
+          export PATH=/usr/lib/postgresql/16/bin:$PATH
+          mkdir -p dist/proof
+          function run_cluster() {
+            bash p0a/tests/cluster.sh "$@" | tee -a dist/proof/results.log
+          }
+          case "$SUITE" in
+            core)
+              for name in edge receipts family; do run_cluster core "$name"; done
+              run_cluster browser invite ;;
+            rotation|overlap) run_cluster fences "$SUITE" ;;
+            *) for zoom in 1 2; do run_cluster browser "$SUITE" "$zoom"; done ;;
+          esac
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p0a-local-${{ matrix.suite }}
+          path: |
+            dist/proof/
+            dist/r5c/
+            dist/r5a/cases.jsonl
+            dist/p0a/web/manifest.json
+            dist/p0a/001.sha256
+          retention-days: 7
