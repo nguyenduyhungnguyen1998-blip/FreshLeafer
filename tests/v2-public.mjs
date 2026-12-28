@@ -42,7 +42,7 @@ try{
   const before=await ev('JSON.stringify([localStorage,sessionStorage])');
   assert.equal(await title(),'Mở một phiếu thử');
   assert(await ev("document.title.includes('DropFresh')&&document.querySelector('header img').alt==='DropFresh'&&document.querySelector('header img').naturalWidth===648&&document.querySelector('.bar span').textContent.includes('DropFresh')"));
-  assert(await ev("document.querySelector('.demoHome a').href.endsWith('/FreshLeafer/#home')"));assert(await ev("!!document.querySelector('.paperArt [data-paper-inside]')&&!!document.querySelector('.paperArt [data-color-spot]')&&!!document.querySelector('.paperArt [data-qr-outside]')&&document.querySelector('.paperArt').getAttribute('aria-label').includes('bên trong túi')"));await shot(w,h,'home');await click('#help');assert.equal(await title(),'3 bước đọc giấy thử');assert(await ev("document.querySelector('.guideIntro').textContent.includes('Mã QR mở phiếu')&&document.querySelector('.guideNext').textContent.includes('MẪU-01')"));await shot(w,h,'guide');await click('#start');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-01')"));await click('#home');
+  assert(await ev("document.querySelector('.demoHome .homePaths a.primary').href.endsWith('/FreshLeafer/#home')&&!document.querySelector('#example').classList.contains('primary')"));assert(await ev("!!document.querySelector('.paperArt [data-paper-inside]')&&!!document.querySelector('.paperArt [data-color-spot]')&&!!document.querySelector('.paperArt [data-qr-outside]')&&document.querySelector('.paperArt').getAttribute('aria-label').includes('bên trong túi')"));await shot(w,h,'home');await click('#help');assert.equal(await title(),'3 bước đọc giấy thử');assert(await ev("document.querySelector('.guideIntro').textContent.includes('Mã QR mở phiếu')&&document.querySelector('.guideNext').textContent.includes('MẪU-01')"));await shot(w,h,'guide');await click('#start');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-01')"));await click('#home');
   await ev("document.querySelector('#sampleCode').value='FL-83480001';document.querySelector('#manual').requestSubmit()");
   assert(await ev("document.querySelector('[role=alert]').textContent.includes('Giấy thật')"));
   await click('#seePantry');assert.equal(await title(),'Tủ trải nghiệm');
@@ -59,7 +59,7 @@ try{
     if(w===320||w===390)assert(Math.abs(activeGeometry.first-shelfGeometry.first)<1&&activeGeometry.bottom<=h+1&&activeGeometry.height>=47.99&&activeGeometry.hits,JSON.stringify({w,group,activeGeometry}));
     console.log('Group-only action geometry',w,group,JSON.stringify(activeGeometry));await shot(w,h,'filter-'+group)
    }
-   if(group==='saved')assert(await ev("[...document.querySelectorAll('[data-open]')].every(e=>e.textContent==='Xem màu')"));
+   if(group==='saved')assert(await ev("[...document.querySelectorAll('[data-open]')].every(e=>e.textContent==='Xem phiếu')"));
    if(group==='unread')assert(await ev("[...document.querySelectorAll('[data-open]')].every(e=>e.textContent==='Mở phiếu')"));
    await click('[data-group="'+group+'"]');
    assert.equal(await ev("document.querySelectorAll('[data-open]').length"),5);
@@ -72,18 +72,18 @@ try{
   assert(await ev("document.querySelector('#query').value===''&&document.querySelector('#storage').value==='all'&&document.querySelector('#reset').hidden&&!document.querySelector('.stats [aria-pressed=true]')&&document.querySelectorAll('[data-open]').length===5"));
   await ev("(()=>{let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))})()");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
-  await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Dữ liệu mẫu')&&document.querySelector('#savedTime').textContent.includes('Mốc minh họa')&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
+  await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Chọn tay')&&document.querySelector('#savedTime').textContent==='Dữ liệu có sẵn'&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-01"]');assert.equal(await title(),'Tôm sú');
   assert(await ev("document.querySelector('.bag').textContent.includes('Túi nấu canh')"));await shot(w,h,'detail');if(w>=768)assert(await ev("document.querySelector('aside.hasPackage .sidePackage').getClientRects().length>0&&document.querySelector('aside.hasPackage .sidePackage').textContent.includes('Túi nấu canh')&&document.querySelector('aside.hasPackage .sidePackage').textContent.includes('MẪU-01')&&!document.querySelector('article .bag').getClientRects().length&&document.querySelector('.desktopNext').getClientRects().length>0&&document.querySelector('.desktopNext').textContent.includes('Đối chiếu mã')"));
   await click('#read');assert.equal(await title(),'Đọc ô đổi màu');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('Túi nấu canh')&&document.querySelector('.packageIdentity').textContent.includes('300 g')&&document.querySelector('.packageIdentity').textContent.includes('MẪU-01')&&document.querySelector('.packageIdentity').textContent.includes('Ngăn mát')"));await shot(w,h,'choose');await click('#manualColor');await click('#tone0');assert.equal(await title(),'Xem lại màu');
-  assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng hay độ an toàn')"));
+  assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng và an toàn cần đánh giá riêng')&&document.querySelector('.note').textContent.includes('Mỗi giấy lưu màu một lần')&&document.querySelector('.note').textContent.includes('Kết quả cố định sau khi lưu')"));
   await bounds('#seal');await shot(w,h,'preview-manual');await click('#abort');assert(await ev("!!document.querySelector('#read')"));
   await click('#read');await click('#samplePhoto');assert.equal(await title(),'Chọn ô đổi màu');await ev("(()=>{let a=document.querySelector('#aim');a.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()");
-  assert.equal(await ev("document.querySelector('#observed').textContent"),'Tím');assert(await ev("!document.querySelector('#liveSwatch').hidden&&getComputedStyle(document.querySelector('#liveSwatch')).backgroundColor==='rgb(152, 97, 177)'"));await shot(w,h,'roi');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('Túi nấu canh')"));await click('#use');assert.equal(await title(),'Xem lại màu');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-01')"));await bounds('#seal');await shot(w,h,'preview-photo');await click('#seal');
-  assert(await ev("document.querySelector('.reading').textContent.includes('Từ ảnh minh họa')&&document.querySelector('#savedTime').textContent.includes('Đã lưu lúc')&&document.querySelector('#savedTime').textContent.includes('Trong tab')&&!document.querySelector('#read')"));
-  await shot(w,h,'saved');assert(await ev("document.querySelector('.resultLimit').textContent.includes('Đối chiếu nơi cất và hạn trên bao bì')"));await click('#help');assert(await ev("document.querySelector('.guideNext').textContent.includes('MẪU-03')"));await click('#start');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-03')"));if(w===320){for(let i=0;i<2;i++){await click('#read');await click('#manualColor');await click('#tone1');await click('#seal');await click('#help');await click('#start')}assert.equal(await title(),'Tủ trải nghiệm');assert.equal(await ev("document.querySelector('[data-group=saved] b').textContent"),'5')}assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
+  assert.equal(await ev("document.querySelector('#observed').textContent"),'Tím');assert(await ev("!document.querySelector('#liveSwatch').hidden&&getComputedStyle(document.querySelector('#liveSwatch')).backgroundColor==='rgb(152, 97, 177)'"));await shot(w,h,'roi');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('Túi nấu canh')"));await click('#use');assert.equal(await title(),'Xem lại màu');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-01')&&document.querySelector('.note').textContent.includes('Mỗi giấy lưu màu một lần')&&document.querySelector('.note').textContent.includes('Kết quả cố định sau khi lưu')&&document.querySelector('.note').textContent.includes('độ tươi, hạn dùng và an toàn cần đánh giá riêng')"));await bounds('#seal');await shot(w,h,'preview-photo');await click('#seal');
+  assert(await ev("document.querySelector('.reading').textContent.includes('Từ ảnh mẫu')&&document.querySelector('#savedTime').textContent.includes('Đã lưu lúc')&&document.querySelector('#savedTime').textContent.includes('Trong tab')&&!document.querySelector('#read')"));
+  await shot(w,h,'saved');assert(await ev("document.querySelector('.resultLimit').textContent.includes('Đối chiếu nơi cất và hạn trên bao bì')&&document.querySelector('.packageIdentity').textContent.includes('MẪU-01')"));await click('#home');assert(await ev("document.querySelector('.homePaths a.primary').href.endsWith('/FreshLeafer/#home')&&document.querySelector('#example').textContent==='Xem phiếu thực hành'&&!document.querySelector('#example').classList.contains('primary')"));await click('#help');assert(await ev("document.querySelector('.guideNext').textContent.includes('MẪU-03')"));await click('#start');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-03')"));if(w===320){for(let i=0;i<2;i++){await click('#read');await click('#manualColor');await click('#tone1');await click('#seal');await click('#help');await click('#start')}assert.equal(await title(),'Tủ trải nghiệm');assert.equal(await ev("document.querySelector('[data-group=saved] b').textContent"),'5')}assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
   await open('#mau-01');assert(await ev("!!document.querySelector('#read')"));
-  await open('#mau-06');assert.equal(await title(),'Gắn giấy mẫu');await ev("let f=document.querySelector('#entry');f.elements.name.value='Gói thử';f.elements.grams.value='100';f.elements.alias.value='Túi A';f.elements.expiry.value='2027-01-05';f.requestSubmit()");assert.equal(await title(),'Xem lại gói mẫu');await click('#back');assert.equal(await title(),'Gắn giấy mẫu');assert(await ev("(()=>{let f=document.querySelector('#entry');return f.elements.name.value==='Gói thử'&&f.elements.grams.value==='100'&&f.elements.alias.value==='Túi A'&&f.elements.expiry.value==='2027-01-05'})()"));await ev("document.querySelector('#entry').requestSubmit()");await click('#commit');assert.equal(await title(),'Gói thử');await click('#back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),6);
+  await open('#mau-06');assert.equal(await title(),'Thêm gói thực hành');await ev("let f=document.querySelector('#entry');f.elements.name.value='Gói thử';f.elements.grams.value='100';f.elements.alias.value='Túi A';f.elements.expiry.value='2027-01-05';f.requestSubmit()");assert.equal(await title(),'Xem lại gói mẫu');await click('#back');assert.equal(await title(),'Thêm gói thực hành');assert(await ev("(()=>{let f=document.querySelector('#entry');return f.elements.name.value==='Gói thử'&&f.elements.grams.value==='100'&&f.elements.alias.value==='Túi A'&&f.elements.expiry.value==='2027-01-05'})()"));await ev("document.querySelector('#entry').requestSubmit()");await click('#commit');assert.equal(await title(),'Gói thử');await click('#back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),6);
   assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
   console.log('V2 viewport PASS',w,h);cases++;
  }
@@ -93,7 +93,7 @@ try{
   await click('#seePantry');await shot(w,h,'pantry',2);
   await click('[data-open="MẪU-01"]');await shot(w,h,'detail',2);
   await click('#read');await click('#manualColor');await click('#tone0');await ev("document.querySelector('#seal').scrollIntoView({block:'center',behavior:'instant'})");await shot(w,h,'preview',2);
-  assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng hay độ an toàn')"));
+  assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng và an toàn cần đánh giá riêng')&&document.querySelector('.note').textContent.includes('Mỗi giấy lưu màu một lần')&&document.querySelector('.note').textContent.includes('Kết quả cố định sau khi lưu')"));
  }
 
 
@@ -152,7 +152,7 @@ try{
      return visible(document.querySelector('header>span'))&&document.querySelector('header').innerText.includes('Trải nghiệm')
       &&[...document.querySelectorAll('.countLine small,#result')].some(e=>visible(e)&&e.textContent.includes('Nhóm có thể trùng'))
       &&height>=22&&height<=26&&chip.innerText==='Tím'&&visible(seed.querySelector('.origin'))
-      &&seed.innerText.includes('Mốc minh họa')&&seed.innerText.includes('06/01/2027')
+      &&seed.innerText.includes('Dữ liệu có sẵn')&&seed.innerText.includes('06/01/2027')
       &&document.querySelector('#rows').innerText.includes('Chưa ghi nơi cất')
       &&document.documentElement.scrollWidth<=innerWidth;
     })()`),JSON.stringify({w,z}));
@@ -197,7 +197,7 @@ try{
    assert.equal(await ev("document.querySelectorAll('[data-open]').length"),n);
    assert.equal(await ev("!!document.querySelector('[data-open=\"MẪU-06\"]')"),!!note);
   }
-  for(const [method,source] of [['manualColor','Bạn chọn'],['samplePhoto','Ảnh minh họa'],['image','Từ ảnh của bạn']]){
+  for(const [method,source] of [['manualColor','Bạn chọn'],['samplePhoto','Ảnh mẫu'],['image','Từ ảnh của bạn']]){
    await open('#mau-01');await click('#read');
    if(method==='image'){
     await ev(`(async()=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.fillStyle='#9861b1';x.fillRect(0,0,c.width,c.height);
@@ -224,7 +224,7 @@ try{
  const v2RequestCount=all.length;
  // Brand and printed QR compatibility: inspect the actual legacy app, never submit a real form.
  const legacy=url.replace(/v2\/$/,'');
- for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,936]]){
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1024,768],[1366,936]]){
   await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
   await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear');
   await command('Page.navigate',{url:legacy+'#home'});
@@ -232,6 +232,14 @@ try{
   assert(await ev("document.title.includes('DropFresh')&&document.querySelector('header svg').getAttribute('aria-label')==='DropFresh'&&document.querySelector('header svg').getAttribute('viewBox')==='0 0 648 100'"));
   const brandBounds=await ev("(()=>{const r=document.querySelector('header svg').getBoundingClientRect(),n=document.querySelector('header nav').getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,navLeft:n.left,top:r.top,bottom:r.bottom,navTop:n.top,overflow:document.documentElement.scrollWidth-innerWidth}})()");
   assert(brandBounds.width>0&&brandBounds.height>0&&(brandBounds.right<=brandBounds.navLeft+1||brandBounds.bottom<=brandBounds.navTop+1)&&brandBounds.overflow<=1,JSON.stringify({w,h,brandBounds}));
+  await ev('document.fonts.ready.then(()=>true)');
+  const navGeometry=await ev("(()=>[...document.querySelectorAll('header nav button')].map(b=>{const r=b.getBoundingClientRect();return {a:b.dataset.act,w:r.width,h:r.height,hit:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}}))()");
+  assert.deepEqual(navGeometry.map(x=>x.a),['home','shelf','help','settings']);
+  assert(navGeometry.every(x=>x.w>=47.99&&x.h>=47.99&&x.hit),JSON.stringify({w,h,navGeometry}));
+  await click('header [data-act=shelf]');await until(()=>ev("state()==='my'&&!!$('.emptyShelf')"),'actual nav shelf '+w);
+  await click('header [data-act=home]');await until(()=>ev("state()==='home'&&!!$('#serial')"),'actual nav home '+w);
+  assert(await ev("$('[data-act=liveQR]').getBoundingClientRect().bottom<=innerHeight&&$('[data-act=liveQR]').classList.contains('mainbutton')"),'actual QR first fold '+w);
+
   const d=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-legacy-brand.png',Buffer.from(d.data,'base64'));metrics.push({w,h,state:'legacy-brand',...brandBounds});
  }
  const unchanged=await ev('JSON.stringify([localStorage,sessionStorage])');
@@ -240,7 +248,48 @@ try{
   assert(await ev("document.querySelector('.paperEntry .breadcrumb').textContent.includes('Chưa kích hoạt')&&!!document.querySelector('#paper')"));
   assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),unchanged);
  }
- console.log('DropFresh legacy brand 4 viewports and 8 exact printed QR routes PASS; no storage changes');
+ console.log('DropFresh root brand/nav 5 viewports and 8 exact printed QR routes PASS; no storage changes');
+ // The following are full product journeys in this same disposable loopback profile.
+ // No physical QR, real account, production origin, or real food record is involved.
+ const rootSizes=[[320,568],[390,844],[768,1024],[1024,768],[1366,936]];
+ for(let i=1;i<=8;i++){
+  const [w,h]=rootSizes[(i-1)%rootSizes.length],id='FL-8348000'+i;
+  await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
+  await command('Page.navigate',{url:legacy+'#'+id});
+  await until(()=>ev("state()==="+JSON.stringify(id)+"&&!!$('#paper')"),'unified root registration '+id);
+  assert(await ev("!localStorage.getItem(prefix+tag)&&!!$('.paperEntry')"));
+  await ev("$('#foodGroup').value='meat';$('#foodGroup').onchange();$('#which').value=0;$('#which').onchange();$('#condition').value=0;$('#placeKind').value='market';$('#place').value='Chợ thử';$('#grams').value='350';$('#buy').value=iso(base);$('#expire').value=iso(base+4*dayms);$('#paper').requestSubmit()");
+  assert(await ev("!!$('.confirm52')&&$('.confirm52').textContent.includes('350 g')"));
+  await ev("(async()=>{$('[data-act=bind]').click();await writeTask;return !!packages[index]})()");
+  await until(()=>ev("!!$('.readStep')&&packages[index].code===tag&&!packages[index].result"),'activated '+id);
+  await click('[data-act=manual]');await click('[data-act=pick2]');await click('[data-act=confirm]');
+  assert(await ev("!!$('.sealNotice')&&$('.sealNotice').nextElementSibling===$('[data-act=seal]')&&$('.sourceLabel').textContent==='Bạn tự chọn'"));
+  await ev("(async()=>{$('[data-act=seal]').click();await writeTask;return mode})()");
+  await until(()=>ev("mode==='saved'&&!!$('.readingTime')&&!!$('.qualityEstimate')"),'saved '+id);
+  assert(await ev("packages[index].code===tag&&!!packages[index].result&&$('.readingTime').textContent===new Date(packages[index].result.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})&&$('.qualityEstimate').getClientRects().length>0&&$('.qualityEstimate').getBoundingClientRect().top<$('.comparison').getBoundingClientRect().top&&$('.estimateValue').textContent==='Còn 3–4 ngày'&&$('.careAction').textContent.includes('63°C')&&$('.reportData').textContent.includes(tag)&&$('.storage').textContent.includes('Chợ thử')&&!$('[data-act=seal]')"));
+  const raw=await ev('localStorage.getItem(prefix+tag)');
+  await bounds('main .breadcrumb [data-act=shelf]');await click('main .breadcrumb [data-act=shelf]');await until(()=>ev("state()==='my'&&!!$('#rows')"),'direct saved report return to shelf '+id);
+  const row=await ev("packages.findIndex(p=>p.code==="+JSON.stringify(id)+")");
+  await click('[data-item="'+row+'"] button');await until(()=>ev("!!$('.readingTime')&&state()==="+JSON.stringify('my-'+id)),'reopened '+id);
+  assert(await ev("$('.detail16 .reportData').textContent.includes(tag)&&$('.detail16 .readingTime').getClientRects().length>0&&$('.detail16 .qualityEstimate').getClientRects().length>0&&!$('.detail16 [data-act=seal]')"));
+  assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
+  if(i<=5){
+   const proof=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report.png',Buffer.from(proof.data,'base64'));
+   await ev("document.documentElement.style.zoom='2'");assert(await ev("document.documentElement.scrollWidth<=innerWidth+1&&$('.detail16').scrollWidth<=$('.detail16').clientWidth+1"),'root 200% report overflow '+w);
+   const z=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report-200.png',Buffer.from(z.data,'base64'));await ev("document.documentElement.style.zoom='1'");
+  }
+  // Use the actual drawer Back control, then the header to reach home and enter the FL manually.
+  await bounds('.detail16 .breadcrumb [data-act=back]');await click('.detail16 .breadcrumb [data-act=back]');await until(()=>ev("state()==='my'&&!$('.detail16')&&!!$('#rows')"),'drawer back '+id);
+  assert.equal(await ev('localStorage.getItem(prefix+'+JSON.stringify(id)+')'),raw);
+  await click('header [data-act=home]');await until(()=>ev("!!$('#serial')&&!!$('[data-act=liveQR]')"),'home after save');
+  assert(await ev("$('[data-act=liveQR]').classList.contains('mainbutton')&&$('[data-act=liveQR]').getBoundingClientRect().bottom<=innerHeight&&!$('.sampleEntry .mainbutton')"));
+  await ev("$('#serial').value="+JSON.stringify(id)+";$('#codeInput').requestSubmit()");
+  await until(()=>ev("mode==='saved'&&!!$('.qualityEstimate')"),'manual reopen '+id);
+  assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
+ }
+ await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear product document');
+ await command('Page.navigate',{url:legacy});await until(()=>ev("state()==='my'&&packages.length===8&&!!$('#rows')"),'no-hash retains existing personal records');
+ console.log('Unified root: 8 exact printed route fixtures through registration, manual color, one seal, pantry reopen, manual-code reopen, existing-data landing; synthetic storage only');
  writeFileSync(evidence+'/metrics.json',JSON.stringify(metrics,null,2));assert.equal(errors.length,0,errors.join('\n'));
  assert(all.slice(v2RequestCount).every(p=>p.startsWith('/FreshLeafer/')||p==='/favicon.ico'),JSON.stringify(all.slice(v2RequestCount)));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
 }finally{ws?.close();chrome?.kill();server.close();await pause(200);rmSync(temp,{recursive:true,force:true})}

@@ -4,7 +4,7 @@ const offset=v=>(Date.parse(v+'T00:00:00Z')-base)/dayms
 const cold=i=>personal?conditions[packages[i].storage]:i===6?(added.cold?'đông':'mát'):i<3?'mát':'đông'
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 loadPersonal()
-const defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'tu'
+const defaultShelf=Object.keys(registry).length||Object.keys(drafts).length?'my':'home'
 let inPageRoute=''
 const short=i=>personal?packages[i].code:'FL-0'+(i+1),state=()=>inPageRoute||location.hash.slice(1)||defaultShelf
 const checkmark=icon('M4 12l5 5L20 6'),backIcon=icon('M15 5l-7 7 7 7'),nextIcon=icon('M9 5l7 7-7 7'),info=icon('M12 2a10 10 0 1 0 .01 0M12 11v5m0-9v.2')
@@ -219,6 +219,9 @@ function render(){
  endMotion()
  closePop()
  const route=state(),was=prev;prev=route
+ // Navigation reflects the actual engine; practice remains a distinct route.
+ const current=route==='home'||tagPattern.test(route)?'home':route==='my'||route.startsWith('my-')?'shelf':''
+ all('header nav .navItem').forEach(b=>{if(b.dataset.act===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
  guideHistoryURL=history.state?.guide?location.href:''
  panel.innerHTML='';document.body.style.overflow='';main.removeAttribute('aria-hidden')
  mode='start';selected=0;index=-1
@@ -255,6 +258,7 @@ document.addEventListener('click',e=>{
  }
  if(a==='hint')return toggleHint(b)
  if(cameraAction(a))return
+ if(a==='home'&&b.closest('header')){addOrigin=personal?'my':'tu';go('home');return}
  if(a==='customer'){addOrigin=personal?'my':'tu';go('home');return}
  if(a==='exitAdd'){go(addOrigin);return}
  if(a==='leaveForm'){go(history.state?.from==='home'?'home':'my');return}

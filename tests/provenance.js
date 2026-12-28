@@ -59,7 +59,7 @@ async function checkColors(){
   go(p.code);assertPersonalOnly()
   const card=$('.meter'),facts=$('.colorFacts')
   check($('.sourceLabel').textContent===label&&$('.resultcard h2').textContent===(i===0?'Hồng san hô':'Hồng'),'name/source '+i)
-  check(!facts.open&&!facts.textContent.includes(p.result.hex)&&packages[index].result.hex===p.result.hex&&facts.textContent.includes(label)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN')),'details')
+  check(!facts.open&&!facts.textContent.includes(p.result.hex)&&packages[index].result.hex===p.result.hex&&facts.textContent.includes(label)&&facts.textContent.includes(new Date(p.result.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})),'details')
   check(!$('.chosenPhoto,[data-act=seal],[data-act=livePhoto]')&&card.querySelector('.colorLimit')&&!card.querySelector('.reference52'),'saved immutable')
   check(!!card.querySelector('.qualityEstimate')&&!card.querySelector('.exampleForecast')&&card.querySelector('.estimateValue').textContent==='Xem cách bảo quản','unknown buy date cannot invent time')
   check(colorView('personal',p.result).quality==='unknown'&&feedback.length===0,'no replay')

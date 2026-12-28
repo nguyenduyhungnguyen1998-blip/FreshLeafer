@@ -464,3 +464,8 @@ aside{display:none}
  .expiry>span:first-child{color:#37475b}
  .sampleCard .expiry{font-variant-numeric:tabular-nums}
 }
+
+/* Unified public entry and the existing practice record; no new data source. */
+.homePaths .link.primary{color:white;background:var(--accent);border-color:var(--accent)}
+.homePaths .link.primary:hover{color:#fff;background:#05614d}
+.homePaths .secondary{color:var(--accent);background:white}
