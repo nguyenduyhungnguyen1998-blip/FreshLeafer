@@ -1,6 +1,6 @@
 // Public V2: Chrome, no dependencies; serve as GitHub Pages project prefix.
 import {spawn} from 'node:child_process';
-import {readFileSync,mkdtempSync,existsSync,rmSync} from 'node:fs';
+import {readFileSync,mkdtempSync,existsSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
@@ -10,6 +10,7 @@ import {strict as assert} from 'node:assert';
 const temp=mkdtempSync(join(tmpdir(),'dopfresh-public-'));
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',woff:'font/woff',webp:'image/webp',js:'text/javascript'};
 const all=[];
+const evidence='v2-proof';mkdirSync(evidence,{recursive:true});const metrics=[];
 const server=createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost');all.push(u.pathname);
  if(!u.pathname.startsWith('/FreshLeafer/')){res.writeHead(404);res.end();return}
@@ -27,6 +28,7 @@ async function ev(expression){const r=await command('Runtime.evaluate',{expressi
 async function open(hash=''){await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear');await command('Page.navigate',{url:url+hash});await until(()=>ev("!!document.querySelector('h1')&&document.readyState==='complete'"),'V2 load')}
 const click=s=>ev('document.querySelector('+JSON.stringify(s)+').click()');
 const title=()=>ev('document.querySelector("h1").textContent');
+async function shot(w,h,state){const m=await ev("({overflow:document.documentElement.scrollWidth-innerWidth,firstCard:document.querySelector('li [data-open]')?.closest('li').getBoundingClientRect().top??null,scrollY,view:innerHeight})");assert(m.overflow<=1,JSON.stringify({w,h,state,m}));const d=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-'+state+'.png',Buffer.from(d.data,'base64'));metrics.push({w,h,state,...m});}
 async function bounds(selector){let b=await ev(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'center',behavior:'instant'});let r=el.getBoundingClientRect();let hit=el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));return [r.height,hit,document.documentElement.scrollWidth,innerWidth]})()`);assert(b[0]>=47.99&&b[1]&&b[2]<=b[3]+1,JSON.stringify({selector,b}));return b}
 try{
  chrome=spawn('google-chrome',['--headless=new','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+temp,'--disable-dev-shm-usage','about:blank'],{stdio:['ignore','ignore','inherit']});
@@ -39,28 +41,28 @@ try{
   await open();
   const before=await ev('JSON.stringify([localStorage,sessionStorage])');
   assert.equal(await title(),'Mở một phiếu thử');
-  assert(await ev("document.querySelector('.demoHome a').href.endsWith('/FreshLeafer/')"));
+  assert(await ev("document.querySelector('.demoHome a').href.endsWith('/FreshLeafer/#home')"));await shot(w,h,'home');
   await ev("document.querySelector('#sampleCode').value='FL-83480001';document.querySelector('#manual').requestSubmit()");
   assert(await ev("document.querySelector('[role=alert]').textContent.includes('Giấy thật')"));
   await click('#seePantry');assert.equal(await title(),'Tủ trải nghiệm');
-  await bounds('[data-open]');
+  await shot(w,h,'pantry');await bounds('[data-open]');
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),5);
   await ev("let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-01"]');assert.equal(await title(),'Tôm sú');
-  assert(await ev("document.querySelector('.bag').textContent.includes('Túi nấu canh')"));
+  assert(await ev("document.querySelector('.bag').textContent.includes('Túi nấu canh')"));await shot(w,h,'detail');
   await click('#read');assert.equal(await title(),'Đọc ô đổi màu');await click('#manualColor');await click('#tone0');assert.equal(await title(),'Xem lại màu');
   assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng hay độ an toàn')"));
-  await bounds('#seal');await click('#abort');assert(await ev("!!document.querySelector('#read')"));
+  await bounds('#seal');await shot(w,h,'preview-manual');await click('#abort');assert(await ev("!!document.querySelector('#read')"));
   await click('#read');await click('#samplePhoto');assert.equal(await title(),'Chọn ô đổi màu');await ev("(()=>{let a=document.querySelector('#aim');a.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()");
-  assert.equal(await ev("document.querySelector('#observed').textContent"),'Tím');await click('#use');assert.equal(await title(),'Xem lại màu');await click('#seal');
+  assert.equal(await ev("document.querySelector('#observed').textContent"),'Tím');await shot(w,h,'roi');await click('#use');assert.equal(await title(),'Xem lại màu');await bounds('#seal');await shot(w,h,'preview-photo');await click('#seal');
   assert(await ev("document.querySelector('.reading').textContent.includes('Từ ảnh minh họa')&&document.querySelector('#savedTime').textContent.includes('Lưu mô phỏng')&&!document.querySelector('#read')"));
-  assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
+  await shot(w,h,'saved');assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
   await open('#mau-01');assert(await ev("!!document.querySelector('#read')"));
-  await open('#mau-06');assert.equal(await title(),'Gắn giấy mẫu');await ev("let f=document.querySelector('#entry');f.elements.name.value='Gói thử';f.elements.grams.value='100';f.requestSubmit()");assert.equal(await title(),'Xem lại gói mẫu');await click('#commit');assert.equal(await title(),'Gói thử');await click('#back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),6);
+  await open('#mau-06');assert.equal(await title(),'Gắn giấy mẫu');await ev("let f=document.querySelector('#entry');f.elements.name.value='Gói thử';f.elements.grams.value='100';f.elements.alias.value='Túi A';f.elements.expiry.value='2027-01-05';f.requestSubmit()");assert.equal(await title(),'Xem lại gói mẫu');await click('#back');assert.equal(await title(),'Gắn giấy mẫu');assert(await ev("(()=>{let f=document.querySelector('#entry');return f.elements.name.value==='Gói thử'&&f.elements.grams.value==='100'&&f.elements.alias.value==='Túi A'&&f.elements.expiry.value==='2027-01-05'})()"));await ev("document.querySelector('#entry').requestSubmit()");await click('#commit');assert.equal(await title(),'Gói thử');await click('#back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),6);
   assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),before);
   console.log('V2 viewport PASS',w,h);cases++;
  }
- assert.equal(errors.length,0,errors.join('\n'));
+ writeFileSync(evidence+'/metrics.json',JSON.stringify(metrics,null,2));assert.equal(errors.length,0,errors.join('\n'));
  assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
 }finally{ws?.close();chrome?.kill();server.close();await pause(200);rmSync(temp,{recursive:true,force:true})}
