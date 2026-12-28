@@ -276,10 +276,11 @@ try{
   await click('[data-item="'+row+'"] button');await until(()=>ev("!!$('.readingTime')&&state()==="+JSON.stringify('my-'+id)),'reopened '+id);
   assert(await ev("$('.detail16 .reportData').textContent.includes("+JSON.stringify(id)+")&&$('.detail16 .readingTime').getClientRects().length>0&&$('.detail16 .readingTime').textContent===new Date(packages.find(p=>p.code==="+JSON.stringify(id)+").result.time).toLocaleString('vi-VN')&&$('.detail16 .qualityEstimate').getClientRects().length>0&&!$('.detail16 [data-act=seal]')"));
   assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
+  // Each of the eight printed fixtures must exercise the actual settled
+  // drawer, even when this iteration does not need another viewport capture.
+  // Keep the existing opacity/transform/animation predicate unchanged.
+  await until(()=>ev("(()=>{const pane=$('.detail16'),screen=pane?.closest('.screen');return !!screen&&getComputedStyle(screen).opacity==='1'&&getComputedStyle(pane).transform==='none'&&![...screen.getAnimations(),...pane.getAnimations()].some(a=>a.playState==='running')})()"),'settled root report '+id+' '+w);
   if(i<=5){
-   // Capture a real, settled drawer. A translated semi-transparent animation
-   // frame is not a useful report review or a stable reflow measurement.
-   await until(()=>ev("(()=>{const pane=$('.detail16'),screen=pane?.closest('.screen');return !!screen&&getComputedStyle(screen).opacity==='1'&&getComputedStyle(pane).transform==='none'&&![...screen.getAnimations(),...pane.getAnimations()].some(a=>a.playState==='running')})()"),'settled root report '+w);
    // Only wait here for an unoccluded visual capture; interaction, storage and
    // legacy warning/flight gates remain unchanged and have already executed.
    await until(()=>ev("!document.querySelector('#tip')?.classList.contains('toast16')"),'settled save notification for capture '+w);
@@ -297,10 +298,17 @@ try{
     const chart=await ev("(()=>{const h=$('main .hist'),r=h.getBoundingClientRect(),bs=[...h.querySelectorAll('button')];return {count:bs.length,rows:bs.map(b=>{const q=b.getBoundingClientRect();return {act:b.dataset.act,label:b.getAttribute('aria-label'),target:b.offsetHeight,display:getComputedStyle(b).display,inside:q.left>=r.left-.5&&q.right<=r.right+.5,visible:[b.querySelector('small'),b.querySelector('span'),b.querySelector('i')].every(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0)}})}})()");
     assert(chart.count===7&&chart.rows.every((x,j)=>x.act==='d'+j&&x.label&&x.target>=48&&x.display==='grid'&&x.inside&&x.visible),'all seven narrow expiry filters retain values and touch targets '+JSON.stringify(chart));
    }
-   await ev("document.documentElement.style.zoom='1'");
+   await ev("document.documentElement.style.zoom='1';new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
   }
   // Use the actual drawer Back control, then the header to reach home and enter the FL manually.
-  await bounds('.detail16 .breadcrumb [data-act=back]');await click('.detail16 .breadcrumb [data-act=back]');await until(()=>ev("state()==='my'&&!$('.detail16')&&!!$('#rows')"),'drawer back '+id);
+  try{await bounds('.detail16 .breadcrumb [data-act=back]')}catch(e){
+   const detail=await ev("(()=>{const b=$('.detail16 .breadcrumb [data-act=back]'),pane=$('.detail16'),screen=pane.closest('.screen'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {id:state(),rect:r.toJSON(),hit:hit?.outerHTML?.slice(0,220),transform:getComputedStyle(pane).transform,opacity:getComputedStyle(screen).opacity,animations:[...screen.getAnimations(),...pane.getAnimations()].map(a=>a.playState),toast:$('#tip')?.className}})()");
+   console.log('Unified drawer Back hit failure',id,JSON.stringify(detail));throw e;
+  }
+  const backHit=await ev("(()=>{const b=$('.detail16 .breadcrumb [data-act=back]'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y))}})()");
+  assert(backHit.hit,'drawer Back pointer target '+id+' '+JSON.stringify(backHit));
+  await command('Input.dispatchMouseEvent',{type:'mousePressed',x:backHit.x,y:backHit.y,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:backHit.x,y:backHit.y,button:'left',clickCount:1});
+  await until(()=>ev("state()==='my'&&!$('.detail16')&&!!$('#rows')"),'drawer back '+id);
   assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
   if(i<=5){
    await ev("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
@@ -309,6 +317,7 @@ try{
    const narrowProof=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-pantry-200.png',Buffer.from(narrowProof.data,'base64'));
    const pantryFit=await ev("(()=>{const inv=$('.inventory'),table=inv.querySelector('table'),r=table.getBoundingClientRect(),p=inv.getBoundingClientRect();return {root:document.documentElement.scrollWidth,view:innerWidth,tableClient:inv.clientWidth,tableScroll:inv.scrollWidth,inside:r.left>=p.left-.5&&r.right<=p.right+.5,rows:[...$('#rows').querySelectorAll('[data-item]')].map(t=>{const b=t.querySelector('button'),q=b.getBoundingClientRect();return {inside:q.left>=p.left-.5&&q.right<=p.right+.5,label:b.getAttribute('aria-label'),visible:!!b.getClientRects().length}})}})()");
    assert(pantryFit.root<=pantryFit.view+1&&pantryFit.tableScroll<=pantryFit.tableClient+1&&pantryFit.inside&&pantryFit.rows.length===i&&pantryFit.rows.every(r=>r.inside&&r.visible&&r.label),'actual pantry table/card reflow '+w+' '+JSON.stringify(pantryFit));
+   console.log('Unified pantry zoom geometry',w,JSON.stringify(pantryFit));
    if(w===320){
     // Use pointer events at hit-tested centers, not a synthetic element.click.
     const pointer=async selector=>{const hit=await ev(`(()=>{const b=$(${JSON.stringify(selector)});b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y))}})()`);assert(hit.hit,JSON.stringify({selector,hit}));await command('Input.dispatchMouseEvent',{type:'mousePressed',x:hit.x,y:hit.y,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:hit.x,y:hit.y,button:'left',clickCount:1})};
@@ -323,6 +332,7 @@ try{
   await ev("$('#serial').value="+JSON.stringify(id)+";$('#codeInput').requestSubmit()");
   await until(()=>ev("mode==='saved'&&!!$('.qualityEstimate')"),'manual reopen '+id);
   assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
+  console.log('Unified printed FL journey PASS',id,w+'x'+h,'registration, one seal, report reopen, actual Back pointer, manual reopen, unchanged exact record');
  }
  await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear product document');
  await command('Page.navigate',{url:legacy});await until(()=>ev("state()==='my'&&packages.length===8&&!!$('#rows')"),'no-hash retains existing personal records');
