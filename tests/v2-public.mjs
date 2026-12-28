@@ -1,4 +1,5 @@
 // Public V2: Chrome, no dependencies; serve as GitHub Pages project prefix.
+import './root-calendar.cjs';
 import {spawn} from 'node:child_process';
 import {readFileSync,mkdtempSync,existsSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -266,13 +267,15 @@ try{
   assert(await ev("!!$('.sealNotice')&&$('.sealNotice').nextElementSibling===$('[data-act=seal]')&&$('.sourceLabel').textContent==='Bạn tự chọn'"));
   await ev("(async()=>{$('[data-act=seal]').click();await writeTask;return mode})()");
   await until(()=>ev("mode==='saved'&&!!$('.readingTime')&&!!$('.qualityEstimate')"),'saved '+id);
-  assert(await ev("packages[index].code===tag&&!!packages[index].result&&$('.readingTime').textContent===new Date(packages[index].result.time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})&&$('.qualityEstimate').getClientRects().length>0&&$('.qualityEstimate').getBoundingClientRect().top<$('.comparison').getBoundingClientRect().top&&$('.estimateValue').textContent==='Còn 3–4 ngày'&&$('.careAction').textContent.includes('63°C')&&$('.reportData').textContent.includes(tag)&&$('.storage').textContent.includes('Chợ thử')&&!$('[data-act=seal]')"));
-  const raw=await ev('localStorage.getItem(prefix+tag)');
+  assert(await ev("packages[index].code===tag&&!!packages[index].result&&$('.readingTime').textContent===new Date(packages[index].result.time).toLocaleString('vi-VN')&&$('.readingTime').title==='Giờ thiết bị'&&$('.qualityEstimate').getClientRects().length>0&&$('.qualityEstimate').getBoundingClientRect().top<$('.comparison').getBoundingClientRect().top&&$('.estimateValue').textContent==='Còn 3–4 ngày'&&$('.careAction').textContent.includes('63°C')&&$('.reportData').textContent.includes(tag)&&$('.storage').textContent.includes('Chợ thử')&&!$('[data-act=seal]')"));
+  const storageKey=JSON.stringify('freshleaf-user52:'+id);
+  const raw=await ev('localStorage.getItem('+storageKey+')');
+  assert.equal(JSON.parse(raw).code,id,'exact printed fixture storage key');
   await bounds('main .breadcrumb [data-act=shelf]');await click('main .breadcrumb [data-act=shelf]');await until(()=>ev("state()==='my'&&!!$('#rows')"),'direct saved report return to shelf '+id);
   const row=await ev("packages.findIndex(p=>p.code==="+JSON.stringify(id)+")");
   await click('[data-item="'+row+'"] button');await until(()=>ev("!!$('.readingTime')&&state()==="+JSON.stringify('my-'+id)),'reopened '+id);
-  assert(await ev("$('.detail16 .reportData').textContent.includes(tag)&&$('.detail16 .readingTime').getClientRects().length>0&&$('.detail16 .qualityEstimate').getClientRects().length>0&&!$('.detail16 [data-act=seal]')"));
-  assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
+  assert(await ev("$('.detail16 .reportData').textContent.includes("+JSON.stringify(id)+")&&$('.detail16 .readingTime').getClientRects().length>0&&$('.detail16 .readingTime').textContent===new Date(packages.find(p=>p.code==="+JSON.stringify(id)+").result.time).toLocaleString('vi-VN')&&$('.detail16 .qualityEstimate').getClientRects().length>0&&!$('.detail16 [data-act=seal]')"));
+  assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
   if(i<=5){
    // Capture a real, settled drawer. A translated semi-transparent animation
    // frame is not a useful report review or a stable reflow measurement.
@@ -298,7 +301,7 @@ try{
   }
   // Use the actual drawer Back control, then the header to reach home and enter the FL manually.
   await bounds('.detail16 .breadcrumb [data-act=back]');await click('.detail16 .breadcrumb [data-act=back]');await until(()=>ev("state()==='my'&&!$('.detail16')&&!!$('#rows')"),'drawer back '+id);
-  assert.equal(await ev('localStorage.getItem(prefix+'+JSON.stringify(id)+')'),raw);
+  assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
   if(i<=5){
    await ev("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
    const pantryProof=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-pantry.png',Buffer.from(pantryProof.data,'base64'));
@@ -311,7 +314,7 @@ try{
     const pointer=async selector=>{const hit=await ev(`(()=>{const b=$(${JSON.stringify(selector)});b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y))}})()`);assert(hit.hit,JSON.stringify({selector,hit}));await command('Input.dispatchMouseEvent',{type:'mousePressed',x:hit.x,y:hit.y,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:hit.x,y:hit.y,button:'left',clickCount:1})};
     await pointer('.hist [data-act=d4]');assert(await ev("day===4&&$('.hist [data-act=d4]').getAttribute('aria-pressed')==='true'&&$('#rows [data-item]')!==null&&$('#count').textContent==='1 / 1 gói'"));
     await pointer('#reset [data-act=reset]');assert(await ev("day===-1&&$('.hist [data-act=d4]').getAttribute('aria-pressed')==='false'&&!$('#reset').textContent&&$('#count').textContent==='1 / 1 gói'"));
-    assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
+    assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
    }
    await ev("document.documentElement.style.zoom='1';window.scrollTo(0,0)");
   }
@@ -319,7 +322,7 @@ try{
   assert(await ev("$('[data-act=liveQR]').classList.contains('mainbutton')&&$('[data-act=liveQR]').getBoundingClientRect().bottom<=innerHeight&&!$('.sampleEntry .mainbutton')"));
   await ev("$('#serial').value="+JSON.stringify(id)+";$('#codeInput').requestSubmit()");
   await until(()=>ev("mode==='saved'&&!!$('.qualityEstimate')"),'manual reopen '+id);
-  assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
+  assert.equal(await ev('localStorage.getItem('+storageKey+')'),raw);
  }
  await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear product document');
  await command('Page.navigate',{url:legacy});await until(()=>ev("state()==='my'&&packages.length===8&&!!$('#rows')"),'no-hash retains existing personal records');

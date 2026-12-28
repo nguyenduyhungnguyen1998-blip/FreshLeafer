@@ -278,12 +278,12 @@ function colorView(context,r,live=false,checked=false){
   quality:!live?'unknown':measured?'passed_image_checks':'not_checked'}
 }
 function recordedColor(r){return colorView('personal',r).name}
-function readingStamp(time){return new Date(time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}
+function readingStamp(time){return new Date(time).toLocaleString('vi-VN')}
 function colorBadge(i){
  const r=packages[i].result
  if(!r)return 'Chưa đọc màu'
  const v=colorView('personal',r)
- return '<span class="hueMark">'+dot(v.hex)+v.name+'</span><small>'+v.label+' · '+esc(readingStamp(r.time))+'</small>'
+ return '<span class="hueMark">'+dot(v.hex)+v.name+'</span><small title="Giờ thiết bị">'+v.label+' · '+esc(readingStamp(r.time))+'</small>'
 }
 function sampleSource(i){
  return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu trải nghiệm'
@@ -393,7 +393,7 @@ function resultPanel(i,r,saved){
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
  const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Trên trình duyệt này'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
- const detail=sample?'':(saved?'<br>Thời điểm lưu · '+readingStamp(r.time):'')+
+ const detail=sample?'':(saved?'<br>Thời điểm lưu (giờ thiết bị) · '+readingStamp(r.time):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
   '<p>DropFresh chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
@@ -409,7 +409,7 @@ function resultPanel(i,r,saved){
  ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
  <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
  <h2 aria-label="Màu ghi nhận: ${v.name}">${v.name}</h2><span class="sourceLabel">${v.label}</span>
- <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong>${!sample&&saved?'<span class="readingTime">'+esc(readingStamp(r.time))+'</span>':''}</div></div>
+ <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong>${!sample&&saved?'<span class="readingTime" title="Giờ thiết bị">'+esc(readingStamp(r.time))+'</span>':''}</div></div>
  ${!sample&&saved?colorLimit()+remainingCard(packages[i]):''}
  ${compare}
  ${!sample&&saved?'':colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
