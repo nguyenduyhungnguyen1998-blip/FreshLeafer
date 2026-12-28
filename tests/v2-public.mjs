@@ -66,11 +66,11 @@ try{
    assert(await ev("!document.querySelector('.stats [aria-pressed=true]')"));
   }
   await ev("scrollTo(0,0)");await shot(w,h,'pantry-filters-reset');
-  await ev("let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'));let s=document.querySelector('#storage');s.value='cool';s.dispatchEvent(new Event('change'))");
+  await ev("(()=>{let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'));let s=document.querySelector('#storage');s.value='cool';s.dispatchEvent(new Event('change'))})()");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),1);await click('[data-group="saved"]');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),0);
   assert(await ev("!document.querySelector('#reset').hidden&&!document.querySelector('.clearGroup')"));await bounds('#reset');await shot(w,h,'filter-compound');await click('#reset');
   assert(await ev("document.querySelector('#query').value===''&&document.querySelector('#storage').value==='all'&&document.querySelector('#reset').hidden&&!document.querySelector('.stats [aria-pressed=true]')&&document.querySelectorAll('[data-open]').length===5"));
-  await ev("let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))");
+  await ev("(()=>{let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))})()");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Dữ liệu mẫu')&&document.querySelector('#savedTime').textContent.includes('Mốc minh họa')&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-01"]');assert.equal(await title(),'Tôm sú');
