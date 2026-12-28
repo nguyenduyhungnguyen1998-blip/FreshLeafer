@@ -299,7 +299,7 @@ function signalPanel(v){
  if(v.source==='unknown')return ''
  const demo=v.context==='sample'
  return `<aside class="signalPanel" data-observed="${v.hex}" aria-label="Phân tích màu">
- <div class="signalHeading"><div><small>Giấy thử DOPFRESH</small><h3>Đối chiếu màu</h3></div><span class="signalPill">So màu</span></div>
+ <div class="signalHeading"><div><small>Giấy thử DropFresh</small><h3>Đối chiếu màu</h3></div><span class="signalPill">So màu</span></div>
  <p>Chọn màu gần giống với giấy trước khi thử.</p>
  <div class="signalPair"><div><span class="signalSwatch signalInitial"></span><small>Màu đối chiếu</small><b class="signalInitialName">Chọn bên dưới</b></div><div><span class="signalSwatch" style="background:${v.hex}"></span><small>Màu ghi nhận</small><b>${v.name}</b></div></div>
  <div class="signalChoices" role="group" aria-label="Chọn màu đối chiếu">${[1,2,3].map(k=>`<button type="button" data-reference="${k}" aria-pressed="false"><span style="background:${tones[k]}" aria-hidden="true"></span>${names[k]}</button>`).join('')}</div>
@@ -391,7 +391,7 @@ function resultPanel(i,r,saved){
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?'<br>Thời điểm lưu · '+new Date(r.time).toLocaleString('vi-VN'):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
-  '<p>DOPFRESH chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
+  '<p>DropFresh chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
@@ -431,7 +431,7 @@ function timing(p){
 function readingCard(i){
  const p=packages[i],saved=p.result
  if(saved||mode==='result')return resultPanel(i,saved||{hex:measurement||tones[selected],manual:!measurement},!!saved)
- return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">DOPFRESH chỉ lưu màu, không lưu ảnh của bạn.</p>`
+ return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">DropFresh chỉ lưu màu, không lưu ảnh của bạn.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}

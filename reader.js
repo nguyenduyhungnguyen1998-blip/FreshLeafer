@@ -79,7 +79,7 @@ function readImage(file){
  if(file.size>16*1024*1024)return fail('Ảnh lớn hơn 16 MB.')
  const type=(file.type||'').toLowerCase()
  if(!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif|bmp)$/.test(type)&&
- !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('DOPFRESH chưa mở được loại ảnh này.')
+ !((!type||type==='application/octet-stream')&&/\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i.test(file.name||'')))return fail('DropFresh chưa mở được loại ảnh này.')
  const img=new Image(),url=URL.createObjectURL(file)
  revokePhoto=()=>URL.revokeObjectURL(url)
  img.onerror=()=>fail('Máy chưa mở được ảnh này.')

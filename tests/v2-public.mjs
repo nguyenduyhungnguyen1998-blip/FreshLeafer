@@ -41,6 +41,7 @@ try{
   await open();
   const before=await ev('JSON.stringify([localStorage,sessionStorage])');
   assert.equal(await title(),'Mở một phiếu thử');
+  assert(await ev("document.title.includes('DropFresh')&&document.querySelector('header img').alt==='DropFresh'&&document.querySelector('header img').naturalWidth===648&&document.querySelector('.bar span').textContent.includes('DropFresh')"));
   assert(await ev("document.querySelector('.demoHome a').href.endsWith('/FreshLeafer/#home')"));await shot(w,h,'home');await click('#help');assert.equal(await title(),'3 bước đọc giấy thử');assert(await ev("document.querySelector('.guideIntro').textContent.includes('Mã QR mở phiếu')&&document.querySelector('.guideNext').textContent.includes('MẪU-01')"));await shot(w,h,'guide');await click('#start');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('MẪU-01')"));await click('#home');
   await ev("document.querySelector('#sampleCode').value='FL-83480001';document.querySelector('#manual').requestSubmit()");
   assert(await ev("document.querySelector('[role=alert]').textContent.includes('Giấy thật')"));
@@ -71,6 +72,29 @@ try{
   await click('#read');await click('#manualColor');await click('#tone0');await ev("document.querySelector('#seal').scrollIntoView({block:'center',behavior:'instant'})");await shot(w,h,'preview',2);
   assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng hay độ an toàn')"));
  }
+
+ // The V2 test retains its original strict project-prefix boundary before visiting V1.
+ assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));
+ const v2RequestCount=all.length;
+ // Brand and printed QR compatibility: inspect the actual legacy app, never submit a real form.
+ const legacy=url.replace(/v2\/$/,'');
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,936]]){
+  await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
+  await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear');
+  await command('Page.navigate',{url:legacy+'#home'});
+  await until(()=>ev("document.readyState==='complete'&&!!document.querySelector('header svg')&&document.querySelector('main').children.length>0"),'legacy home');
+  assert(await ev("document.title.includes('DropFresh')&&document.querySelector('header svg').getAttribute('aria-label')==='DropFresh'&&document.querySelector('header svg').getAttribute('viewBox')==='0 0 648 100'"));
+  const brandBounds=await ev("(()=>{const r=document.querySelector('header svg').getBoundingClientRect(),n=document.querySelector('header nav').getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,navLeft:n.left,top:r.top,bottom:r.bottom,navTop:n.top,overflow:document.documentElement.scrollWidth-innerWidth}})()");
+  assert(brandBounds.width>0&&brandBounds.height>0&&(brandBounds.right<=brandBounds.navLeft+1||brandBounds.bottom<=brandBounds.navTop+1)&&brandBounds.overflow<=1,JSON.stringify({w,h,brandBounds}));
+  const d=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-legacy-brand.png',Buffer.from(d.data,'base64'));metrics.push({w,h,state:'legacy-brand',...brandBounds});
+ }
+ const unchanged=await ev('JSON.stringify([localStorage,sessionStorage])');
+ for(let i=1;i<=8;i++){
+  const id='FL-8348000'+i;await command('Page.navigate',{url:legacy+'#'+id});await until(()=>ev("document.querySelector('.paperEntry .breadcrumb')?.textContent.includes("+JSON.stringify(id)+")"),'printed '+id);
+  assert(await ev("document.querySelector('.paperEntry .breadcrumb').textContent.includes('Chưa kích hoạt')&&!!document.querySelector('#paper')"));
+  assert.equal(await ev('JSON.stringify([localStorage,sessionStorage])'),unchanged);
+ }
+ console.log('DropFresh legacy brand 4 viewports and 8 exact printed QR routes PASS; no storage changes');
  writeFileSync(evidence+'/metrics.json',JSON.stringify(metrics,null,2));assert.equal(errors.length,0,errors.join('\n'));
- assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
+ assert(all.slice(v2RequestCount).every(p=>p.startsWith('/FreshLeafer/')||p==='/favicon.ico'),JSON.stringify(all.slice(v2RequestCount)));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
 }finally{ws?.close();chrome?.kill();server.close();await pause(200);rmSync(temp,{recursive:true,force:true})}
