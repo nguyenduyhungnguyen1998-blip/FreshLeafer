@@ -298,8 +298,23 @@ main{container-type:inline-size;container-name:df-main}
  .keys{width:100%}
  .keys button{min-width:0;overflow-wrap:anywhere}
  .keys small{width:auto;min-width:0}
- .hist{min-width:0}
- .hist small{overflow-wrap:anywhere}
+ /* Seven columns cannot fit this actual content width at 200% zoom.
+    Reflow the same seven filter buttons as horizontal bars. Their visible
+    date/count already contain the tooltip's information; no invisible,
+    absolutely positioned duplicate should extend the chart's scroll area. */
+ .hist{min-width:0;max-width:100%;height:auto;margin:0;gap:4px;grid-template-columns:minmax(0,1fr)}
+ .hist:before{display:none}
+ .hist button{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"date count" "bar bar";align-items:center;align-content:center;
+  gap:3px 5px;width:100%;max-width:100%;min-width:0;min-height:48px;padding:6px;
+  text-align:left;white-space:normal;overflow-wrap:anywhere;
+ }
+ .hist button small{grid-area:date;min-width:0;min-height:0;height:auto;padding:0;text-align:left;overflow-wrap:anywhere}
+ .hist button span{grid-area:count;min-width:0;margin:0;text-align:right;overflow-wrap:anywhere}
+ .hist button span:after{content:" gói";font-size:11px;font-weight:400}
+ .hist button i{grid-area:bar;justify-self:start;width:var(--size);height:8px;max-width:100%;border-radius:4px;transform-origin:left center}
+ .hist button em{display:none} /* redundant date/count; same visible content and existing aria-label */
  .inventory .tools{grid-template-columns:minmax(0,1fr)}
  .inventory .tools h2,.inventory .tools label{grid-column:1}
  .inventory tbody tr{grid-template-columns:minmax(0,1fr)}
@@ -332,4 +347,14 @@ main{container-type:inline-size;container-name:df-main}
  .detail16 .storage .meta b{max-width:100%;text-align:left;overflow-wrap:anywhere}
  .detail16 .meter button,.detail16 .storage button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
  .detail16 .meter .colorFacts,.detail16 .qualityEstimate a{overflow-wrap:anywhere}
+}
+
+/* Keep a whole purchase date readable in the two-tile normal phone report.
+   At 200% the actual drawer is narrower and already uses a larger, single
+   column; these container ranges intentionally do not apply there. */
+@container df-report (min-width:256px) and (max-width:330px){
+ .reportMetrics .purchaseValue{font-size:16px;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+}
+@container df-main (min-width:241px) and (max-width:330px){
+ .reportMetrics .purchaseValue{font-size:16px;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 }

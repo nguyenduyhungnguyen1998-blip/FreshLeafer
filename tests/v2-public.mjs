@@ -277,12 +277,23 @@ try{
    // Capture a real, settled drawer. A translated semi-transparent animation
    // frame is not a useful report review or a stable reflow measurement.
    await until(()=>ev("(()=>{const pane=$('.detail16'),screen=pane?.closest('.screen');return !!screen&&getComputedStyle(screen).opacity==='1'&&getComputedStyle(pane).transform==='none'&&![...screen.getAnimations(),...pane.getAnimations()].some(a=>a.playState==='running')})()"),'settled root report '+w);
+   // Only wait here for an unoccluded visual capture; interaction, storage and
+   // legacy warning/flight gates remain unchanged and have already executed.
+   await until(()=>ev("!document.querySelector('#tip')?.classList.contains('toast16')"),'settled save notification for capture '+w);
    const proof=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report.png',Buffer.from(proof.data,'base64'));
+   if(w===320){
+    const dateFit=await ev("(()=>{const e=$('.detail16 .purchaseValue'),r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const lines=[...range.getClientRects()];return {text:e.textContent,lines:lines.length,inside:lines.every(x=>x.left>=r.left-.5&&x.right<=r.right+.5),client:e.clientWidth,scroll:e.scrollWidth}})()");
+    assert(dateFit.lines===1&&dateFit.inside&&dateFit.scroll<=dateFit.client+1,'320 purchase date must fit without orphan digit '+JSON.stringify(dateFit));
+   }
    await ev("document.documentElement.style.zoom='2';new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
    const z=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report-200.png',Buffer.from(z.data,'base64'));
    const zoom=await ev(`(()=>{const pane=$('.detail16'),root=document.documentElement;const inspect=(el,edge)=>{const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id||'',cls:typeof el.className==='string'?el.className:String(el.className?.baseVal||''),act:el.dataset.act||'',client:el.clientWidth,scroll:el.scrollWidth,left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),over:Math.max((el.scrollWidth||0)-(el.clientWidth||0),r.right-edge.right,edge.left-r.left)}};const suspects=(box,edge)=>[box,...box.querySelectorAll('*')].filter(x=>x.getClientRects().length).map(x=>inspect(x,edge)).filter(x=>x.width>0&&x.over>1).sort((a,b)=>b.over-a.over).slice(0,24);return {rootScroll:root.scrollWidth,viewport:innerWidth,paneScroll:pane.scrollWidth,paneClient:pane.clientWidth,rootSuspects:suspects(document.body,{left:0,right:innerWidth}),paneSuspects:suspects(pane,pane.getBoundingClientRect())}})()`);
    console.log('Unified report zoom geometry',w,JSON.stringify(zoom));
    assert(zoom.rootScroll<=zoom.viewport+1&&zoom.paneScroll<=zoom.paneClient+1,'root 200% report overflow '+w+' '+JSON.stringify(zoom));
+   if(w===320){
+    const chart=await ev("(()=>{const h=$('main .hist'),r=h.getBoundingClientRect(),bs=[...h.querySelectorAll('button')];return {count:bs.length,rows:bs.map(b=>{const q=b.getBoundingClientRect();return {act:b.dataset.act,label:b.getAttribute('aria-label'),target:b.offsetHeight,display:getComputedStyle(b).display,inside:q.left>=r.left-.5&&q.right<=r.right+.5,visible:[b.querySelector('small'),b.querySelector('span'),b.querySelector('i')].every(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0)}})}})()");
+    assert(chart.count===7&&chart.rows.every((x,j)=>x.act==='d'+j&&x.label&&x.target>=48&&x.display==='grid'&&x.inside&&x.visible),'all seven narrow expiry filters retain values and touch targets '+JSON.stringify(chart));
+   }
    await ev("document.documentElement.style.zoom='1'");
   }
   // Use the actual drawer Back control, then the header to reach home and enter the FL manually.
