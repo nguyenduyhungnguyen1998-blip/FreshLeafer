@@ -264,7 +264,7 @@ function observeDecision(){
     if(!el.contains(hit))misses.push([i,x,y,hit?.className])
    }
   })
-  frames.push({ms:Math.round(t-start),flying,visible,misses,shift})
+  frames.push({ms:Math.round(t-start),flying,visible,misses,shift,viewport:[innerWidth,innerHeight],bounds:rects.map(r=>({left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height})),headerHeight:document.querySelector('header').getBoundingClientRect().height})
   if(t-start<680||flying)requestAnimationFrame(sample)
   else window.decisionDone=true
  }

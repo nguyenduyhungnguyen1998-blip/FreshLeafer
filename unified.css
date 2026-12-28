@@ -244,3 +244,92 @@ header nav{flex-wrap:wrap;max-width:100%}
  .inventory tbody td:last-child{white-space:nowrap}
 }
 .measured .pack .nickname{white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere;max-width:100%}
+
+/* Unified layout remedy for the observed 320px decision frame and report zoom.
+   The header uses a predictable four-target width, instead of wrapping into
+   two lines solely because the four labels have different intrinsic widths.
+   At an actually narrower layout (including 200% zoom), the nav itself wraps. */
+@media(max-width:380px){
+ header nav{flex:0 1 192px;width:192px;max-width:100%;justify-content:flex-end}
+ header nav button,header .help,header nav button:last-child{
+  flex:0 0 48px;width:48px;min-width:48px;max-width:48px;min-height:48px;padding:0 3px;
+ }
+}
+@media(max-width:225px){
+ header nav{flex:1 1 100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ header nav button,header .help,header nav button:last-child{width:100%;max-width:none}
+}
+/* The longest existing code-entry error needs two lines at 320px. Preserve
+   that space both when empty and when an error is displayed. */
+#codeInput #problem{min-height:2.6em}
+
+/* Keep the actual unsealed decision and both full warnings in the viewport
+   during the whole photo flight. Save space only in stable layout/padding;
+   never use inflight-dependent geometry, crop the photo/ROI or shrink the hit
+   target. All warning copy and existing accessible controls are unchanged. */
+@media(max-width:400px) and (max-height:660px){
+ .wrap.measured:has(.meter .sealNotice) .pack{padding-block:5px}
+ .wrap.measured:has(.meter .sealNotice) .pack .pair h1{margin-block:0 2px}
+ .wrap.measured:has(.meter .sealNotice) .active16{padding-block:8px 12px;margin-top:4px}
+ .wrap.measured:has(.meter .sealNotice) .resultcard{padding-block:7px;margin-block:4px}
+ .wrap.measured:has(.meter .sealNotice) .meter .comparison{margin-block:3px}
+ .wrap.measured:has(.meter .sealNotice) .meter .comparison .sample.on:only-child{min-height:28px;padding-block:3px}
+ .wrap.measured:has(.meter .sealNotice) .meter .colorLimit,
+ .wrap.measured:has(.meter .sealNotice) .meter .sealNotice{margin-block:4px}
+ .wrap.measured:has(.meter .sealNotice) .meter [data-act=seal]{min-height:48px;margin-top:2px}
+}
+
+/* CSS zoom can leave the viewport media queries at 320px while the actual
+   content boxes are about half that width. Query the real inline containers,
+   not the viewport, and reflow full information instead of clipping it. */
+main{container-type:inline-size;container-name:df-main}
+.detail16{container-type:inline-size;container-name:df-report}
+@container df-main (max-width:240px){
+ #codeInput #problem{min-height:3.9em}
+ .heading{gap:6px}
+ .heading>div:first-child{width:100%}
+ .heading .dashActions{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ .heading .dashActions button,.firstCopy button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .graphs article,.graphs section,.distribution,.keys{min-width:0;max-width:100%}
+ .graphs section{flex-wrap:wrap;gap:4px}
+ .distribution{flex-direction:column;height:auto}
+ .wheel{width:min(110px,100%);height:auto;aspect-ratio:1;margin:0}
+ .keys{width:100%}
+ .keys button{min-width:0;overflow-wrap:anywhere}
+ .keys small{width:auto;min-width:0}
+ .hist{min-width:0}
+ .hist small{overflow-wrap:anywhere}
+ .inventory .tools{grid-template-columns:minmax(0,1fr)}
+ .inventory .tools h2,.inventory .tools label{grid-column:1}
+ .inventory tbody tr{grid-template-columns:minmax(0,1fr)}
+ .inventory tbody td:nth-child(n){grid-column:1;grid-row:auto}
+ .inventory tbody td:nth-child(2),.inventory tbody td:nth-child(3),.inventory tbody td:nth-child(8){display:none}
+ .inventory tbody th button{flex-wrap:wrap;justify-content:flex-start}
+ .inventory tbody th button .openLabel{margin-left:0}
+ .sampleIntro{flex-wrap:wrap}
+ .sampleIntro img{max-width:100%}
+ .homeSteps{grid-template-columns:1fr}
+}
+@container df-report (max-width:255px){
+ .detail16 .wrap,.detail16 .flow,.detail16 .right16,.detail16 .surface,.detail16 .meter{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .detail16 .breadcrumb{flex-wrap:wrap;gap:3px}
+ .detail16 .breadcrumb .back{flex:1 1 100%;min-width:0;max-width:100%;white-space:normal}
+ .detail16 .breadcrumb>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .detail16 .measured .pack{flex-wrap:wrap;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
+ .detail16 .measured .pack .pair{flex:1 1 100%;min-width:0;padding:0}
+ .detail16 .measured .pack .picture{width:min(100%,94px);height:auto;aspect-ratio:1;max-width:100%}
+ .detail16 .measured .pack .picture .food{width:100%;height:100%}
+ .detail16 .meter .resultcard{flex-wrap:wrap;align-items:flex-start;gap:6px;padding:8px}
+ .detail16 .meter .resultcard i{margin:0;max-width:100%;width:72px}
+ .detail16 .meter .resultcard>div{flex:1 1 100%;min-width:0;max-width:100%}
+ .detail16 .meter .saveState{max-width:100%;overflow-wrap:anywhere}
+ .detail16 .meter .comparison .sample{flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}
+ .detail16 .meter .comparison .sample b{margin-left:0;max-width:100%;white-space:normal}
+ .detail16 .reportMetrics,.detail16 .reportData,.detail16 .signalPair,.detail16 .signalChoices{grid-template-columns:minmax(0,1fr)}
+ .detail16 .reportData dd{text-align:left;margin-bottom:5px;max-width:100%}
+ .detail16 .storage .meta div{flex-wrap:wrap;gap:4px}
+ .detail16 .storage .meta b{max-width:100%;text-align:left;overflow-wrap:anywhere}
+ .detail16 .meter button,.detail16 .storage button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .detail16 .meter .colorFacts,.detail16 .qualityEstimate a{overflow-wrap:anywhere}
+}

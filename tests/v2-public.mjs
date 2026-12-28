@@ -274,9 +274,16 @@ try{
   assert(await ev("$('.detail16 .reportData').textContent.includes(tag)&&$('.detail16 .readingTime').getClientRects().length>0&&$('.detail16 .qualityEstimate').getClientRects().length>0&&!$('.detail16 [data-act=seal]')"));
   assert.equal(await ev('localStorage.getItem(prefix+tag)'),raw);
   if(i<=5){
+   // Capture a real, settled drawer. A translated semi-transparent animation
+   // frame is not a useful report review or a stable reflow measurement.
+   await until(()=>ev("(()=>{const pane=$('.detail16'),screen=pane?.closest('.screen');return !!screen&&getComputedStyle(screen).opacity==='1'&&getComputedStyle(pane).transform==='none'&&![...screen.getAnimations(),...pane.getAnimations()].some(a=>a.playState==='running')})()"),'settled root report '+w);
    const proof=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report.png',Buffer.from(proof.data,'base64'));
-   await ev("document.documentElement.style.zoom='2'");assert(await ev("document.documentElement.scrollWidth<=innerWidth+1&&$('.detail16').scrollWidth<=$('.detail16').clientWidth+1"),'root 200% report overflow '+w);
-   const z=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report-200.png',Buffer.from(z.data,'base64'));await ev("document.documentElement.style.zoom='1'");
+   await ev("document.documentElement.style.zoom='2';new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+   const z=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-unified-root-report-200.png',Buffer.from(z.data,'base64'));
+   const zoom=await ev(`(()=>{const pane=$('.detail16'),root=document.documentElement;const inspect=(el,edge)=>{const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id||'',cls:typeof el.className==='string'?el.className:String(el.className?.baseVal||''),act:el.dataset.act||'',client:el.clientWidth,scroll:el.scrollWidth,left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),over:Math.max((el.scrollWidth||0)-(el.clientWidth||0),r.right-edge.right,edge.left-r.left)}};const suspects=(box,edge)=>[box,...box.querySelectorAll('*')].filter(x=>x.getClientRects().length).map(x=>inspect(x,edge)).filter(x=>x.width>0&&x.over>1).sort((a,b)=>b.over-a.over).slice(0,24);return {rootScroll:root.scrollWidth,viewport:innerWidth,paneScroll:pane.scrollWidth,paneClient:pane.clientWidth,rootSuspects:suspects(document.body,{left:0,right:innerWidth}),paneSuspects:suspects(pane,pane.getBoundingClientRect())}})()`);
+   console.log('Unified report zoom geometry',w,JSON.stringify(zoom));
+   assert(zoom.rootScroll<=zoom.viewport+1&&zoom.paneScroll<=zoom.paneClient+1,'root 200% report overflow '+w+' '+JSON.stringify(zoom));
+   await ev("document.documentElement.style.zoom='1'");
   }
   // Use the actual drawer Back control, then the header to reach home and enter the FL manually.
   await bounds('.detail16 .breadcrumb [data-act=back]');await click('.detail16 .breadcrumb [data-act=back]');await until(()=>ev("state()==='my'&&!$('.detail16')&&!!$('#rows')"),'drawer back '+id);
