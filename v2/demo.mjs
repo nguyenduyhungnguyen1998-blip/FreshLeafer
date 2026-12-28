@@ -131,7 +131,7 @@ function pantry(){
   <div id="charts"></div>
   <form id="find" autocomplete="off">
    <div class="resultTitle"><h2>Danh sách thực phẩm</h2><p role="status" id="result"></p></div>
-   <label class="search">${icon('search')}<input type="search" id="query" aria-label="Tìm theo tên, biệt danh hoặc mã mẫu" placeholder="Tìm món, mã"></label>
+   <label class="search">${icon('search')}<input type="search" id="query" aria-label="Tìm theo tên, biệt danh hoặc mã mẫu" placeholder="Tìm gói"></label>
    <select aria-label="Nơi cất" id="storage">${Object.entries(options).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select>
    <button type="button" id="reset" class="text" hidden>Bỏ lọc</button>
   </form>
