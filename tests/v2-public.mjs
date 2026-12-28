@@ -253,6 +253,7 @@ try{
  // The following are full product journeys in this same disposable loopback profile.
  // No physical QR, real account, production origin, or real food record is involved.
  const rootSizes=[[320,568],[390,844],[768,1024],[1024,768],[1366,936]];
+ const expectedRecords=[];
  for(let i=1;i<=8;i++){
   const [w,h]=rootSizes[(i-1)%rootSizes.length],id='FL-8348000'+i;
   await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
@@ -271,6 +272,7 @@ try{
   const storageKey=JSON.stringify('freshleaf-user52:'+id);
   const raw=await ev('localStorage.getItem('+storageKey+')');
   assert.equal(JSON.parse(raw).code,id,'exact printed fixture storage key');
+  expectedRecords.push([id,raw]);
   await bounds('main .breadcrumb [data-act=shelf]');await click('main .breadcrumb [data-act=shelf]');await until(()=>ev("state()==='my'&&!!$('#rows')"),'direct saved report return to shelf '+id);
   const row=await ev("packages.findIndex(p=>p.code==="+JSON.stringify(id)+")");
   await click('[data-item="'+row+'"] button');await until(()=>ev("!!$('.readingTime')&&state()==="+JSON.stringify('my-'+id)),'reopened '+id);
@@ -335,7 +337,17 @@ try{
   console.log('Unified printed FL journey PASS',id,w+'x'+h,'registration, one seal, report reopen, actual Back pointer, manual reopen, unchanged exact record');
  }
  await command('Page.navigate',{url:'about:blank'});await until(()=>ev("location.href==='about:blank'"),'clear product document');
- await command('Page.navigate',{url:legacy});await until(()=>ev("state()==='my'&&packages.length===8&&!!$('#rows')"),'no-hash retains existing personal records');
+ await command('Page.navigate',{url:legacy});
+ // Page.navigate acknowledges before the new document's scripts initialize.
+ // Poll the exact completed, no-hash document before accessing lexical app
+ // globals; require the same real personal pantry, not a placeholder.
+ await until(()=>ev("location.href==="+JSON.stringify(legacy)+"&&document.readyState==='complete'&&typeof state==='function'&&typeof packages!=='undefined'&&typeof $==='function'&&state()==='my'&&packages.length===8&&!!$('#rows')"),'no-hash retains existing personal records');
+ assert.equal(expectedRecords.length,8,'all printed fixtures captured');
+ assert.deepEqual(await ev("packages.map(p=>p.code).sort()"),expectedRecords.map(([id])=>id).sort(),'cold no-hash exact package identity');
+ assert.equal(await ev("document.querySelectorAll('#rows [data-item]').length"),8,'cold no-hash all eight pantry rows');
+ const coldRecords=await ev(JSON.stringify(expectedRecords.map(([id])=>id))+".map(id=>[id,localStorage.getItem('freshleaf-user52:'+id)])");
+ assert.deepEqual(coldRecords,expectedRecords,'cold no-hash preserves every exact raw sealed record');
+ console.log('Unified root cold/no-hash reload PASS',expectedRecords.length,'exact raw sealed records and visible pantry rows');
  console.log('Unified root: 8 exact printed route fixtures through registration, manual color, one seal, pantry reopen, manual-code reopen, existing-data landing; synthetic storage only');
  writeFileSync(evidence+'/metrics.json',JSON.stringify(metrics,null,2));assert.equal(errors.length,0,errors.join('\n'));
  assert(all.slice(v2RequestCount).every(p=>p.startsWith('/FreshLeafer/')||p==='/favicon.ico'),JSON.stringify(all.slice(v2RequestCount)));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
