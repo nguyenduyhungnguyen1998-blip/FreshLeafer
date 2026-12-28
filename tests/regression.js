@@ -27,7 +27,11 @@ async function checkGuide(text,close='cancel'){
 await document.fonts.ready;
 prefs.level='full';prefs.buzz=true;applyMotion();const calls=[],animate=Element.prototype.animate
 Element.prototype.animate=function(frames,options){calls.push([this,options,frames,this.getBoundingClientRect()]);return animate.call(this,frames,options)}
-ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'open file from clean storage')
+ok(state()==='home'&&!!$('[data-act=liveQR]')&&!!$('#serial')&&!$('.inventory'),'open file from clean storage: real paper first')
+ok($('[data-act=liveQR]').getBoundingClientRect().bottom<=innerHeight&&$('[data-act=liveQR]').offsetHeight>=48,'clean home first QR reachable')
+ok($('[data-act=liveQR]').classList.contains('mainbutton')&&!$('.sampleEntry .mainbutton'),'real QR sole strong action')
+click('demoShelf')
+ok(state()==='tu'&&!!$('.inventory')&&all('[data-item]').length===6,'explicit practice shelf retains six rows')
 fit('cold dashboard');naturalCopy('shelf')
 ok($('header .help').textContent==='Hướng dẫn'&&!$('#q').getAttribute('aria-label').includes('nơi mua'),'sample search scope')
 await checkGuide('Bạn có giấy thử')

@@ -142,17 +142,18 @@ function customerRoute(r,was){
  index=i;if(packages[i].result)mode='saved';paint();return true
 }
 function landing(){
- main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Xem tủ trải nghiệm':'Quay lại'),'back')}<span>Đọc giấy thử</span></div>
+ main.innerHTML=`<div class="wrap addPaper"><div class="breadcrumb">${btn('exitAdd',backIcon+(addOrigin==='tu'?'Về tủ trải nghiệm':'Tủ của tôi'),'back')}<span>Đọc giấy thử</span></div>
  <div class="flow">
  <div class="paperMain"><article class="surface form">
- <h2>Mở phiếu thử</h2>
+ <div class="homeEyebrow">GIẤY THỬ MÀU</div><h2>Mở phiếu thử</h2>
+ <p class="heroLead">Quét mã trên giấy để tìm đúng gói thực phẩm.</p>
  ${btn('liveQR',scan+'Quét mã QR')}
  <div class="orCode">hoặc</div>
  <form id="codeInput"><label>Nhập mã trên giấy<input id="serial" maxlength="160" autocapitalize="characters" autocomplete="off" placeholder="Mã in dưới QR" aria-describedby="serialExample problem"></label>
  <small id="serialExample" class="serialExample">Ví dụ: FL-7B30A192</small><div class="error" role="alert" id="problem"></div><button class="mainbutton">Mở phiếu bằng mã</button></form>
  <p class="shortnote">Phiếu lưu trên trình duyệt này.</p></article></div>
- <div class="paperAside"><div class="pack"><div class="pair"><div><h1>Một giấy cho một lần thử</h1><p>Quét QR trên giấy thử, chọn món rồi kích hoạt. Khi đến lúc đọc, chụp ô đổi màu.</p><p>Đã lưu màu? Mở lại mã để xem kết quả. Lần thử mới cần giấy mới.</p></div></div></div>
- <div class="sampleEntry surface"><strong>Chưa có giấy thử?</strong><p class="muted">Thử đọc ô màu trên khay cá hồi hoặc tập điền phiếu và tự chọn màu.</p>${btn('quickScan','Thử đọc màu','outline')}${btn('link:FL-07',added?'Mở phiếu trải nghiệm đã lưu':'Thử từ đầu','outline')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ trải nghiệm','textbtn')}</div></div></div></div>`
+ <div class="paperAside"><div class="pack homeExplainer"><div class="homePhoto"><img src="${photo}" alt="Khay cá hồi trong trải nghiệm, mã QR cạnh ô đổi màu"><small>Ảnh trải nghiệm</small></div><div class="pair"><div><h1>Một giấy cho một lần thử</h1><ol class="homeSteps"><li><b>1</b><span>Quét mã trên giấy</span></li><li><b>2</b><span>Đọc ô đổi màu</span></li><li><b>3</b><span>Xem lại và lưu</span></li></ol><p>Đã lưu màu? Mở lại mã để xem phiếu. Lần thử mới cần giấy mới.</p></div></div></div>
+ <div class="sampleEntry surface"><strong>Khám phá cách sử dụng</strong><p class="muted">Thử các thao tác trên phiếu trải nghiệm trước khi dùng giấy của bạn.</p>${btn('quickScan','Thử đọc màu','textbtn')}${btn('link:FL-07',added?'Mở phiếu trải nghiệm đã lưu':'Thử từ đầu','textbtn')}${addOrigin==='tu'?'':btn('demoShelf','Xem tủ trải nghiệm','textbtn')}</div></div></div></div>`
  const serial=$('#serial'),problem=$('#problem')
  serial.oninput=()=>{problem.textContent='';serial.removeAttribute('aria-invalid')}
  $('#codeInput').onsubmit=e=>{
@@ -168,6 +169,7 @@ function gramHint(value){
  return Number(value)>0?'Nhập số gam nguyên từ 1 đến 99.999.':'Nhập số gam lớn hơn 0, ví dụ 350.'
 }
 function register(){
+ clearQuickEntry()
  const x=pending||{type:unknownFood,storage:4,bought:'',weight:'',exp:'',placeKind:'unknown',description:'',fields:{source:''}}
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Chưa kích hoạt</span></div><div class="flow">
@@ -212,7 +214,7 @@ function register(){
  which.onchange=updateDish;preview()
  $('#paper').oninput=changedPaper;$('#paper').onchange=changedPaper
  $('#paper').onsubmit=e=>{
-  e.preventDefault()
+  e.preventDefault();clearQuickEntry()
   const bad=Array.from($('#paper').elements).find(el=>!el.validity.valid)
   if(bad){
    if(bad.closest('details'))bad.closest('details').open=true
@@ -228,6 +230,7 @@ function register(){
   }
   editing=false;pending=p;saveDraftValues(p);review(p);if(conflict)warnConflict()
  }
+ mountQuickEntry($('#paper'))
  window.scrollTo(0,0)
 }
 function review(p){
@@ -259,7 +262,7 @@ function storageCard(i){
  return `<article class="surface storage"><h2>Theo dõi &amp; bảo quản</h2><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div>
  ${d===null?'':past===null?'<small>Hạn '+date(d)+'</small>':'<div class="time"><i style="width:'+(d<=0?100:Math.round(past*100/(past+d)))+'%"></i></div><small>Hạn '+date(d)+'</small>'}
 
- <div class="careInfo"><b>${cold(i)}</b> · ${past===null?'Chưa ghi ngày mua':'Mua ngày '+dayText(p.bought)}</div>
+ <div class="careInfo"><b>${cold(i)}</b> · ${past===null?'Chưa ghi ngày mua':'Mua ngày '+dayText(p.bought)}</div><dl class="reportData"><dt>Mã giấy thử</dt><dd>${esc(p.code)}</dd>${field(i,'title')?'<dt>Tên gọi riêng</dt><dd>'+esc(field(i,'title'))+'</dd>':''}<dt>Khối lượng</dt><dd>${p.weight?p.weight+' g':'—'}</dd><dt>Ngày mua</dt><dd>${dayText(p.bought)}</dd><dt>Hạn trên bao bì</dt><dd>${dayText(p.exp)}</dd></dl>
  <div class="note"><b>Thời gian bảo quản khuyến nghị</b><br>${note}${reference?'<div class="reference52">'+reference+'</div>':''}</div>
  <p class="careNext"><b>Việc nên làm</b> · ${next}</p>${personalDetails(i)}</article>`
 }
@@ -277,11 +280,12 @@ function colorView(context,r,live=false,checked=false){
   quality:!live?'unknown':measured?'passed_image_checks':'not_checked'}
 }
 function recordedColor(r){return colorView('personal',r).name}
+function readingStamp(time){return new Date(time).toLocaleString('vi-VN')}
 function colorBadge(i){
  const r=packages[i].result
  if(!r)return 'Chưa đọc màu'
  const v=colorView('personal',r)
- return dot(v.hex)+v.name+'<small>'+v.label+'</small>'
+ return '<span class="hueMark">'+dot(v.hex)+v.name+'</span><small title="Giờ thiết bị">'+v.label+' · '+esc(readingStamp(r.time))+'</small>'
 }
 function sampleSource(i){
  return readings[i]?colorView('sample',readings[i]).label:'Dữ liệu trải nghiệm'
@@ -359,7 +363,9 @@ function careDecision(p,now=dayNow()){
 function remainingCard(p){
  const e=remainingStorage(p),care=careDecision(p),sea=p.groupId==='seafood'
  const src=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
- return `<aside class="qualityEstimate" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3><span class="careState">${care.state}</span></div><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong>${e.capped?'<small class="capSource">Mốc rút ngắn theo hạn trên bao bì</small>':''}<p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}<div class="careAction"><h4>Việc nên làm</h4><p>${care.action}</p>${care.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+care.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${care.source}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
+ const age=validDay(p.bought)?(dayNow()-Date.parse(p.bought))/dayms:null
+ const ageKnown=Number.isInteger(age)&&age>=0
+ return `<aside class="qualityEstimate" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3><span class="careState">${care.state}</span></div><div class="reportMetrics"><div><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong></div><div><small>Ngày mua</small><strong class="purchaseValue">${dayText(p.bought)}</strong><span>${ageKnown?(age===0?'Hôm nay':'Cách đây '+age+' ngày'):'—'}</span></div></div>${e.capped?'<small class="capSource">Mốc rút ngắn theo hạn trên bao bì</small>':''}<p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}<div class="careAction"><h4>Việc nên làm</h4><p>${care.action}</p>${care.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+care.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${care.source}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
 }
 // Three fixed hypothetical time outputs for a contest demonstration only.
 // They never run for a personal record or affect safety, real dates, or storage.
@@ -389,7 +395,7 @@ function resultPanel(i,r,saved){
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
  const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Trên trình duyệt này'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
- const detail=sample?'':(saved?'<br>Thời điểm lưu · '+new Date(r.time).toLocaleString('vi-VN'):'')+
+ const detail=sample?'':(saved?'<br>Thời điểm lưu (giờ thiết bị) · '+readingStamp(r.time):'')+
   (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
   '<p>DropFresh chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
@@ -401,16 +407,17 @@ function resultPanel(i,r,saved){
  const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ trải nghiệm','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chọn lại ô màu hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
- <div class="meterContext">${context}${sample?' · '+short(i)+' · Ngày trải nghiệm: 23/12':''}</div>
+ <div class="meterContext">${context}${sample?' · '+short(i)+' · Ngày trải nghiệm: 23/12':saved?' · '+short(i):''}</div>
  ${!sample&&!saved&&!photo?'<strong class="meterDish">'+esc(foods[i][0])+'</strong>':''}
  <div class="resultcard"><i aria-hidden="true" style="background:${v.hex}"></i><div>
  <h2 aria-label="Màu ghi nhận: ${v.name}">${v.name}</h2><span class="sourceLabel">${v.label}</span>
- <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong></div></div>
+ <strong class="saveState ${saved&&!temp?'':'pending'}">${saved&&!temp?'✓ ':''}${status}</strong>${!sample&&saved?'<span class="readingTime" title="Giờ thiết bị">'+esc(readingStamp(r.time))+'</span>':''}</div></div>
+ ${!sample&&saved?colorLimit()+remainingCard(packages[i]):''}
  ${compare}
- ${colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
+ ${!sample&&saved?'':colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
  ${!sample&&!saved?'<p class="sealNotice">Màu đã lưu không sửa được. Mỗi mã chỉ dùng một lần trên trình duyệt này.</p>':''}
  ${primary}${sample?'<div class="sampleChoices">'+secondary+'</div>':secondary}
- ${sample?sampleSignals(v):remainingCard(packages[i])}
+ ${sample?sampleSignals(v):saved?'':remainingCard(packages[i])}
  ${signalPanel(v)}
  <details class="colorFacts"><summary>Chi tiết lần đọc</summary><b>${v.label}</b> · ${status}${detail}</details></div>`
 }
@@ -515,6 +522,7 @@ const originals=new WeakMap()
 let conflict=false,writeTask=null,shelfRefreshPending=false
 function warnConflict(){
  conflict=true
+ clearQuickEntry()
  if(drafts[tag]&&($('#paper')||$('.confirm52'))){
   drafts[tag].conflict=true;syncDrafts()
  }
@@ -600,6 +608,7 @@ function changedPaper(){
  saveDraftValues(copyForm())
 }
 function leaveQuestion(destination){
+ clearQuickEntry()
  exitTo=destination
  pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="leaveTitle"><h2 id="leaveTitle">Bạn muốn giữ bản nháp?</h2><p class="muted">Phiếu '+tag+' chưa lưu vào tủ. Nếu giữ bản nháp, bạn có thể mở lại trước khi đóng tab này.</p>'+btn('keepEntry','Giữ bản nháp')+btn('cancel','Tiếp tục nhập','outline')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
 }
