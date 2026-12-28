@@ -33,6 +33,7 @@ days=Array.from({length:7},(_,i)=>foods.filter(f=>f[2]===i).length)
 sizes=types.map((n,k)=>cats.filter(c=>c===k).length)
 }
 let days,counts,sizes
+function dayBars(){return days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5).replace('/','<wbr>/')}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}
 function dash(){
  stats()
  const visible=types.map((_,i)=>i).filter(i=>i<3||sizes[i]),unknown=foods.filter(f=>f[2]===null).length
@@ -47,7 +48,7 @@ function dash(){
  <div class="distribution ${visible.length>3?'extended':''}"><div class="wheel"><svg viewBox="0 0 120 120" aria-hidden="true">${visible.map(k=>`<circle data-part="${k}" cx="60" cy="60" r="48"  fill="none" stroke="${pal[k]}" stroke-width="17" stroke-dasharray="${Math.max(0,sizes[k]*301.59/Math.max(1,foods.length)-2)} 302" stroke-dashoffset="${-sizes.slice(0,k).reduce((a,b)=>a+b,0)*301.59/Math.max(1,foods.length)}"/>`).join('')}</svg><div><b id="total">${foods.length}</b><small id="unit">gói</small></div></div>
  <div class="keys">${visible.map(k=>`<button data-act="g${k}">${dot(pal[k])}${types[k]}<b>${sizes[k]}</b><small>${Math.round(100*sizes[k]/Math.max(1,foods.length))}%</small></button>`).join('')}</div></div></article>
  <article class="deadlines"><section><h2>Đến hạn theo ngày</h2><small class="deadlineScope">${personal?'Hôm nay và 6 ngày tiếp theo':'Ngày trải nghiệm: 23/12 · 7 ngày'}</small>${btn('graphSwitch','Theo nhóm ›','swapGraph')}</section>
- <div class="hist">${days.map((v,i)=>`<button data-act="d${i}" aria-label="${date(i).slice(0,5)}, ${v} gói đến hạn"><span>${v}</span><i style="--size:${v?Math.round(75*v/Math.max(...days)):4}%;--bg:${!v?'#dce6e2':i<=2?'#f1aa49':'#129678'}"></i><small>${date(i).slice(0,5).replace('/','<wbr>/')}</small><em>${date(i).slice(0,5)} · ${v} gói</em></button>`).join('')}</div></article></div>
+ <div class="hist">${dayBars()}</div></article></div>
  <article class="inventory${personal?' ownShelf':''}"><div class="tools"><h2 id="inventoryTitle" tabindex="-1">Thực phẩm <small id="count" aria-live="polite"></small></h2>
  <label>${icon('M10 3a7 7 0 1 0 .01 0M15 15l6 6')}<input id="q" type="search" aria-label="${personal?'Tìm tên món, tên bạn đặt, mã, nhóm, mô tả, nơi mua hoặc vị trí':'Tìm tên món, tên bạn đặt, mã hoặc vị trí'}" placeholder="${personal?'Tên, mã, mô tả, nơi mua':'Tìm tên hoặc mã QR'}"></label>
  <select id="type" aria-label="Nhóm thực phẩm">${opt(['Tất cả nhóm',...types])}</select>
@@ -80,28 +81,41 @@ function dash(){
  })
  rows()
 }
+function refreshShelfDay(){
+ if(!main.querySelector('.heading'))return
+ if(durable)main.querySelector('.heading small').textContent='Cá nhân · '+date(0)
+ if(!main.querySelector('.inventory'))return
+ stats()
+ all('.metrics strong').forEach((el,i)=>el.textContent=counts[i])
+ $('.hist').innerHTML=dayBars()
+ rows()
+}
 function highlight(k){
  $('#total').textContent=k<0?foods.length:sizes[k];$('#unit').textContent=k<0?'gói':types[k]
  all('.wheel circle').forEach((c,i)=>c.style.opacity=k<0||k===+c.dataset.part?1:.26)
 }
 function toggleGroup(i){group=group===i?-1:i;rows()}
+// Retain the selected calendar date even when its bar moves at midnight.
 function rows(){
+ const selectedDay=day===-1?null:(day-base)/dayms
  $('#type').value=group+1;$('#expiry').value=filter
  highlight(group)
- for(let [sel,k] of [['.metrics button',day<0?filter:-1],['.keys button',group],['.hist button',day]]){
+ for(let [sel,k] of [['.metrics button',day<0?filter:-1],['.keys button',group],['.hist button',selectedDay]]){
  all(sel).forEach((b,i)=>b.setAttribute('aria-pressed',(sel==='.keys button'?+b.dataset.act.slice(1):i)===k))
  }
  let ids=foods.map((_,i)=>i).filter(i=>{
- const f=foods[i];return (group<0||cats[i]===group)&&(!filter||bucket(f[2])===filter)&&(day<0||f[2]===day)&&normal(f[0]+' '+(personal?[packages[i].description,originLabel(packages[i]),types[cats[i]]].join(' '):'')+' '+field(i,'title')+' '+field(i,'slot')+' '+short(i)+' '+short(i).replace('-','')).includes(normal(query.trim()))
+ const f=foods[i];return (group<0||cats[i]===group)&&(!filter||bucket(f[2])===filter)&&(day<0||f[2]===selectedDay)&&normal(f[0]+' '+(personal?[packages[i].description,originLabel(packages[i]),types[cats[i]]].join(' '):'')+' '+field(i,'title')+' '+field(i,'slot')+' '+short(i)+' '+short(i).replace('-','')).includes(normal(query.trim()))
  })
  if(sort)ids.sort((a,b)=>foods[a][2]===null?(foods[b][2]===null?0:1):foods[b][2]===null?-1:sort*(foods[a][2]-foods[b][2]))
  $('#sortcol').setAttribute('aria-sort',sort===1?'ascending':sort?'descending':'none')
  $('#arrow').textContent=sort===1?'↑':sort?'↓':'⇅'
  $('#count').textContent=ids.length+' / '+foods.length+' gói'
- $('#reset').innerHTML=filter||group>=0||day>=0||query||sort?`<span>${[group>=0?types[group]:'',day>=0?'Hạn '+date(day).slice(0,5):filter?metricLabels[filter]:'',ids.length+' gói'].filter(Boolean).join(' · ')}</span><button data-act="reset">Xóa bộ lọc ×</button>`:''
+ $('#reset').innerHTML=filter||group>=0||day>=0||query||sort?`<span>${[group>=0?types[group]:'',day>=0?'Hạn '+date(selectedDay).slice(0,5):filter?metricLabels[filter]:'',ids.length+' gói'].filter(Boolean).join(' · ')}</span><button data-act="reset">Xóa bộ lọc ×</button>`:''
  $('#rows').innerHTML=ids.map(i=>{
  let [n,g,d,l]=foods[i]
- n=esc(n);return `<tr data-item="${i}"${personal?' data-food="'+packages[i].foodId+'" data-group="'+packages[i].groupId+'"':''}><th scope="row"><button data-act="p${i}" aria-label="Xem ${n}${personal?' · '+esc([packages[i].description||field(i,'title'),short(i)].filter(Boolean).join(' · ')):''}">${thumb(i)}<span>${n}${alias(i)}${personal&&packages[i].description?'<span class="nickname">'+esc(packages[i].description)+'</span>':''}<small>${short(i)}${personal&&!packages[i].result?' · Chưa đọc màu':''} · ${g?g+' g':'—'} · ${date(d).slice(0,5)}</small></span></button></th><td>${short(i)}</td><td>${g?g+' g':'—'}</td><td>${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td>${date(d)}</td><td>${personal?colorBadge(i):dot(tones[l])+names[l]+(l?'<small>'+sampleSource(i)+'</small>':'')}</td><td>${status(d)}</td><td>${icon('M9 6l6 6-6 6')}</td></tr>`
+ const care=personal?paperDecision(i,false):null
+ const hint=care?'<span class="careHint" data-priority="'+care.priority+'">'+care.state+'</span>':''
+ n=esc(n);return `<tr data-item="${i}"${personal?' data-food="'+packages[i].foodId+'" data-group="'+packages[i].groupId+'"':''}><th scope="row"><button data-act="p${i}" aria-label="Xem ${n}${personal?' · '+esc([packages[i].description||field(i,'title'),short(i)].filter(Boolean).join(' · ')):''}">${thumb(i)}<span>${n}${alias(i)}${personal&&packages[i].description?'<span class="nickname">'+esc(packages[i].description)+'</span>':''}<small>${short(i)}${personal&&!packages[i].result?' · Chưa đọc màu':''} · ${g?g+' g':'—'} · ${date(d).slice(0,5)}</small>${hint}</span></button></th><td>${short(i)}</td><td>${g?g+' g':'—'}</td><td>${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td>${date(d)}</td><td>${personal?colorBadge(care.observed):dot(tones[l])+names[l]+(l?'<small>'+sampleSource(i)+'</small>':'')}</td><td>${personal?'<small class="expiryLabel">Hạn trên bao bì</small>':''}${status(d)}</td><td>${icon('M9 6l6 6-6 6')}</td></tr>`
  }).join('')||'<tr><td colspan="8" class="nothing">Chưa tìm thấy món phù hợp. Thử đổi nhóm, hạn hoặc từ khóa, hoặc xóa bộ lọc.</td></tr>'
  all('[data-item]').forEach(r=>r.onclick=e=>{if(!e.target.closest('button'))r.querySelector('button').click()})
 }
@@ -109,7 +123,7 @@ function action(a){
  if(a==='sort')sort=sort===0?1:sort===1?-1:0
  else if(a==='reset'||a==='f0'){query='';$('#q').value='';filter=sort=0;day=group=-1}
  else if(a[0]==='g')return toggleGroup(+a[1])
- else if(a[0]==='d'){day=day===+a[1]?-1:+a[1];filter=0}
+ else if(a[0]==='d'){const stamp=base+Number(a[1])*dayms;day=day===stamp?-1:stamp;filter=0}
  else if(a[0]==='f'){day=-1;filter=filter===+a[1]?0:+a[1]}
  rows()
  if(a==='reset')$('#inventoryTitle').focus({preventScroll:true})

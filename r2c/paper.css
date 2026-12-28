@@ -1,0 +1,20 @@
+h1,.dish{overflow-wrap:anywhere}
+.dish{font-weight:700;color:#476252}
+.state{color:#0b6656;font-weight:700}
+.reading,.tone{display:flex;align-items:center;gap:14px;text-align:left}
+.tone{padding:13px 16px}
+.reading{background:#f4f5ee;border-radius:16px;padding:16px;margin:12px 0}
+.reading strong{font:700 21px Lora,serif}
+.reading i,.tone i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;flex-shrink:0}
+.reading i{width:48px;height:48px}
+#unknown+#again{margin-left:16px}
+.guide{display:flex;align-items:center;gap:8px;min-height:76px}
+#aim,#lens{position:relative}
+#aim{margin:8px auto}
+#aim canvas,#lens canvas{width:100%;display:block;border-radius:10px;touch-action:none}
+#lens{flex:0 0 68px}
+#lens canvas{border-radius:50%}
+#lens:after,#ring{position:absolute;content:"";pointer-events:none;border:2px solid white;box-shadow:0 0 0 2px #173b30;border-radius:50%;transform:translate(-50%,-50%);box-sizing:border-box}
+#lens:after{left:50%;top:50%;width:40%;height:40%}
+#observed{margin:10px 0;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.reading{animation:appear .18s ease-out}@keyframes appear{from{box-shadow:0 0 0 2px #d39748}}}
