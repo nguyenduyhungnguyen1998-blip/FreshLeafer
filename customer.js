@@ -160,7 +160,7 @@ function landing(){
   e.preventDefault()
   const raw=serial.value.trim(),c=parseLabel(raw)
   if(tagPattern.test(c)){go(c);return}
-  problem.textContent=!raw?'Bạn chưa nhập mã giấy thử.':sampleLabel(raw)?'Đây là mã thực hành. Hãy mở tủ trải nghiệm.':'Mã chưa đúng. Kiểm tra mã dưới QR hoặc quét lại.'
+  problem.textContent=!raw?'Nhập mã giấy thử để tiếp tục.':sampleLabel(raw)?'Đây là mã thực hành. Hãy mở tủ trải nghiệm.':'Kiểm tra mã in dưới QR hoặc quét lại.'
   serial.setAttribute('aria-invalid','true');serial.focus({preventScroll:true})
  }
  window.scrollTo(0,0)
@@ -244,7 +244,7 @@ function packageCard(i){
 }
 function personalDetails(i){
  const p=packages[i]
- return (temporary.has(p.code)?'<p class="warnLocal">Trình duyệt chưa lưu được phiếu. Nếu đóng hoặc tải lại trang, bạn sẽ mất thay đổi vừa nhập.</p>':'')+'<div class="meta">'+(p.description?'<div><span>Mô tả</span><b>'+esc(p.description)+'</b></div>':'')+'<div><span>Nơi mua</span><b>'+esc(originLabel(p))+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div></div>'+btn('metadata','Sửa tên, nơi mua và vị trí','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
+ return (temporary.has(p.code)?'<p class="warnLocal">Phiếu lưu tạm; đóng hoặc tải lại trang sẽ mất các thay đổi vừa nhập.</p>':'')+'<div class="meta">'+(p.description?'<div><span>Mô tả</span><b>'+esc(p.description)+'</b></div>':'')+'<div><span>Nơi mua</span><b>'+esc(originLabel(p))+'</b></div><div><span>Vị trí</span><b>'+esc(field(i,'slot')||'Chưa ghi')+'</b></div></div>'+btn('metadata','Sửa tên, nơi mua và vị trí','textbtn')+btn('removeOne','Xóa phiếu này','textbtn danger')
 }
 function storageCard(i){
  const p=packages[i],d=foods[i][2],past=p.bought?-offset(p.bought):null,sea=p.groupId==='seafood'
@@ -273,7 +273,7 @@ function colorView(context,r,live=false,checked=false){
   r.manual===true?'manual':r.manual===false?'photo':'unknown'
  const hex=sample?tones[r.hue]:r.hex
  const swatch=sample?r.hue:source==='manual'?tones.indexOf(hex.toLowerCase()):-1
- const label={simulated:'Màu trong trải nghiệm',manual:'Bạn tự chọn',photo:'Từ ảnh bạn chọn',unknown:'Chưa rõ cách đọc màu'}[source]
+ const label={simulated:'Màu trong trải nghiệm',manual:'Bạn chọn',photo:'Đọc từ ảnh',unknown:'Chưa rõ cách đọc màu'}[source]
  const measured=live&&source==='photo'&&checked
  return {context,source,label,hex:hex.toUpperCase(),name:swatch>0?names[swatch]:hueFamily(hex),swatch,
   roiMode:measured?'user_selected':source==='photo'||source==='unknown'?'unknown':'not_applicable',
@@ -387,7 +387,7 @@ function sampleSignals(v){
  <h4>Theo dõi tiếp</h4>
  <p class="signalScenario" aria-live="polite">Bạn có thể đối chiếu màu bên dưới để xem gợi ý tiếp theo.</p>
  <h4>Bạn nên làm gì?</h4>
- <p>Xem tủ có đủ lạnh không và làm theo hướng dẫn trên bao bì.</p>
+ <p>Kiểm tra nhiệt độ tủ và làm theo hướng dẫn trên bao bì.</p>
  </aside>`
 }
 function resultPanel(i,r,saved){
@@ -396,8 +396,8 @@ function resultPanel(i,r,saved){
  const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Trên trình duyệt này'
  const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?'<br>Thời điểm lưu (giờ thiết bị) · '+readingStamp(r.time):'')+
-  (photo?'<p>Ảnh không được lưu cùng phiếu.</p>':'')+
-  '<p>DropFresh chỉ kiểm tra định dạng mã; nơi cấp mã và lượt dùng trên thiết bị khác cần đối chiếu riêng.</p>'
+  (photo?'<p>Ảnh xử lý tạm thời; phiếu lưu màu và thông tin lần đọc.</p>':'')+
+  '<p>Mã được kiểm tra định dạng trên trình duyệt này. Đối chiếu nơi cấp mã và lượt dùng trên thiết bị khác.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
   '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
@@ -415,7 +415,7 @@ function resultPanel(i,r,saved){
  ${!sample&&saved?colorLimit()+remainingCard(packages[i]):''}
  ${compare}
  ${!sample&&saved?'':colorLimit()}${saved&&temp?'<p class="temporary">Chỉ giữ trong phiên này. Tải lại trang có thể làm mất màu.</p>':''}
- ${!sample&&!saved?'<p class="sealNotice">Màu đã lưu không sửa được. Mỗi mã chỉ dùng một lần trên trình duyệt này.</p>':''}
+ ${!sample&&!saved?'<p class="sealNotice">Mỗi mã lưu màu một lần trên trình duyệt này. Màu đã lưu là cố định.</p>':''}
  ${primary}${sample?'<div class="sampleChoices">'+secondary+'</div>':secondary}
  ${sample?sampleSignals(v):saved?'':remainingCard(packages[i])}
  ${signalPanel(v)}
@@ -438,7 +438,7 @@ function timing(p){
 function readingCard(i){
  const p=packages[i],saved=p.result
  if(saved||mode==='result')return resultPanel(i,saved||{hex:measurement||tones[selected],manual:!measurement},!!saved)
- return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">DropFresh chỉ lưu màu, không lưu ảnh của bạn.</p>`
+ return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh xử lý tạm thời; phiếu lưu màu và thông tin lần đọc.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}
@@ -489,7 +489,7 @@ function showDrafts(){
  const list=Object.values(drafts).filter(p=>p.conflict||!registry[p.code]&&!usedCodes.has(p.code))
  if(!list.length)return
  const host=$('.heading')||$('#codeInput').closest('article')
- host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' phiếu</summary><p class="draftScope">Bản nháp chỉ mở lại trong tab này, trước khi đóng tab.</p>'+
+ host.insertAdjacentHTML('afterend','<details open class="draftBox"><summary>Đang nhập · '+list.length+' phiếu</summary><p class="draftScope">Mở lại bản nháp trong tab này trước khi đóng tab.</p>'+
  list.map(p=>btn('link:'+p.code,(p.conflict?'Cần xem lại · ':'')+esc(catalog[p.type][0])+' · '+p.code+' ›','textbtn')).join('')+'</details>')
 }
 function cancelDraft(){
@@ -498,7 +498,7 @@ function cancelDraft(){
 }
 function confirmRemoval(){
  const p=packages[index]
- pop('<div class="popup" role="dialog" aria-modal="true"><h2>Xóa phiếu '+p.code+'?</h2><p class="muted">'+esc(foods[index][0])+' · '+dayText(p.bought)+'</p><p class="note">Bạn sẽ không lấy lại được phiếu sau khi xóa. '+(p.result?'Trình duyệt chỉ giữ lại mã để nhớ giấy thử này đã dùng.':'Phiếu chưa lưu màu. Chỉ dùng lại mã nếu bạn chưa dùng giấy thử.')+'</p>'+btn('cancel','Giữ phiếu')+btn('deleteOne','Xác nhận xóa','textbtn danger')+'</div>')
+ pop('<div class="popup" role="dialog" aria-modal="true"><h2>Xóa phiếu '+p.code+'?</h2><p class="muted">'+esc(foods[index][0])+' · '+dayText(p.bought)+'</p><p class="note">Xóa phiếu là vĩnh viễn. '+(p.result?'Trình duyệt chỉ giữ lại mã để nhớ giấy thử này đã dùng.':'Phiếu chưa lưu màu. Chỉ dùng lại mã nếu bạn chưa dùng giấy thử.')+'</p>'+btn('cancel','Giữ phiếu')+btn('deleteOne','Xác nhận xóa','textbtn danger')+'</div>')
 }
 function deleteOne(){
  const p=packages[index]

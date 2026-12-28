@@ -208,7 +208,7 @@ async function run(){
   assert(await evaluate("hueFamily(candidate)==='Tím'&&!$('#observed').innerText.includes('#')"))
   await tap('takeColor')
   await until(()=>evaluate("!!$('.sealNotice')"),'DOPFRESH preview')
-  assert(await evaluate("$('.storage .badge').innerText==='Còn 1 ngày'&&$('.storage a').hostname==='www.fda.gov'&&$('.sourceLabel').innerText==='Từ ảnh bạn chọn'&&!$('.sampleSignals')"))
+  assert(await evaluate("$('.storage .badge').innerText==='Còn 1 ngày'&&$('.storage a').hostname==='www.fda.gov'&&$('.sourceLabel').innerText==='Đọc từ ảnh'&&!$('.sampleSignals')"))
   await tap('seal');await open(receipt)
   assert.deepEqual(await evaluate("[packages[index].result.hex,packages[index].result.manual,!!$('.chosenPhoto,.sampleSignals,[data-act=seal]'),$('.meter').textContent.includes('#')]"),[hex,false,false,false])
   console.log('DOPFRESH activation / WebP / QR rejection / label vs reference / saved raw',hex)
@@ -337,7 +337,7 @@ async function run(){
   const targets=await evaluate("['[data-act=liveQR]','#serial','#codeInput button'].map(s=>{const r=$(s).getBoundingClientRect();return [r.top,r.height,r.bottom]})")
   console.log('8B1a QR targets',w,JSON.stringify(targets))
   assert(targets.every(([y,height,end])=>y>=0&&height>=48&&end<=h),'QR targets visible '+w)
-  for(const [value,word] of [['','chưa nhập'],['FL-01','mã thực hành'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã thực hành'],['bad','chưa đúng']]){
+  for(const [value,word] of [['','Nhập mã giấy thử'],['FL-01','mã thực hành'],['https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07','mã thực hành'],['bad','Kiểm tra mã in dưới QR']]){
    await evaluate("$('#serial').value="+JSON.stringify(value)+";$('#codeInput').requestSubmit()")
    assert(await evaluate("$('#problem').textContent.includes("+JSON.stringify(word)+")&&$('#serial').getAttribute('aria-invalid')==='true'"),'QR error '+w+' '+value)
    const after=await position()

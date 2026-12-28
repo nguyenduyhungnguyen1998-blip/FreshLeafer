@@ -1,6 +1,6 @@
 // Only loaded by the runner on an isolated loopback origin. No production keys are touched.
 const cases=[true,false,undefined,null,'false',1]
-const legacyLabels=['Bạn tự chọn','Từ ảnh bạn chọn','Chưa rõ cách đọc màu']
+const legacyLabels=['Bạn chọn','Đọc từ ảnh','Chưa rõ cách đọc màu']
 const sampleLog={0:{hue:1,extra:'retain'},1:{hue:2,source:'Ảnh mẫu'},2:{hue:3,source:'Tự đối chiếu'},3:{hue:1,source:'khác'}}
 function fixture(n){
  return {version:2,code:'FL-8C01000'+n,type:0,kind:1,foodId:'pork.cut',groupId:'meat',description:'Món ăn cho gia đình '.repeat(3).slice(0,60),
@@ -29,7 +29,7 @@ async function checkColors(){
  }
  const example=[]
  const original=localStorage.getItem(KEY)
- for(const [i,label] of ['Chưa rõ cách đọc màu','Màu trong trải nghiệm','Bạn tự chọn','Chưa rõ cách đọc màu'].entries()){
+ for(const [i,label] of ['Chưa rõ cách đọc màu','Màu trong trải nghiệm','Bạn chọn','Chưa rõ cách đọc màu'].entries()){
   go('FL-0'+(i+1))
   check($('.sourceLabel').textContent===label&&$('.meterContext').textContent.includes('Phiếu trải nghiệm'),'sample '+label)
   checkSampleSignals();example.push($('.sampleSignals ul').outerHTML)
@@ -42,10 +42,10 @@ async function checkColors(){
  tap('metadata');$('#meta-title').value='Bữa trưa';tap('applyMeta')
  check(JSON.stringify(JSON.parse(localStorage.getItem(KEY)).log)===JSON.stringify(sampleLog),'sample log preserved')
  go('FL-01');tap('manual');tap('pick3');tap('confirm');tap('record')
- check($('.sourceLabel').innerText==='Bạn tự chọn'&&$('.saveState').innerText.includes('Đã lưu'),'saved sample manual')
+ check($('.sourceLabel').innerText==='Bạn chọn'&&$('.saveState').innerText.includes('Đã lưu'),'saved sample manual')
  feedback.length=0
  go('tu');go('FL-01')
- check($('.sourceLabel').innerText==='Bạn tự chọn'&&$('[data-act=scan]')&&!feedback.length,'saved sample replay available, no auto animation')
+ check($('.sourceLabel').innerText==='Bạn chọn'&&$('[data-act=scan]')&&!feedback.length,'saved sample replay available, no auto animation')
  go('tu');check($('#rows').textContent.includes('Chưa rõ cách đọc màu'),'sample shelf')
  for(let i=0;i<cases.length;i++){
   const p=fixture(i),label=legacyLabels[Math.min(i,2)],key=prefix+p.code
@@ -63,7 +63,7 @@ async function checkColors(){
   check(!$('.chosenPhoto,[data-act=seal],[data-act=livePhoto]')&&card.querySelector('.colorLimit')&&!card.querySelector('.reference52'),'saved immutable')
   check(!!card.querySelector('.qualityEstimate')&&!card.querySelector('.exampleForecast')&&card.querySelector('.estimateValue').textContent==='Xem cách bảo quản','unknown buy date cannot invent time')
   check(colorView('personal',p.result).quality==='unknown'&&feedback.length===0,'no replay')
-  if(i>=2)check(!/ảnh|tự chọn/i.test(card.innerText),'no guessed source')
+  if(i>=2)check(!/ảnh|bạn chọn|tự chọn/i.test(card.innerText),'no guessed source')
   if(i<2){
    const analysis=card.querySelector('.signalPanel'),before=raw()
    check(!!analysis&&analysis.dataset.observed===p.result.hex,'analysis uses recorded color')

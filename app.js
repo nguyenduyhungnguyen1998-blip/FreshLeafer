@@ -131,7 +131,7 @@ function schedule(i){
  const start=i===6?added.start:i===2?-3:-1,d=foods[i][2],percent=d<=0?100:Math.round(-start*100/(d-start))
  return `<article class="surface storage"><small class="sampleDate">Ngày trải nghiệm: 23/12</small><div class="line1"><strong>Hạn trên bao bì</strong>${status(d)}</div><div class="time"><i style="width:${percent}%"></i></div><div class="line1"><small>${i===6?'Ngày mua':'Đóng gói'} · ${date(start).slice(0,5)}</small><small>${date(d)}</small></div>${details(i)}</article>`
 }
-function colorLimit(){return '<p class="note colorLimit">Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng.</p>'}
+function colorLimit(){return '<p class="note colorLimit">Màu giấy dùng để theo dõi. Đánh giá độ tươi và an toàn riêng.</p>'}
 function showingResult(){
  return mode==='result'||mode==='saved'||(!personal&&mode==='start'&&!!readings[index])
 }
@@ -141,7 +141,7 @@ function safety(d){
   if(d===null||d>0)return ''
   return '<div class="safety '+(d<0?'over':'')+'">'+info+'<b>'+(d<0?'Đã quá hạn trên bao bì.':'Hôm nay là ngày hết hạn trên bao bì.')+'</b></div>'
  }
- return `<div class="safety ${d<0?'over':''}">${info}<span>${d<0?'<b>Đã quá hạn trên bao bì.</b> ':d===0?'<b>Đến hạn hôm nay.</b> ':''}Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng.</span></div>`
+ return `<div class="safety ${d<0?'over':''}">${info}<span>${d<0?'<b>Đã quá hạn trên bao bì.</b> ':d===0?'<b>Đến hạn hôm nay.</b> ':''}Màu giấy dùng để theo dõi. Đánh giá độ tươi và an toàn riêng.</span></div>`
 }
 function manual(){closePop();mode='manual';selected=0;paint()}
 function result(k,source){

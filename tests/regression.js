@@ -295,8 +295,8 @@ await checkGuide('ô bạn chọn')
 
 ok(calls.some(([n,o])=>n===node&&o.duration===320)!==lightMode(),'photo animation')
 ok($('.pack strong').textContent==='Chưa lưu màu'&&!!$('.warnLocal'),'preview status and temporary warning')
-ok($('.resultcard h2').textContent==='Tím'&&$('.sourceLabel').textContent==='Từ ảnh bạn chọn'&&measurement==='#AB70AC'&&!$('.colorFacts').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
-ok($('.colorFacts').textContent.includes('chỉ kiểm tra định dạng mã')&&$('.colorFacts').textContent.includes('lượt dùng trên thiết bị khác')&&$('.active16 .colorLimit').textContent.includes('an toàn'),'uncertainty and local limits')
+ok($('.resultcard h2').textContent==='Tím'&&$('.sourceLabel').textContent==='Đọc từ ảnh'&&measurement==='#AB70AC'&&!$('.colorFacts').textContent.includes('#AB70AC')&&$('[data-act=seal]').textContent==='Lưu vào tủ của tôi','name first and HEX secondary')
+ok($('.colorFacts').textContent.includes('Mã được kiểm tra định dạng trên trình duyệt này')&&$('.colorFacts').textContent.includes('lượt dùng trên thiết bị khác')&&$('.active16 .colorLimit').textContent.includes('an toàn'),'uncertainty and local limits')
 ok(mode==='result'&&!packages[index].result,'preview');fit('new result');click('adjustPhoto');ok(!!$('#aim'),'return to image');click('cancel');ok(!!$('.chosenPhoto'),'cancel reselect');click('start');ok(!activePhoto,'release photo')
 click('manual');click('pick2');click('confirm');ok(!measurement,'discard photo');click('start')
 readImage(photoBlob);await sleep(250);$('#aim canvas').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));click('takeColor');await sleep(510);click('seal')
@@ -314,7 +314,7 @@ ok(!!$('.over')&&$('.storage').textContent.includes('cấp đông liên tục'),
 click('manual');click('pick3');click('confirm');click('seal');click('shelf');fit('my')
 ok(foods.length===2&&counts[3]===1&&counts[2]===0&&packages[0].result.hex==='#AB70AC'&&packages[1].result.manual,'distinct')
 ok($('.expiryScope').textContent.includes('1 gói chưa ghi hạn')&&counts[0]===2&&counts.slice(1).reduce((a,b)=>a+b,0)===1,'unknown date visible outside dated buckets')
-click('p0');fit('my drawer');ok(packages[index].result.hex==='#AB70AC'&&$('.detail16 .sourceLabel').textContent==='Từ ảnh bạn chọn'&&!$('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
+click('p0');fit('my drawer');ok(packages[index].result.hex==='#AB70AC'&&$('.detail16 .sourceLabel').textContent==='Đọc từ ảnh'&&!$('.detail16').textContent.includes('#AB70AC'),'drawer sealed')
 await checkGuide('Phiếu tạm','escape')
 click('back');await sleep(220);ok(document.activeElement.dataset.act==='p0','FL35 personal focus');click('demoShelf');ok(foods.length===6,'demo independent');click('shelf');ok(foods.length===2,'my independent')
 click('f3');ok(all('[data-item]').length===1,'personal expiry filter');click('reset')
@@ -390,13 +390,13 @@ click('unclear');ok(!packages[index].result,'no forced manual result');click('ma
 for(const [i,name,hex] of [[1,'Tím','#9861B1'],[2,'Hồng san hô','#D66A86'],[3,'Cam nhạt','#E69446']]){
  click('pick'+i);click('confirm')
  const note=$('.active16').textContent
- ok($('.resultcard h2').textContent===name&&tones[selected].toUpperCase()===hex&&!note.includes(hex)&&note.includes('Bạn tự chọn')&&!/ảnh/i.test(note),'correct manual source '+name)
- ok(note.split('Màu chỉ để theo dõi. Độ tươi và an toàn cần đánh giá riêng.').length===2,'color safety limit once')
+ ok($('.resultcard h2').textContent===name&&tones[selected].toUpperCase()===hex&&!note.includes(hex)&&note.includes('Bạn chọn')&&!/ảnh/i.test(note),'correct manual source '+name)
+ ok(note.split('Màu giấy dùng để theo dõi. Đánh giá độ tươi và an toàn riêng.').length===2,'color safety limit once')
  if(i===1)await checkGuide('Đây là màu bạn tự chọn')
  if(i<3){click('start');click('manual')}
 }
 click('seal')
-ok($('.resultcard').textContent.includes('Bạn tự chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
+ok($('.resultcard').textContent.includes('Bạn chọn')&&!/ảnh/i.test($('.active16').textContent),'retained manual source')
 go('tu');ok($('.deadlineScope').textContent==='Ngày trải nghiệm: 23/12 · 7 ngày'&&days.reduce((a,b)=>a+b,0)===5&&counts[2]===2,'chart scope differs from near expiry');click('g1');click('d1')
 ok($('#reset').textContent.includes('Hải sản')&&$('#reset').textContent.includes('Hạn')&&$('.mix').textContent.includes('Toàn tủ'),'combined group and date')
 $('#q').value='missing-test';$('#q').dispatchEvent(new Event('input'))
