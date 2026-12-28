@@ -115,7 +115,7 @@ click('sort');ok($('[data-item]').dataset.item==='2','sort')
 click('examples');click('askreset');click('resetdemo');ok(foods.length===6&&!added,'reset')
 go('home');fit('home')
 ok($('#serial').value===''&&$('#serialExample').textContent.includes('Ví dụ:'),'real placeholder distinct from example')
-$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('chưa nhập')&&$('#serial').getAttribute('aria-invalid')==='true','empty code separate')
+$('#codeInput').requestSubmit();ok($('#problem').textContent==='Nhập mã giấy thử để tiếp tục.'&&$('#serial').getAttribute('aria-invalid')==='true','empty code separate')
 for(const sample of ['FL-01','https://nguyenduyhungnguyen1998-blip.github.io/FreshLeafer/#FL-07']){
  $('#serial').value=sample;$('#codeInput').requestSubmit();ok($('#problem').textContent.includes('mã thực hành')&&state()==='home'&&!$('#paper')&&!parseLabel(sample),'sample code cannot register real')
 }

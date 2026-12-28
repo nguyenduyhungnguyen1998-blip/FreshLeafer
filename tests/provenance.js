@@ -103,7 +103,7 @@ function checkWarning(){
   throw Error('missing color caption or stale activation toast')
  const notice=$('.sealNotice'),seal=$('[data-act=seal]'),limit=$('.meter .colorLimit')
  if(seal.getBoundingClientRect().height<48)throw Error('seal touch size')
- if($('.colorFacts').open||!notice.innerText.includes('không sửa được')||!notice.innerText.includes('một lần')||
+ if($('.colorFacts').open||!notice.innerText.includes('Màu đã lưu là cố định.')||!notice.innerText.includes('Mỗi mã lưu màu một lần trên trình duyệt này.')||
   notice.nextElementSibling!==seal||!limit.innerText.includes('an toàn'))throw Error('missing upfront warning')
  if($('.meterContext').innerText!=='Phiếu của tôi · Trên trình duyệt này'||!$('.breadcrumb').innerText.includes(packages[index].code))
   throw Error('context or canonical code')
@@ -180,7 +180,7 @@ function checkSampleSignals(){
   !['Tín hiệu ít đổi màu','Tín hiệu đã đổi màu','Tín hiệu đổi màu rõ'].includes(box.querySelector('.exampleState').textContent)||
   [...box.querySelectorAll('li')].map(el=>el.textContent).join('|')!=='0 giờÍt|24 giờVừa|48 giờRõ'||
   [...box.querySelectorAll('h4')].map(el=>el.textContent).join('|')!=='Giấy thử đổi màu thế nào?|Theo dõi tiếp|Bạn nên làm gì?'||
-  !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Xem tủ có đủ lạnh không')||
+  !box.innerText.includes('Mỗi cột là một giấy thử riêng trong ví dụ.')||!box.innerText.includes('Kiểm tra nhiệt độ tủ và làm theo hướng dẫn trên bao bì.')||
   !document.querySelector('.meterContext').innerText.includes('Ngày trải nghiệm: 23/12')||
   document.querySelector('.storage .sampleDate')?.innerText!=='Ngày trải nghiệm: 23/12'||
   [...box.querySelectorAll('li')].map(el=>parseFloat(getComputedStyle(el,'::before').height)).some((h,i,a)=>!(h>(a[i-1]||0)))||
