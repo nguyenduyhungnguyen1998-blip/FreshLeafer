@@ -581,3 +581,19 @@ body:has(.pantry #find) li.sampleCard .pantryTone{border-left:3px solid #c5a7d5;
  .paperStage .packageIdentity{margin-bottom:12px}
  .paperStage .readerIntro{grid-template-columns:100px minmax(0,1fr)}
 }
+
+/* Match guide foreground to an explicitly dark card throughout detail and reader. */
+@media(min-width:720px){
+ body main:has(article.paperStage,article.detailStage) .frame aside:not(.hero){
+   background:#103f36!important;color:#fffdf7!important;border:0!important
+ }
+ body main:has(article.paperStage,article.detailStage) .frame aside:not(.hero) strong{color:#ffda9e}
+ body main:has(article.paperStage,article.detailStage) .frame aside:not(.hero) code,
+ body main:has(article.paperStage,article.detailStage) .stripGuide span{color:#fffdf7}
+ body main:has(article.paperStage,article.detailStage) .stripGuide svg{color:#ffda9e}
+}
+@media(max-width:719px){
+ main:has(#aim) .paperStage .packageIdentity{margin-bottom:5px}
+ main:has(#aim) .paperStage .guide{margin-block:2px}
+ main:has(#aim) .paperStage #aim{margin-block:3px}
+}
