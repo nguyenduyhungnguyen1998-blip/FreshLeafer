@@ -670,3 +670,28 @@ body:has(.pantry #find) li.sampleCard .unread{color:#2e6051}
 @container (max-width:719px){
  main .frame:has(aside.hasPackage) aside{display:none!important}
 }
+
+
+/* Action hierarchy, not a color-based safety classification. */
+body:has(.pantry #find) .stats button{display:flex;align-items:center;gap:4px;padding-inline:6px;text-align:left;border:1px solid #d7e3d8}
+body:has(.pantry #find) .stats b{margin:0;flex:0 0 auto}
+body:has(.pantry #find) .stats .statLabel{flex:1 1 auto;min-width:0;line-height:1.25;overflow-wrap:anywhere}
+body:has(.pantry #find) .stats .statCheck{flex:0 0 12px;visibility:hidden;text-align:center;font-size:14px}
+body:has(.pantry #find) .stats button[data-group="label"]:not([aria-pressed=true]){background:#fff8ea;box-shadow:inset 3px 0 #b27a35;color:#664b27}
+body:has(.pantry #find) .stats button[data-group="saved"]:not([aria-pressed=true]){background:#f8faf6;color:#506255}
+body:has(.pantry #find) .stats button[aria-pressed=true]{background:#184f43;color:#fff;box-shadow:inset 0 0 0 1px #d3e7db;border-color:#184f43}
+body:has(.pantry #find) .stats button[aria-pressed=true] .statCheck{visibility:visible}
+body:has(.pantry #find) li.sampleCard .pantryMeta code{color:#214a39;font-weight:700}
+.packageIdentity code{color:#214a39;font-weight:700}
+.sidePackage code{font-weight:700;letter-spacing:.02em}
+.desktopNext{display:none}
+@container(min-width:720px){
+ .detailStage .desktopNext{display:block;background:#f2f6ef;border:1px solid #dce6db;border-radius:14px;padding:14px 16px;margin:12px 0 16px}
+ .detailStage .desktopNext strong{font-size:16px;color:#184f43}
+ .detailStage .desktopNext ol{margin:7px 0 0;padding-left:22px;line-height:1.5;color:#405d4e}
+ .detailStage .unreadHint{display:none}
+}
+
+/* A single selected task group can clear itself, avoiding a new form row.
+   Compound search/location filters keep the separate full reset control. */
+body:has(.pantry #find) .stats .clearGroup{display:block;font-size:14px;line-height:1.15;font-weight:400;text-decoration:underline;text-underline-offset:2px}
