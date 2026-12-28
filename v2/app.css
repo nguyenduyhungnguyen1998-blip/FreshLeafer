@@ -634,3 +634,39 @@ main.view-help .frame aside{display:none!important}
 }
 
 @media(max-width:380px){.guideIntro{margin-block:3px 5px;gap:7px;padding:6px}.guideSteps li{padding-block:4px}.guideNext{margin-block:6px 3px}}
+
+
+/* Dossier-led public experience: the illustration is schematic, and the swatch is
+   drawn only from an actual B0 observation. No safety/status inference from hue. */
+.paperArt svg{max-height:100%}
+.liveObservation{display:flex;align-items:center;gap:8px;min-height:24px;margin:4px 0;line-height:1.35}
+.liveObservation #observed{margin:0!important;min-height:0;flex:1 1 auto}
+#liveSwatch{width:22px;height:22px;flex:0 0 22px;border:1px solid #0004;border-radius:6px}
+#aim .ring.sampleValid{box-shadow:0 0 0 2px #173f2e,0 0 0 5px #fff9}
+@media(prefers-reduced-motion:no-preference){
+ #aim .ring.sampleValid{animation:sample-confirm .20s ease-out}
+ @keyframes sample-confirm{from{box-shadow:0 0 0 2px #173f2e}to{box-shadow:0 0 0 2px #173f2e,0 0 0 5px #fff9}}
+}
+@media(prefers-reduced-motion:reduce){#aim .ring.sampleValid{animation:none}}
+body:has(.pantry #find) li.sampleCard .pantryMeta{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin:1px 0;grid-column:1/-1}
+body:has(.pantry #find) li.sampleCard .pantryMeta code{display:inline;margin:0;color:#415d51;font-size:15px}
+body:has(.pantry #find) li.sampleCard .pantryMeta span{font-size:14px;color:#52655a}
+body:has(.pantry #find) li.sampleCard .labelDay{color:#435b4e;background:#f0f3ee;border-radius:7px;padding:2px 6px;margin-top:1px}
+body:has(.pantry #find) .stats button{min-height:48px}
+body:has(.pantry #find) .stats b{font-size:19px}
+body:has(.pantry #find) li.sampleCard .unread{color:#2e6051}
+.detailStage .packExpiry{color:#435b4e;background:#f0f3ee;border-color:#d9e3d9}
+.detailStage .packExpiry b{color:#314f40}
+@container (min-width:720px){
+ main .frame:has(aside.hasPackage){grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:22px}
+ main .frame:has(aside.hasPackage) article .packageIdentity,
+ main .frame:has(aside.hasPackage) article.detailStage .bag{display:none}
+ main .frame aside.hasPackage .sideThumb{display:block!important;width:100%;height:clamp(100px,11vw,150px);object-fit:cover;border-radius:11px;margin:0 0 12px}
+ main .frame aside.hasPackage .sidePackage h2{font-size:22px;color:#fffdf7;margin:6px 0}
+ main .frame aside.hasPackage .sidePackage p{color:#e1f0e5;font-size:14px;margin:3px 0}
+ main .frame aside.hasPackage .sideExpiry{border-top:1px solid #ffffff40;padding-top:8px;margin-top:8px}
+ main .frame aside.hasPackage .sidePackage code{display:block;font-size:15px;margin:7px 0}
+}
+@container (max-width:719px){
+ main .frame:has(aside.hasPackage) aside{display:none!important}
+}
