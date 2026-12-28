@@ -632,3 +632,5 @@ main.view-help .frame aside{display:none!important}
  .guideSteps li{grid-template-columns:1fr;background:#f9faf5;border:1px solid #e0e5da;border-radius:12px;padding:14px}
  .guideSteps p{font-size:15px}
 }
+
+@media(max-width:380px){.guideIntro{margin-block:3px 5px;gap:7px;padding:6px}.guideSteps li{padding-block:4px}.guideNext{margin-block:6px 3px}}

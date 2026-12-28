@@ -43,14 +43,14 @@ function home(){
 function help(){
  clean();route='help';
  const next=rows.find(r=>!r.saved);
- layout('Dùng DOPFRESH trong 3 bước',
- '<div class="guideIntro">'+paperArt()+'<div><strong>Một giấy, một gói thực phẩm</strong><p>Mã QR mở đúng phiếu. Ô đổi màu được đọc riêng.</p></div></div>'+
- '<ol class="guideSteps"><li><span aria-hidden="true">1</span><div><strong>Mở đúng phiếu</strong><p>Chọn mã mẫu hoặc mở giấy thật qua bản 1.0.</p></div></li>'+
- '<li><span aria-hidden="true">2</span><div><strong>Đọc ô đổi màu</strong><p>Chọn ảnh, chạm giữa ô màu; hoặc tự chọn màu.</p></div></li>'+
- '<li><span aria-hidden="true">3</span><div><strong>Xem lại và ghi màu</strong><p>Kiểm tra đúng gói và nguồn màu trước khi chốt.</p></div></li></ol>'+
+ layout('3 bước đọc giấy thử',
+ '<div class="guideIntro">'+paperArt()+'<div><strong>Một giấy · Một gói</strong><p>Mã QR mở phiếu; ô màu đọc riêng.</p></div></div>'+
+ '<ol class="guideSteps"><li><span aria-hidden="true">1</span><div><strong>Mở đúng phiếu</strong><p>Quét QR giấy thật hoặc chọn phiếu mẫu.</p></div></li>'+
+ '<li><span aria-hidden="true">2</span><div><strong>Đọc ô màu</strong><p>Chụp/chọn ảnh, chạm giữa ô; hoặc tự chọn.</p></div></li>'+
+ '<li><span aria-hidden="true">3</span><div><strong>Ghi kết quả</strong><p>Xem lại đúng gói và nguồn màu rồi chốt.</p></div></li></ol>'+
  (next?'<p class="guideNext">Thử với '+esc(next.name)+' · <code>'+esc(next.id)+'</code></p>'+btn('start','Mở phiếu chưa đọc màu','primary'):btn('start','Về tủ trải nghiệm','primary'))+
  '<p class="resultLimit">'+safety+' HSD lấy từ bao bì.</p>'+
- '<div class="guideActions"><a class="link" href="../#home">Mở giấy thử của bạn · 1.0</a>'+btn('resetDemo','Đặt lại tủ mẫu','text')+'</div><p class="demoTag">Đặt lại sẽ xóa các thay đổi mẫu trong tab này.</p>',{klass:'selfGuide'});
+ '<div class="guideActions"><a class="link" href="../#home">Mở giấy thử của bạn · 1.0</a></div><p class="demoTag">Đặt lại sẽ xóa các thay đổi mẫu trong tab này.</p>'+btn('resetDemo','Đặt lại tủ mẫu','text'),{klass:'selfGuide'});
  on('start',()=>go(next?'mau-'+next.id.slice(-2):'tu'));
  on('resetDemo',()=>{rows=seed();entryDraft={};query='';group='all';storage='all';go('tu')})
 }
