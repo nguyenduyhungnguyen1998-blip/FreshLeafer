@@ -40,7 +40,20 @@ function home(){
  clean();route='home';const r=rows[0];layout('Mở một phiếu thử','<p class="homeLead">Theo dõi đúng gói thực phẩm bằng giấy thử màu.</p><div class="homeFeature"><div class="featureVisual"><img src="../assets/dish-shrimp.webp" alt="Ảnh minh họa tôm sú">'+paperArt()+'</div><div class="featureMeta"><div><strong>'+esc(r.name)+'</strong><span>'+esc(r.alias)+' · '+r.grams+' g</span></div><code>'+esc(r.id)+'</code></div><p class="featureState">'+(r.saved?'Đã ghi màu mẫu':'Chưa đọc màu giấy')+'</p>'+btn('example',r.saved?'Xem phiếu mẫu':'Mở phiếu &amp; đọc màu','primary')+'</div><div class="homePaths">'+btn('seePantry','Xem tủ trải nghiệm')+'<a class="link" href="../#home">Mở giấy thử của bạn · 1.0</a></div><details class="sampleLookup"><summary>Nhập mã mẫu</summary><form id="manual"><label for="sampleCode">Mã MẪU-01 đến MẪU-06<input id="sampleCode" maxlength="20" placeholder="MẪU-01" autocomplete="off"></label><button type="submit">Mở mã mẫu</button></form></details>',{klass:'demoHome'});
  on('example',()=>go('mau-01'));on('seePantry',()=>go('tu'));$('#manual').onsubmit=e=>{e.preventDefault();let v=$('#sampleCode').value.trim().toUpperCase();if(!/^MẪU-0[1-6]$/.test(v))return alert('Chọn một mã mẫu MẪU-01 đến MẪU-06. Giấy thật mở ở bản 1.0.');go('mau-'+v.slice(-2))};
 }
-function help(){clean();route='help';layout('Ba bước trải nghiệm','<ol><li>Mở phiếu mẫu hoặc tìm đúng gói trong tủ.</li><li>Đối chiếu mã, tên và vị trí của gói.</li><li>Đọc ô đổi màu từ ảnh hoặc tự chọn, xem lại rồi chốt màu mô phỏng.</li></ol><p>'+safety+' HSD là thông tin trên bao bì, không suy ra từ màu.</p><p>Với giấy thật đã in, dùng đường dẫn 1.0. Bản này không tạo tài khoản hay lưu thông tin lâu dài.</p>'+btn('start','Bắt đầu bằng phiếu mẫu','primary')+btn('resetDemo','Đặt lại tủ trải nghiệm','text')+'<a class="link" href="../#home">Mở giấy thử của bạn</a>');on('start',()=>go('mau-01'));on('resetDemo',()=>{rows=seed();entryDraft={};query='';group='all';storage='all';go('tu')})}
+function help(){
+ clean();route='help';
+ const next=rows.find(r=>!r.saved);
+ layout('3 bước đọc giấy thử',
+ '<div class="guideIntro">'+paperArt()+'<div><strong>Một giấy · Một gói</strong><p>Mã QR mở phiếu; ô màu đọc riêng.</p></div></div>'+
+ '<ol class="guideSteps"><li><span aria-hidden="true">1</span><div><strong>Mở đúng phiếu</strong><p>Quét QR giấy thật hoặc chọn phiếu mẫu.</p></div></li>'+
+ '<li><span aria-hidden="true">2</span><div><strong>Đọc ô màu</strong><p>Chụp/chọn ảnh, chạm giữa ô; hoặc tự chọn.</p></div></li>'+
+ '<li><span aria-hidden="true">3</span><div><strong>Ghi kết quả</strong><p>Xem lại đúng gói và nguồn màu rồi chốt.</p></div></li></ol>'+
+ (next?'<p class="guideNext">Thử với '+esc(next.name)+' · <code>'+esc(next.id)+'</code></p>'+btn('start','Mở phiếu chưa đọc màu','primary'):btn('start','Về tủ trải nghiệm','primary'))+
+ '<p class="resultLimit">'+safety+' HSD lấy từ bao bì.</p>'+
+ '<div class="guideActions"><a class="link" href="../#home">Mở giấy thử của bạn · 1.0</a></div><p class="demoTag">Đặt lại sẽ xóa các thay đổi mẫu trong tab này.</p>'+btn('resetDemo','Đặt lại tủ mẫu','text'),{klass:'selfGuide'});
+ on('start',()=>go(next?'mau-'+next.id.slice(-2):'tu'));
+ on('resetDemo',()=>{rows=seed();entryDraft={};query='';group='all';storage='all';go('tu')})
+}
 const groups={label:'Xem hạn',storage:'Xem chỗ cất',unread:'Chưa đọc',saved:'Đã lưu màu'};
 const matches=(r,g)=>g==='all'||g==='label'&&r.attention||g==='storage'&&!r.place||g==='unread'&&!r.saved||g==='saved'&&!!r.saved;
 const colour=s=>s.source==='manual'?names[tones.indexOf(s.hex.toLowerCase())]:hueFamily(s.hex);
@@ -66,7 +79,7 @@ function detail(){
  clean();route='detail';const r=row();if(!r)return activate();
  const data='<div class="bag">'+packageIdentity(r,false)+'<p class="packExpiry">HSD trên bao bì <b>'+esc(r.expiry||'Chưa ghi')+'</b></p></div>';
  const state=r.saved?'<p class="state">Đã ghi màu mẫu</p><div class="reading"><i style="background:'+r.saved.hex+'"></i><div><strong>'+esc(colour(r.saved))+'</strong><br>'+esc(recordSource(r.saved))+'</div></div><p id="savedTime">'+esc(r.saved.time)+'</p>': '<p class="state">Chưa đọc màu giấy</p>'+btn('read','Đọc ô đổi màu','primary');
- layout(r.name,data+state+btn('back','Về tủ',r.saved?'primary':'text')+(r.saved?'<p class="resultLimit">'+safety+'</p>':'<p class="resultLimit">Đối chiếu mã trên giấy với mã trên phiếu.</p>'),{identity:r.id,klass:'detailStage'});on('read',choose);on('back',()=>go('tu'));
+ layout(r.name,data+state+btn('back','Về tủ',r.saved?'primary':'text')+(r.saved?'<p class="resultLimit">Đối chiếu nơi cất và hạn trên bao bì. '+safety+'</p>':'<p class="resultLimit">Đối chiếu mã trên giấy với mã trên phiếu.</p>'),{identity:r.id,klass:'detailStage'});on('read',choose);on('back',()=>go('tu'));
 }
 function activate(){
  route='activate';layout('Gắn giấy mẫu','<p>Thử nhập thông tin cho một gói minh họa. Không nhập mã kích hoạt hoặc dữ liệu riêng.</p><details id="quick"><summary>Nhập nhanh (không bắt buộc)</summary><label for="phrase">Gõ một câu dưới 240 ký tự<textarea id="phrase" rows="2" maxlength="239" placeholder="Tôm 300g, để ngăn mát"></textarea></label>'+btn('suggest','Xem gợi ý')+'<p id="quickStatus" role="status"></p>'+btn('apply','Điền vào ô trống')+'</details><form id="entry"><label>Món gì?<input name="name" required maxlength="60"></label><label>Tên gọi riêng<input name="alias" maxlength="60"></label><label>Khối lượng (g)<input name="grams" type="number" min="1" max="100000"></label><label>Nơi cất<select name="place"><option value="">Chưa ghi</option><option value="cool">Ngăn mát</option><option value="frozen">Ngăn đông</option><option value="room">Ngoài tủ</option><option value="other">Nơi khác</option></select></label><label>HSD trên bao bì<input name="expiry" type="date"></label><button type="submit" class="primary">Xem lại gói mẫu</button></form>'+btn('back','Về tủ','text'),{identity:selected});
