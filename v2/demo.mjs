@@ -12,9 +12,9 @@ const stamp=()=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hou
 const code=n=>'MẪU-'+String(n).padStart(2,'0');
 const thumb=(r,cls='sampleThumb')=>r.photo?'<img class="'+cls+'" src="../assets/'+r.photo+'" alt="Ảnh minh họa '+esc(r.name)+'">':'';
 function seed(){return [
- {id:code(1),name:'Tôm sú',alias:'Túi nấu canh',grams:300,place:'cool',expiry:day(0),attention:true,photo:'dish-shrimp.webp'},
+ {id:code(1),name:'Tôm sú',alias:'Túi nấu canh',grams:300,place:'cool',expiry:day(0),photo:'dish-shrimp.webp'},
  {id:code(2),name:'Tôm sú',alias:'Túi để dành',grams:500,place:'frozen',expiry:day(6),photo:'dish-shrimp.webp',saved:{hex:'#9861B1',source:'manual',seeded:true,time:'Mốc minh họa'}},
- {id:code(3),name:'Thịt ba chỉ',alias:'Bữa tối',grams:400,place:'cool',expiry:day(1),attention:true,photo:'dish-pork.webp'},
+ {id:code(3),name:'Thịt ba chỉ',alias:'Bữa tối',grams:400,place:'cool',expiry:day(1),photo:'dish-pork.webp'},
  {id:code(4),name:'Ức gà',alias:'Túi nhỏ',grams:350,place:'',expiry:'',photo:'dish-chicken.webp'},
  {id:code(5),name:'Cá hồi',alias:'Phần hai người',grams:500,place:'frozen',expiry:day(7),photo:'dish-salmon.webp',saved:{hex:'#D66A86',source:'manual',seeded:true,time:'Mốc minh họa'}}
 ]}
@@ -98,9 +98,10 @@ function help(){
  on('resetDemo',()=>{rows=seed();entryDraft={};query='';group='all';storage='all';go('tu')})
 }
 const groups={label:'Xem hạn',storage:'Xem chỗ cất',unread:'Chưa đọc',saved:'Đã lưu màu'};
-const matches=(r,g)=>g==='all'||g==='label'&&r.attention||g==='storage'&&!r.place||g==='unread'&&!r.saved||g==='saved'&&!!r.saved;
+const matches=(r,g,day)=>g==='all'||g==='label'&&!!expiryNote(r.expiry,day)||g==='storage'&&!r.place||g==='unread'&&!r.saved||g==='saved'&&!!r.saved;
 const colour=s=>s.source==='manual'?names[tones.indexOf(s.hex.toLowerCase())]:hueFamily(s.hex);
 const sourceLabel=s=>s==='manual'?'Bạn tự chọn':s==='sample'?'Từ ảnh minh họa':'Từ ảnh bạn chọn';
+const rowSource=s=>s.seeded?'Chọn tay':s.source==='manual'?'Bạn chọn':s.source==='sample'?'Ảnh minh họa':'Từ ảnh của bạn';
 const recordSource=s=>s.seeded?'Chọn tay · Dữ liệu mẫu':sourceLabel(s.source);
 function badge(r,day){
  const note=expiryNote(r.expiry,day);
@@ -109,13 +110,13 @@ function badge(r,day){
 function listCard(r,day){
  const s=r.saved;
  const hue=s?colour(s):'';
- const tone=s?`<span class="hue"><i style="background:${s.hex}"></i>${esc(hue==='Hồng san hô'?'Hồng':hue)}</span><span class="sr"> · ${esc(recordSource(s))} · ${esc(s.time)}</span>`:'<span class="unread">Chưa đọc</span>';
+ const tone=s?`<span class="hue"><i style="background:${s.hex}"></i>${esc(hue==='Hồng san hô'?'Hồng':hue)}</span><span class="origin">${rowSource(s)} · <span>${esc(s.time.replace(/^Đã lưu lúc | · Trong tab$/g,''))}</span></span>`:'<span class="unread">Chưa đọc</span>';
  return `<li class="sampleCard" role="row">
   <div class="item" role="rowheader">${r.photo?thumb(r):'<span class="sampleThumb neutralThumb">'+icon('box')+'</span>'}
    <div><h2>${esc(r.name)}${r.grams?' <span>· '+esc(r.grams)+' g</span>':''}</h2><p>${r.alias?esc(r.alias)+' · ':''}<code>${esc(r.id)}</code></p></div>
   </div>
-  <div class="facts" role="presentation"><div class="loc" role="cell">${icon('box')}${esc(places[r.place]||'Chưa ghi')}</div>
-  <div class="expiry" role="cell"><span><span class="compact">Hạn </span>${r.expiry?esc(r.expiry.slice(0,5))+'<span class="year">'+esc(r.expiry.slice(5))+'</span>' :'Chưa ghi'}</span>${badge(r,day)}</div></div>
+  <div class="facts" role="presentation"><div class="loc" role="cell">${icon('box')}${esc(r.place?places[r.place]:'Chưa ghi nơi cất')}</div>
+  <div class="expiry" role="cell"><span>${r.expiry?'<span class="compact">Hạn </span>'+esc(r.expiry):'Chưa ghi hạn'}</span>${badge(r,day)}</div></div>
   <div class="colorCell" role="cell">${tone}</div>
   <div class="action" role="cell"><button type="button" data-open="${r.id}" aria-label="${s?'Xem màu đã lưu của ':'Mở phiếu '}${esc(r.name)} ${r.id}">${s?'Xem màu':'Mở phiếu'}</button></div>
  </li>`;
@@ -127,7 +128,7 @@ function pantry(){
  layout('Tủ trải nghiệm',`
   ${btn('newPaper',rows.some(r=>r.id===code(6))?'Mở MẪU-06':'Gắn giấy mẫu','primary')}
   <div class="stats" role="group" aria-label="Lọc theo việc, mỗi gói có thể thuộc nhiều nhóm"></div>
-  <div class="countLine"><strong></strong><button type="button" id="chartToggle" aria-expanded="false" aria-controls="charts">${icon('chart')}<span>Xem thống kê</span></button></div>
+  <div class="countLine"><div><strong></strong><small>Nhóm có thể trùng</small></div><button type="button" id="chartToggle" aria-expanded="false" aria-controls="charts">${icon('chart')}<span>Xem thống kê</span></button></div>
   <div id="charts"></div>
   <form id="find" autocomplete="off">
    <div class="resultTitle"><h2>Danh sách thực phẩm</h2><p role="status" id="result"></p></div>
@@ -141,7 +142,7 @@ function pantry(){
   </div><p id="empty" hidden>Không tìm thấy gói. Thử bỏ lọc hoặc nhập mã khác.</p>`,{pantryMode:true});
  $('#query').value=query;$('#storage').value=storage;on('newPaper',()=>go('mau-06'));
  const stats=$('.stats');
- stats.innerHTML=Object.entries(groups).map(([k,v])=>`<button type="button" data-group="${k}">${icon(k)}<span class="statLabel">${v}</span><span class="statCheck" aria-hidden="true">✓</span><b>${rows.filter(r=>matches(r,k)).length}</b></button>`).join('');
+ stats.innerHTML=Object.entries(groups).map(([k,v])=>`<button type="button" data-group="${k}">${icon(k)}<span class="statLabel">${v}</span><span class="statCheck" aria-hidden="true">✓</span><b></b></button>`).join('');
  const toggle=$('#chartToggle');
  // Keyboard order follows compact (inputs, toggle) and wide (charts, inputs) layouts.
  const line=$('.countLine'),find=$('#find'),plot=$('#charts');
@@ -166,7 +167,7 @@ function pantry(){
   const groupOnly=group!=='all'&&!query&&storage==='all';
   $('#reset').hidden=!query&&storage==='all';
   const key=query.trim().toLocaleLowerCase('vi');
-  const filtered=rows.filter(r=>matches(r,group)&&(storage==='all'||storage==='missing'&&!r.place||r.place===storage)&&[r.name,r.alias,r.id].join(' ').toLocaleLowerCase('vi').includes(key));
+  const filtered=rows.filter(r=>matches(r,group,day)&&(storage==='all'||storage==='missing'&&!r.place||r.place===storage)&&[r.name,r.alias,r.id].join(' ').toLocaleLowerCase('vi').includes(key));
   for(const el of stats.children){
    const k=el.dataset.group;
    el.setAttribute('aria-pressed',String(k===group));
@@ -174,7 +175,7 @@ function pantry(){
   }
   $('#rows').innerHTML=filtered.map(r=>listCard(r,day)).join('');
   $('.countLine strong').textContent=filtered.length===rows.length?rows.length+' gói trong tủ':filtered.length+' / '+rows.length+' gói';
-  $('#result').textContent=filtered.length+' / '+rows.length+' gói';
+  $('#result').textContent=filtered.length+' / '+rows.length+' gói · Nhóm có thể trùng';
   $('#empty').hidden=!!filtered.length;
   main.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>go('mau-'+el.dataset.open.slice(-2)));
  }
@@ -185,10 +186,16 @@ function pantry(){
  function calendar(){
   if(!stats.isConnected)return;
   const opener=document.activeElement?.dataset.open;
-  day=vnDay();
+  const y=scrollY,rollover=day!==undefined;
+  const now=new Date();
+  day=vnDay(now);
+  for(const el of stats.children){
+   el.querySelector('b').textContent=rows.filter(r=>matches(r,el.dataset.group,day)).length;
+  }
   $('#charts').innerHTML=charts(overview(rows,day),places);
   refresh();
-  if(opener)main.querySelector('[data-open="'+opener+'"]')?.focus({preventScroll:true});
+  if(opener)(main.querySelector('[data-open="'+opener+'"]')||$('#query')).focus({preventScroll:true});
+  if(rollover)scrollTo({top:y,behavior:'instant'});
   midnight=setTimeout(calendar,Math.max(100,(day+1)*86400000-7*3600000-Date.now()+50));
  }
  calendar();
@@ -208,7 +215,7 @@ function activate(){
  let suggestions=null;for(const [k,v] of Object.entries(entryDraft)){if(k==='phrase')$('#phrase').value=v;else if($('#entry').elements[k])$('#entry').elements[k].value=v}$('#apply').hidden=true;$('#phrase').oninput=()=>{suggestions=null;$('#apply').hidden=true;$('#quickStatus').textContent=''};
  on('suggest',()=>{const raw=$('#phrase').value;if(raw.length>=limit)return alert('Rút gọn còn một gói, dưới 240 ký tự.');suggestions=propose(raw,today());const f=suggestions.fields||{};$('#quickStatus').textContent=[...Object.entries(f).filter(([k])=>['name','grams','place'].includes(k)).map(([k,v])=>k==='place'?places[v]:String(v)),...(suggestions.hints||[])].join(' · ')||'Chưa có gợi ý, bạn có thể điền từng ô.';$('#apply').hidden=!!suggestions.blocked||!Object.keys(f).some(k=>['name','grams','place'].includes(k))});
  on('apply',()=>{if(!suggestions||suggestions.blocked)return;const form=$('#entry');for(const [k,v] of Object.entries(suggestions.fields)){if(['name','grams','place'].includes(k)&&!form.elements[k].value)form.elements[k].value=v}$('#apply').hidden=true;$('#quickStatus').textContent='Đã điền gợi ý vào ô trống. Kiểm tra trước khi tiếp tục.'});
- $('#entry').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget);entryDraft={...Object.fromEntries(f),phrase:$('#phrase').value};const draft={id:selected,name:String(f.get('name')).trim(),alias:String(f.get('alias')).trim(),grams:Number(f.get('grams'))||null,place:String(f.get('place')),expiry:f.get('expiry')?String(f.get('expiry')).split('-').reverse().join('/'):'',attention:false};if(!draft.name)return alert('Nhập tên món mẫu.');layout('Xem lại gói mẫu','<div class="bag"><b>'+esc(draft.name)+' · '+esc(draft.alias||'Gói mẫu')+'</b><p>'+esc(places[draft.place]||'Chưa ghi')+' · '+esc(draft.grams?draft.grams+' g':'Chưa ghi khối lượng')+'</p><p>HSD trên bao bì · '+esc(draft.expiry||'Chưa ghi')+'</p></div><p class="note">Mỗi giấy chỉ gắn một gói. Đổi hoặc chia gói cần giấy mới. Đây là thao tác mẫu, không kích hoạt giấy thật.</p>'+btn('commit','Gắn gói mẫu','primary')+btn('back','Quay lại','text'),{identity:selected});on('commit',()=>{if(row())return detail();rows.push(draft);entryDraft={};detail()});on('back',activate)};
+ $('#entry').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget);entryDraft={...Object.fromEntries(f),phrase:$('#phrase').value};const draft={id:selected,name:String(f.get('name')).trim(),alias:String(f.get('alias')).trim(),grams:Number(f.get('grams'))||null,place:String(f.get('place')),expiry:f.get('expiry')?String(f.get('expiry')).split('-').reverse().join('/'):''};if(!draft.name)return alert('Nhập tên món mẫu.');layout('Xem lại gói mẫu','<div class="bag"><b>'+esc(draft.name)+' · '+esc(draft.alias||'Gói mẫu')+'</b><p>'+esc(places[draft.place]||'Chưa ghi')+' · '+esc(draft.grams?draft.grams+' g':'Chưa ghi khối lượng')+'</p><p>HSD trên bao bì · '+esc(draft.expiry||'Chưa ghi')+'</p></div><p class="note">Mỗi giấy chỉ gắn một gói. Đổi hoặc chia gói cần giấy mới. Đây là thao tác mẫu, không kích hoạt giấy thật.</p>'+btn('commit','Gắn gói mẫu','primary')+btn('back','Quay lại','text'),{identity:selected});on('commit',()=>{if(row())return detail();rows.push(draft);entryDraft={};detail()});on('back',activate)};
  on('back',()=>go('tu'))
 }
 function paper(title,body){const r=row();layout(title,packageIdentity(r)+body,{identity:selected,klass:'paperStage'})}
