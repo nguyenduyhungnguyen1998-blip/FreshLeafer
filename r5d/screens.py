@@ -61,6 +61,33 @@ def profiles():
                 yield w,h,z,reduce,f'{w}-{z}-'+('reduced' if reduce else 'full')
 
 
+def detail(p,base,key,sid):
+    # Start from the settled same-name search left by walk, without changing product scroll.
+    sizes = {}
+    def inspect(stage, selectors, buttons):
+        p.evaluate('document.fonts.ready.then(()=>true)')
+        for selector in selectors:
+            el = p.locator(selector).first
+            el.wait_for()
+            sizes[selector] = el.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')
+            assert el.evaluate('e=>!e.clientWidth || e.scrollWidth<=e.clientWidth'), (key,selector)
+        for selector in buttons:
+            el = p.locator(selector).first
+            el.scroll_into_view_if_needed()
+            hits = el.evaluate(view.HITS)
+            record('targets',key=key,stage=stage,selector=selector,hits=hits,rect=el.bounding_box())
+            assert all(hits[2]), (key,selector,hits)
+        p.screenshot(path=OUT/key/(stage+'-scroll.png'))
+    inspect('matches',['li code','li h2','li b','.labelDay','.stats b','#query','[data-open]'],
+            ['#query','#storage','#reset']+['[data-group='+g+']' for g in ('label','storage','unread','saved')]+['[data-open]'])
+    p.goto(base+'/r2/v1/'+sid)
+    p.wait_for_selector('#read')
+    inspect('identity',['aside code','.bag b','.bag p','h1','#read','.state'],['#read'])
+    assert p.inner_text('aside code')==sid
+    record('type',key=key,sizes=sizes)
+    return sizes
+
+
 def screens(b, root, f, bag):
     fresh = f.sample()[0]
     with paper.serve(parent, f) as old:
@@ -74,6 +101,11 @@ def screens(b, root, f, bag):
                 start = monotonic()
                 with paper.profile(b,w,h,z,reduce) as p:
                     view.walk(p,base,OUT/key,bag(9),bag(1),fresh,w,h,z,reduce,base==root)
+                    sizes = detail(p,base,key,bag(9))
+                    if base==old:
+                        baseline = sizes
+                    else:
+                        assert all(v>=baseline[k] for k,v in sizes.items()), (key,baseline,sizes)
                 print(key, round(monotonic()-start,2))
 
 

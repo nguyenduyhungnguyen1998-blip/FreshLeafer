@@ -56,7 +56,6 @@ body:has(main:not(.pantry,.kin) .frame .bag) {
   #savedTime { margin:0; background:#f4f0f7; color:#503f60; padding:0 12px 12px; border-radius:0 0 14px 14px }
   @container (min-width:720px) {
     .frame aside:not(.hero) section { padding:24px 18px }
-    aside code { font-size:18px }
     .stripGuide { margin-top:22px; padding-top:22px; justify-content:space-around }
     .stripGuide span { flex-direction:column; gap:12px; font-size:16px }
     .stripGuide svg { width:58px }
