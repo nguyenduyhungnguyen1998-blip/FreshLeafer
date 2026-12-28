@@ -1,5 +1,6 @@
 // Public V2: Chrome, no dependencies; serve as GitHub Pages project prefix.
 import './root-calendar.cjs';
+import './quick-parser.mjs';
 import {spawn} from 'node:child_process';
 import {readFileSync,mkdtempSync,existsSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -254,12 +255,129 @@ try{
  // No physical QR, real account, production origin, or real food record is involved.
  const rootSizes=[[320,568],[390,844],[768,1024],[1024,768],[1366,936]];
  const expectedRecords=[];
+ // The optional root helper must be a real, ephemeral extra to the same
+ // new-paper form, not a practice workflow or a second record engine.
+ const quickSnapshot=()=>ev("JSON.stringify([localStorage,sessionStorage,copyForm(),editing,state()])");
+ const typeQuick=raw=>ev("$('#quickText').value="+JSON.stringify(raw)+";$('#quickText').dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))");
+ const quickPointer=async selector=>{
+  await bounds(selector);
+  const hit=await ev(`(()=>{const b=$(${JSON.stringify(selector)}),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y))}})()`);
+  assert(hit.hit,'quick-entry hit '+selector);
+  await command('Input.dispatchMouseEvent',{type:'mousePressed',x:hit.x,y:hit.y,button:'left',clickCount:1});
+  await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:hit.x,y:hit.y,button:'left',clickCount:1});
+ };
+ const quickPhrase='sáng nay mua ba lạng thịt heo ở chợ, bỏ ngăn mát';
+ async function openQuick(){await quickPointer('.quickEntryToggle');assert(await ev("!$('#quickEntry').hidden&&$('#quickText').form===null&&!$('#paper').contains($('#quickEntry'))&&$('.quickEntryToggle').getAttribute('aria-expanded')==='true'"))}
+ async function closeQuick(){await quickPointer('.quickCancel');assert(await ev("$('#quickEntry').hidden&&$('#quickText').value===''&&$('.quickApply').disabled&&$('.quickValues').textContent===''"))}
+ async function quickShot(w,zoom){
+  await ev("$('#quickEntry').scrollIntoView({block:'start',behavior:'instant'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  const fit=await ev("(()=>{const panel=$('#quickEntry'),r=panel.getBoundingClientRect();return {root:document.documentElement.scrollWidth,view:innerWidth,panel:panel.scrollWidth,width:panel.clientWidth,rect:r.toJSON(),controls:[...panel.querySelectorAll('textarea,button')].filter(b=>b.getClientRects().length).map(b=>{const q=b.getBoundingClientRect();return {inside:q.left>=r.left-.5&&q.right<=r.right+.5,height:b.offsetHeight,width:b.offsetWidth}})}})()");
+  const png=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  writeFileSync(evidence+'/'+w+'-root-quick-'+zoom+'.png',Buffer.from(png.data,'base64'));
+  assert(fit.root<=fit.view+1&&fit.panel<=fit.width+1&&fit.controls.every(x=>x.inside&&x.height>=48&&x.width>=48),'root quick panel reflow '+w+'@'+zoom+' '+JSON.stringify(fit));
+  console.log('Root quick panel geometry',w,zoom,JSON.stringify(fit));
+ }
  for(let i=1;i<=8;i++){
   const [w,h]=rootSizes[(i-1)%rootSizes.length],id='FL-8348000'+i;
   await command('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
   await command('Page.navigate',{url:legacy+'#'+id});
   await until(()=>ev("state()==="+JSON.stringify(id)+"&&!!$('#paper')"),'unified root registration '+id);
   assert(await ev("!localStorage.getItem(prefix+tag)&&!!$('.paperEntry')"));
+  if(i<=5){
+   assert(await ev("!!$('.quickEntryToggle')&&$('#quickEntry').hidden&&$('#quickText').maxLength===-1&&$('.quickEntryToggle').closest('.pack')!==null"));
+   await ev("window.scrollTo(0,0);new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+   if(w===320)assert(await ev("$('#paper .mainbutton').getBoundingClientRect().bottom<=innerHeight+1"),'actual compact activation CTA remains above fold with helper');
+   const collapsed=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});writeFileSync(evidence+'/'+w+'-root-quick-collapsed.png',Buffer.from(collapsed.data,'base64'));
+   const cold=await quickSnapshot();
+   await openQuick();await typeQuick(quickPhrase);await quickPointer('.quickReview');
+   assert(await ev("!$('.quickResult').hidden&&!$('.quickApply').disabled&&$('.quickValues').textContent.includes('300 g')&&$('.quickValues').textContent.includes('Thịt heo')&&$('.quickNotes').textContent.includes('ngăn mát')"));
+   assert.equal(await quickSnapshot(),cold,'preview only, no form/draft/record write '+id);
+   await quickShot(w,100);
+   await ev("document.documentElement.style.zoom='2';new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+   await quickShot(w,200);
+   await ev("document.documentElement.style.zoom='1';new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+   await closeQuick();
+   assert.equal(await quickSnapshot(),cold,'cancel leaves exact untouched form/draft '+id);
+   if(i===1){
+    // IME and full pasted-length boundary, with native Enter in textarea.
+    await openQuick();
+    await ev("$('#quickText').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));$('#quickText').value='Tôm 300g';$('#quickText').dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}))");
+    assert(await ev("$('.quickReview').disabled&&$('.quickApply').disabled"));
+    await ev("$('#quickText').focus()");
+    await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r'});
+    await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    assert(await ev("!!$('#paper')&&$('.quickReview').disabled"));
+    await ev("$('#quickText').dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}))");
+    for(const len of [239,240,257]){
+     await typeQuick('Tôm 300g'.padEnd(len));
+     assert(await ev("$('#quickText').value.length==="+len+"&&$('.quickReview').disabled==="+(len>=240)));
+     if(len===239){await quickPointer('.quickReview');assert(await ev("!$('.quickApply').disabled"))}
+     else assert(await ev("$('.quickApply').disabled&&$('#quickStatus').textContent.includes('240')"));
+    }
+    await typeQuick('tôm HSD hôm kia');await quickPointer('.quickReview');assert(await ev("$('.quickApply').disabled&&$('.quickResult').hidden"));
+    assert.equal(await quickSnapshot(),cold,'IME, limits and unsupported phrase make no writes');
+    // A route change must clear the already reviewed text even when no draft
+    // has been edited; the next valid paper is a fresh form.
+    await typeQuick(quickPhrase);await quickPointer('.quickReview');
+    await ev("window.testPreviousQuick=$('#quickText');go('FL-8AA01001')");
+    await until(()=>ev("state()==='FL-8AA01001'&&!!$('#paper')&&!!$('.quickEntryToggle')"),'quick helper fresh paper');
+    assert(await ev("testPreviousQuick.value===''&&!testPreviousQuick.isConnected&&$('#quickText').value===''&&$('#quickEntry').hidden"));await ev('delete window.testPreviousQuick');
+    // Exercise an actual same-origin storage event from a second document;
+    // use an isolated synthetic code and remove its test tombstone afterwards.
+    await openQuick();await typeQuick(quickPhrase);await quickPointer('.quickReview');
+    const otherBefore=await ev("JSON.stringify(copyForm())");
+    // Direct key recheck must reject before an asynchronous storage event.
+    await ev("localStorage.setItem(prefix+'FL-8AA01001',JSON.stringify({code:'FL-8AA01001',deleted:true}))");
+    await quickPointer('.quickApply');assert(await ev("$('#quickEntry').hidden&&$('#quickText').value===''&&$('.quickApply').disabled"));
+    assert.equal(await ev("JSON.stringify(copyForm())"),otherBefore,'same-code raw check rejects before event');
+    await ev("localStorage.removeItem(prefix+'FL-8AA01001')");
+    await openQuick();await typeQuick(quickPhrase);await quickPointer('.quickReview');
+    await ev("(()=>{const f=document.createElement('iframe');f.hidden=true;document.body.appendChild(f);f.contentWindow.localStorage.setItem(prefix+'FL-8AA01001',JSON.stringify({code:'FL-8AA01001',deleted:true}));f.remove()})()");
+    await until(()=>ev("conflict&&!!$('.tabConflict')&&$('#quickEntry').hidden&&$('#quickText').value===''&&$('.quickApply').disabled"),'same-code storage event clears proposal');
+    assert.equal(await ev("JSON.stringify(copyForm())"),otherBefore,'conflict preserves form without applying text');
+    await ev("localStorage.removeItem(prefix+'FL-8AA01001');go("+JSON.stringify(id)+")");
+    await until(()=>ev("state()==="+JSON.stringify(id)+"&&!!$('#paper')&&!!$('.quickEntryToggle')&&!conflict"),'return exact original paper');
+    assert.equal(await quickSnapshot(),cold,'other-paper proposal and conflict did not alter original draft/record');
+    // First explicit apply: four reviewed values only, neither taxonomy,
+    // temperature/storage, purchase name nor expiry is inferred.
+    await openQuick();await typeQuick(quickPhrase);await quickPointer('.quickReview');
+    const persistent=await ev("JSON.stringify(localStorage)");
+    await quickPointer('.quickApply');
+    assert(await ev("$('#quickEntry').hidden&&$('#quickText').value===''&&$('#description').value==='Thịt heo'&&$('#grams').value==='300'&&$('#buy').value===iso(dayNow())&&$('#placeKind').value==='market'&&$('#condition').value==='4'&&$('#foodGroup').value==='other'&&$('#which').value===String(unknownFood)&&!$('#place').value&&!$('#expire').value&&!registry[tag]&&editing"));
+    assert.equal(await ev("JSON.stringify(localStorage)"),persistent,'explicit fill saves only draft, not a registered record');
+    const draftProof=await ev("JSON.parse(sessionStorage.getItem(draftKey))[tag]");
+    assert(draftProof.code===id&&draftProof.description==='Thịt heo'&&draftProof.weight==='300'&&draftProof.placeKind==='market'&&!JSON.stringify(draftProof).includes(quickPhrase),'confirmed fields only in existing draft');
+    // Preserve existing manual values; mismatched named food rejects all
+    // fields. A stale proposal cannot overwrite even a change without input.
+    await ev("$('#foodGroup').value='meat';$('#foodGroup').onchange();$('#which').value=0;$('#which').onchange();$('#condition').value=1;$('#place').value='Chợ A';$('#grams').value='351';$('#expire').value=iso(base+4*dayms);$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");
+    const manualBefore=await quickSnapshot();
+    await openQuick();await typeQuick('tôm 500g');await quickPointer('.quickReview');
+    assert(await ev("$('.quickApply').disabled&&$('#quickStatus').textContent.includes('Tôm')"));
+    await typeQuick('500g');await quickPointer('.quickReview');assert(await ev("$('.quickApply').disabled"));
+    await closeQuick();assert.equal(await quickSnapshot(),manualBefore,'manual fields and conflicting name preserved');
+    await ev("$('#grams').value='';$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");
+    await openQuick();await typeQuick('500g');await quickPointer('.quickReview');
+    await ev("$('#grams').value='351'");await quickPointer('.quickApply');
+    assert(await ev("$('#grams').value==='351'&&$('.quickApply').disabled&&$('#quickStatus').textContent.includes('thay đổi')"));
+    await ev("$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");
+    assert(await ev("$('#quickText').value===''&&$('#quickEntry').hidden"));
+    await ev("$('#grams').value='';$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");const beforeDay=await quickSnapshot();
+    await openQuick();await typeQuick('500g');await quickPointer('.quickReview');
+    await ev("window.testQuickDate=Date;window.Date=class extends testQuickDate{constructor(...args){super(...(args.length?args:[testQuickDate.now()+86400000]))}static now(){return testQuickDate.now()+86400000}}");
+    try{await quickPointer('.quickApply')}finally{await ev("window.Date=testQuickDate;delete window.testQuickDate")}
+    assert(await ev("!$('#grams').value&&$('.quickApply').disabled&&$('#quickStatus').textContent.includes('thay đổi')"));
+    assert.equal(await quickSnapshot(),beforeDay,'changed civil day invalidates reviewed proposal');
+    await ev("$('#grams').value='351';$('#grams').dispatchEvent(new Event('input',{bubbles:true}))");
+    // Existing cancel/keep dialog clears only raw quick text; manual draft is
+    // still the same when the user continues entering the package.
+    const preserve=await quickSnapshot();await openQuick();await typeQuick('500g');await quickPointer('.quickReview');
+    await click('#paper [data-act=cancelForm]');await until(()=>ev("!!$('.popup')&&$('#quickEntry').hidden&&$('#quickText').value===''"),'quick clear before existing draft dialog');
+    await click('.popup [data-act=cancel]');assert.equal(await quickSnapshot(),preserve,'existing manual draft survives cancel dialog');
+    assert.equal(await ev("JSON.stringify(localStorage)"),persistent,'all quick-entry paths preserve unregistered storage');
+    console.log('Root optional quick-entry PASS: 239/240/257, IME Enter, conflict, route clear, stale apply, manual draft, exact explicit fields');
+   }
+   await ev("window.scrollTo(0,0)");
+  }
   await ev("$('#foodGroup').value='meat';$('#foodGroup').onchange();$('#which').value=0;$('#which').onchange();$('#condition').value=0;$('#placeKind').value='market';$('#place').value='Chợ thử';$('#grams').value='350';$('#buy').value=iso(base);$('#expire').value=iso(base+4*dayms);$('#paper').requestSubmit()");
   assert(await ev("!!$('.confirm52')&&$('.confirm52').textContent.includes('350 g')"));
   await ev("(async()=>{$('[data-act=bind]').click();await writeTask;return !!packages[index]})()");

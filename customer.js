@@ -169,6 +169,7 @@ function gramHint(value){
  return Number(value)>0?'Nhập số gam nguyên từ 1 đến 99.999.':'Nhập số gam lớn hơn 0, ví dụ 350.'
 }
 function register(){
+ clearQuickEntry()
  const x=pending||{type:unknownFood,storage:4,bought:'',weight:'',exp:'',placeKind:'unknown',description:'',fields:{source:''}}
  const name=catalog[x.type][0]
  main.innerHTML=`<div class="wrap paperEntry"><div class="breadcrumb">${btn('leaveForm',backIcon+'Quay lại','back')}<span>${tag} · Chưa kích hoạt</span></div><div class="flow">
@@ -213,7 +214,7 @@ function register(){
  which.onchange=updateDish;preview()
  $('#paper').oninput=changedPaper;$('#paper').onchange=changedPaper
  $('#paper').onsubmit=e=>{
-  e.preventDefault()
+  e.preventDefault();clearQuickEntry()
   const bad=Array.from($('#paper').elements).find(el=>!el.validity.valid)
   if(bad){
    if(bad.closest('details'))bad.closest('details').open=true
@@ -229,6 +230,7 @@ function register(){
   }
   editing=false;pending=p;saveDraftValues(p);review(p);if(conflict)warnConflict()
  }
+ mountQuickEntry($('#paper'))
  window.scrollTo(0,0)
 }
 function review(p){
@@ -520,6 +522,7 @@ const originals=new WeakMap()
 let conflict=false,writeTask=null,shelfRefreshPending=false
 function warnConflict(){
  conflict=true
+ clearQuickEntry()
  if(drafts[tag]&&($('#paper')||$('.confirm52'))){
   drafts[tag].conflict=true;syncDrafts()
  }
@@ -605,6 +608,7 @@ function changedPaper(){
  saveDraftValues(copyForm())
 }
 function leaveQuestion(destination){
+ clearQuickEntry()
  exitTo=destination
  pop('<div class="popup" role="dialog" aria-modal="true" aria-labelledby="leaveTitle"><h2 id="leaveTitle">Bạn muốn giữ bản nháp?</h2><p class="muted">Phiếu '+tag+' chưa lưu vào tủ. Nếu giữ bản nháp, bạn có thể mở lại trước khi đóng tab này.</p>'+btn('keepEntry','Giữ bản nháp')+btn('cancel','Tiếp tục nhập','outline')+btn('dropDraft','Bỏ bản nháp','textbtn danger')+'</div>')
 }

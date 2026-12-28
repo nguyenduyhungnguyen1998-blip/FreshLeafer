@@ -213,6 +213,7 @@ function activation(review=false){
  window.scrollTo(0,0)
 }
 function render(){
+ clearQuickEntry()
  editing=false;exitTo=null
  quick=false
  activePhoto=null;measurement=null
