@@ -597,3 +597,38 @@ body:has(.pantry #find) li.sampleCard .pantryTone{border-left:3px solid #c5a7d5;
  main:has(#aim) .paperStage .guide{margin-block:2px}
  main:has(#aim) .paperStage #aim{margin-block:3px}
 }
+
+/* Self-service guide: a short separate page, never an overlay or forced tour. */
+main.view-help .frame{display:grid;grid-template-columns:minmax(0,780px);justify-content:center}
+main.view-help .frame aside{display:none!important}
+.selfGuide h1{margin-bottom:10px}
+.guideIntro{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:12px;border:1px solid #d8e1d5;border-radius:14px;background:#f0f4ea;padding:9px;margin:6px 0 12px}
+.guideIntro strong{display:block;color:#134d37;font-size:16px;line-height:1.3}
+.guideIntro p{font-size:14px;line-height:1.35;margin:4px 0 0;color:#476252}
+.guideSteps{padding:0;margin:0;list-style:none;display:grid;gap:6px}
+.guideSteps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:start;border-bottom:1px solid #e4e8df;padding:8px 0}
+.guideSteps li>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e3eee5;color:#134d37;font-weight:700}
+.guideSteps strong{color:#164a39;display:block;font-size:16px}
+.guideSteps p{margin:2px 0;font-size:14px;line-height:1.35}
+.guideNext{font-weight:700;color:#365645;font-size:14px;margin:10px 0 5px}
+.guideNext code{font-size:14px}
+.guideActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.guideActions .link,.guideActions button{font-size:14px;min-height:48px;width:auto}
+.selfGuide .demoTag{margin:0}
+@media(max-width:380px){
+ .selfGuide{padding:12px}
+ .selfGuide h1{font-size:23px;margin-bottom:6px}
+ .guideIntro{grid-template-columns:82px minmax(0,1fr);gap:8px;margin:4px 0 6px;padding:7px}
+ .guideSteps{gap:3px}
+ .guideSteps li{padding:5px 0;gap:6px}
+ .guideNext{margin:7px 0 4px}
+}
+@container(max-width:250px){.guideIntro{grid-template-columns:1fr}.guideActions{display:grid;grid-template-columns:1fr}}
+@media(min-width:720px){
+ .guideIntro{grid-template-columns:140px minmax(0,1fr);padding:14px;gap:20px}
+ .guideIntro strong{font-size:20px}
+ .guideIntro p{font-size:16px}
+ .guideSteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+ .guideSteps li{grid-template-columns:1fr;background:#f9faf5;border:1px solid #e0e5da;border-radius:12px;padding:14px}
+ .guideSteps p{font-size:15px}
+}
