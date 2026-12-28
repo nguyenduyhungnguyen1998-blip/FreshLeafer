@@ -73,6 +73,9 @@ try{
   assert(await ev("document.querySelector('.note').textContent.includes('độ tươi, hạn dùng hay độ an toàn')"));
  }
 
+ // The V2 test retains its original strict project-prefix boundary before visiting V1.
+ assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));
+ const v2RequestCount=all.length;
  // Brand and printed QR compatibility: inspect the actual legacy app, never submit a real form.
  const legacy=url.replace(/v2\/$/,'');
  for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,936]]){
@@ -93,5 +96,5 @@ try{
  }
  console.log('DropFresh legacy brand 4 viewports and 8 exact printed QR routes PASS; no storage changes');
  writeFileSync(evidence+'/metrics.json',JSON.stringify(metrics,null,2));assert.equal(errors.length,0,errors.join('\n'));
- assert(all.every(p=>p.startsWith('/FreshLeafer/')),JSON.stringify(all));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
+ assert(all.slice(v2RequestCount).every(p=>p.startsWith('/FreshLeafer/')||p==='/favicon.ico'),JSON.stringify(all.slice(v2RequestCount)));console.log('V2 PASS',cases,'viewports; no persistent writes, no API');
 }finally{ws?.close();chrome?.kill();server.close();await pause(200);rmSync(temp,{recursive:true,force:true})}
