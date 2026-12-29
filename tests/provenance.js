@@ -84,7 +84,7 @@ async function checkColors(){
  const id=tag
  check(colorView('personal',{manual:true,hex:'#9861b1'},true).quality==='not_checked','no invented checks')
  tap('manual');tap('pick2');tap('confirm')
- check($('.meter .saveState').textContent.includes('Chưa lưu')&&!$('.colorFacts').open,'not yet saved')
+ check($('.meter .saveState').textContent==='Chờ xác nhận'&&!$('.colorFacts').open,'not yet saved')
  const seal=$('[data-act=seal]')
  seal.click();seal.click();await writeTask
  check(mode==='saved'&&JSON.parse(localStorage.getItem(prefix+id)).result.manual===true,'double save')
@@ -198,7 +198,9 @@ function checkSampleIsolation(){
  for(const [p,want] of tests)if(remainingStorage(p,today).value!==want)throw Error('remaining storage reference '+want)
  const adviceChecks=[[ref,'Theo dõi bảo quản','71°C'],[{...ref,type:0},'Theo dõi bảo quản','63°C'],[{...ref,type:4},'Theo dõi bảo quản','74°C'],[{...ref,type:5},'Theo dõi bảo quản','63°C'],[{...ref,bought:'2026-12-24'},'Ưu tiên kiểm tra',null],[{...ref,exp:'2026-12-24'},'Ưu tiên kiểm tra hạn',null],[{...ref,storage:2},'Cần xem lại ngay',null],[{...ref,storage:1},'Đang cấp đông',null],[{...ref,storage:3},'Đã rã đông',null],[{...ref,bought:null},'Xem lại thông tin bảo quản',null]]
  for(const [p,label,temp] of adviceChecks){const a=careDecision(p,today);if(a.state!==label||(temp?!a.cooking?.includes(temp):!!a.cooking))throw Error('conditional care advice '+label)}
- if(!remainingStorage({...ref,type:5,exp:'2026-12-26'},today).capped||remainingStorage({...ref,type:5,exp:'2026-12-27'},today).capped)throw Error('storage source attribution')
+ const capped=remainingStorage({...ref,type:5,exp:'2026-12-26'},today)
+ if(!capped.capped||capped.value!=='Mốc tối đa: 1 ngày'||!capped.note.includes('Áp dụng tối đa đến hạn trên bao bì.')||remainingStorage({...ref,type:5,exp:'2026-12-27'},today).capped)throw Error('storage source attribution and explicit upper bound')
+ if(timing({type:0,storage:0,bought:iso(base-dayms)})!=='Trước mốc bảo quản khuyến nghị · Mua cách đây 1 ngày')throw Error('before upper storage reference display')
  if([1,2,3].map(k=>exampleForecast(k).value).join('|')!=='2 ngày|1 ngày|Đến mốc kiểm tra')throw Error('sample scenarios')
  if(compareSignal('#9861B1',1).kind!=='same'||compareSignal('#AB70AC',1).kind!=='related'||compareSignal('#A871AB',1).kind!=='related'||compareSignal('#488ABA',1).kind!=='changed'||compareSignal('invalid',1)!==null||compareSignal('#9861B1',0)!==null)throw Error('descriptive color comparison contract')
  const mutations=[]

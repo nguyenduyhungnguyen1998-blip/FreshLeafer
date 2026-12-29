@@ -57,7 +57,7 @@ function currentTip(){
  }
  if(mode==='unclear')return ['Không chắc màu nào?','Bạn có thể chọn “Bỏ qua lần này”. DropFresh sẽ không ghi màu khi bạn chưa chọn được.']
  if(mode==='manual')return ['Đối chiếu màu','Nhìn ô đổi màu trên giấy thử và chọn màu gần nhất. Nếu khó phân biệt, chọn “Không rõ màu”. Bạn vẫn có thể đổi ý trước khi lưu.']
- if(personal&&mode==='result')return ['Màu này chưa lưu', (measurement?'Kết quả đọc màu từ vùng ảnh đã xác định. Có thể chọn lại vùng đọc. ':'Màu được ghi nhận bằng đối chiếu trực tiếp. Có thể đối chiếu lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
+ if(personal&&mode==='result')return ['Xác nhận kết quả màu', (measurement?'Kết quả đọc màu từ vùng ảnh đã xác định. Có thể chọn lại vùng đọc. ':'Màu được ghi nhận bằng đối chiếu trực tiếp. Có thể đối chiếu lại. ')+'Nếu đã đúng, chọn “Lưu vào tủ của tôi”. Mỗi mã chỉ lưu một màu trong trình duyệt này.']
  if(personal&&mode==='saved'){
   const p=packages[index]
   const label=colorView('personal',p.result).label

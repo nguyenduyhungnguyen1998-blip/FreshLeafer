@@ -240,7 +240,7 @@ function review(p){
 }
 function packageCard(i){
  const p=packages[i]
- return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Hình tham khảo</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${!p.result&&mode==='result'?'Chưa lưu màu':temporary.has(p.code)?'Lưu tạm':p.result?'Đã lưu':'Chưa đọc màu'}</strong></div></div>`
+ return `<div class="pack"><div class="picture wideFood">${thumb(i).replace('thumb','product')}<label>Hình tham khảo</label></div><div class="pair"><div><h1>${foods[i][0]}</h1>${alias(i)}<p>${p.weight?p.weight+' g · ':''}${cold(i)}</p></div><strong>${!p.result&&mode==='result'?'Chờ xác nhận':temporary.has(p.code)?'Lưu tạm':p.result?'Đã lưu':'Chưa đọc màu'}</strong></div></div>`
 }
 function personalDetails(i){
  const p=packages[i]
@@ -252,8 +252,8 @@ function storageCard(i){
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  let note=p.storage===1?'Đang cấp đông liên tục. Xem hướng dẫn bảo quản đông trên bao bì.':'Mốc ngăn mát áp dụng khi giữ lạnh liên tục ở 4°C trở xuống.'
- if(!to)note='Chưa có khuyến nghị riêng cho món này. Hãy xem hướng dẫn bảo quản trên bao bì.'
- else if(p.storage===0&&past===null)note='Chưa có ngày mua để tính thời gian đã bảo quản.'
+ if(!to)note='Với món này, tham khảo hướng dẫn bảo quản trên bao bì.'
+ else if(p.storage===0&&past===null)note='Cần ngày mua để tính thời gian đã bảo quản.'
  else if(p.storage===0){
   const span=sea?'FDA khuyến nghị dùng trong vòng 2 ngày sau mua nếu giữ liên tục ở ngăn mát ≤ 4°C.':'Bảo quản ở 4°C trở xuống, '+foods[i][0].toLowerCase()+' sống nên dùng trong '+from+'–'+to+' ngày.'
   note=span+' '+(past>to?'Đã qua thời gian bảo quản khuyến nghị. Hãy kiểm tra điều kiện bảo quản thực tế.':past>=to?'Đã đến mốc bảo quản khuyến nghị nếu tính theo ngày. Bạn nhớ xem cả giờ mua.':'Hạn dùng xem riêng trên bao bì.')+' <a href="'+url+'" target="_blank" rel="noopener noreferrer">Nguồn '+(sea?'FDA':'FoodSafety.gov')+'</a>'
@@ -337,7 +337,7 @@ function remainingStorage(p,now=dayNow()){
  if(!Number.isInteger(age)||age<0||(validDay(p.exp)&&p.exp<p.bought))return {value:'Xem lại ngày mua',note:'Ngày mua cần đúng để tính thời gian bảo quản.',source:false}
  const seafood=row[2]===1,high=Math.min(Math.max(0,to-age),expiry===null?Infinity:expiry),low=Math.min(Math.max(0,(seafood?to:from)-age),high)
  const capped=expiry!==null&&expiry<Math.max(0,to-age)
- const note=(low===0&&high>0?'Đã tới đầu khoảng khuyến nghị. ':'')+'Tính theo ngày mua, nếu giữ lạnh liên tục ở 4°C trở xuống. Không vượt hạn trên bao bì.'
+ const note=(low===0&&high>0?'Đã tới đầu khoảng khuyến nghị. ':'')+'Tính theo ngày mua, nếu giữ lạnh liên tục ở 4°C trở xuống. Áp dụng tối đa đến hạn trên bao bì.'
  if(high===0)return {value:age>to?'Đã qua mốc bảo quản':'Đến mốc bảo quản',note:'Không dựa vào màu để kéo dài thời gian bảo quản. '+note,source:true}
  return {value:seafood?'Mốc tối đa: '+high+' ngày':low===0?'Đến mốc sớm · tối đa '+high+' ngày':'Còn '+(low===high?high:low+'–'+high)+' ngày',note,source:true,capped}
 }
@@ -365,7 +365,7 @@ function remainingCard(p){
  const src=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
  const age=validDay(p.bought)?(dayNow()-Date.parse(p.bought))/dayms:null
  const ageKnown=Number.isInteger(age)&&age>=0
- return `<aside class="qualityEstimate" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3><span class="careState">${care.state}</span></div><div class="reportMetrics"><div><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong></div><div><small>Ngày mua</small><strong class="purchaseValue">${dayText(p.bought)}</strong><span>${ageKnown?(age===0?'Hôm nay':'Cách đây '+age+' ngày'):'—'}</span></div></div>${e.capped?'<small class="capSource">Mốc rút ngắn theo hạn trên bao bì</small>':''}<p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}<div class="careAction"><h4>Việc nên làm</h4><p>${care.action}</p>${care.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+care.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${care.source}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
+ return `<aside class="qualityEstimate" aria-label="Theo dõi chất lượng"><div class="careHead"><h3>Đánh giá bảo quản</h3><span class="careState">${care.state}</span></div><div class="reportMetrics"><div><small>Thời gian bảo quản tham khảo</small><strong class="estimateValue">${e.value}</strong></div><div><small>Ngày mua</small><strong class="purchaseValue">${dayText(p.bought)}</strong><span>${ageKnown?(age===0?'Hôm nay':'Cách đây '+age+' ngày'):'—'}</span></div></div>${e.capped?'<small class="capSource">Giới hạn theo hạn trên bao bì</small>':''}<p>${e.note}</p>${e.source?'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Khuyến nghị gốc: '+(sea?'FDA':'FoodSafety.gov')+'</a>':''}<div class="careAction"><h4>Việc nên làm</h4><p>${care.action}</p>${care.cooking?'<h4>Khi chế biến</h4><p>Nếu thực phẩm vẫn đủ điều kiện sử dụng: '+care.cooking+'</p><a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">Nhiệt độ nấu khuyến nghị</a>':''}<a href="${care.source}" target="_blank" rel="noopener noreferrer">Hướng dẫn bảo quản và xử lý</a></div></aside>`
 }
 // Three fixed hypothetical time outputs for a contest demonstration only.
 // They never run for a personal record or affect safety, real dates, or storage.
@@ -394,7 +394,7 @@ function resultPanel(i,r,saved){
  const sample=!personal,temp=sample?!saveOK:temporary.has(packages[i].code)
  const v=colorView(sample?'sample':'personal',r,!saved,!!activePhoto?.selection)
  const photo=v.source==='photo',context=sample?'Phiếu trải nghiệm':'Phiếu của tôi · Trên trình duyệt này'
- const status=!saved?'Chưa lưu màu':temp?'Lưu tạm':'Đã lưu màu'
+ const status=!saved?'Chờ xác nhận':temp?'Lưu tạm':'Đã lưu màu'
  const detail=sample?'':(saved?'<br>Thời điểm lưu (giờ thiết bị) · '+readingStamp(r.time):'')+
   (photo?'<p>Ảnh xử lý tạm thời; phiếu lưu màu và thông tin lần đọc.</p>':'')+
   '<p>Mã được kiểm tra định dạng trên trình duyệt này. Đối chiếu nơi cấp mã và lượt dùng trên thiết bị khác.</p>'
@@ -433,7 +433,7 @@ function timing(p){
  if(!limit||!p.bought)return ''
  const age=-offset(p.bought)
  if(p.storage!==0)return 'Xem mốc theo điều kiện bảo quản'
- return (age>limit?'Đã qua thời gian bảo quản khuyến nghị':age===limit?'Đã đến mốc bảo quản khuyến nghị':'Chưa đến mốc bảo quản khuyến nghị')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
+ return (age>limit?'Đã qua thời gian bảo quản khuyến nghị':age===limit?'Đã đến mốc bảo quản khuyến nghị':'Trước mốc bảo quản khuyến nghị')+' · '+(age===0?'Mua hôm nay':'Mua cách đây '+age+' ngày')
 }
 function readingCard(i){
  const p=packages[i],saved=p.result
