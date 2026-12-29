@@ -74,7 +74,7 @@ try{
   assert(await ev("document.querySelector('#query').value===''&&document.querySelector('#storage').value==='all'&&document.querySelector('#reset').hidden&&!document.querySelector('.stats [aria-pressed=true]')&&document.querySelectorAll('[data-open]').length===5"));
   await ev("(()=>{let q=document.querySelector('#query');q.value='Tôm sú';q.dispatchEvent(new Event('input'))})()");
   assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
-  await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Chọn tay')&&document.querySelector('#savedTime').textContent==='Dữ liệu có sẵn'&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
+  await click('[data-open="MẪU-02"]');assert.equal(await title(),'Tôm sú');assert(await ev("document.querySelector('.reading').textContent.includes('Đối chiếu trực tiếp')&&document.querySelector('#savedTime').textContent==='Dữ liệu có sẵn'&&!document.querySelector('#read')"));await ev("history.back()");await until(()=>ev("!!document.querySelector('#query')&&document.querySelector('#query').value==='Tôm sú'"),'pantry Back');assert.equal(await ev("document.querySelectorAll('[data-open]').length"),2);
   await click('[data-open="MẪU-01"]');assert.equal(await title(),'Tôm sú');
   assert(await ev("document.querySelector('.bag').textContent.includes('Túi nấu canh')"));await shot(w,h,'detail');if(w>=768)assert(await ev("document.querySelector('aside.hasPackage .sidePackage').getClientRects().length>0&&document.querySelector('aside.hasPackage .sidePackage').textContent.includes('Túi nấu canh')&&document.querySelector('aside.hasPackage .sidePackage').textContent.includes('MẪU-01')&&!document.querySelector('article .bag').getClientRects().length&&document.querySelector('.desktopNext').getClientRects().length>0&&document.querySelector('.desktopNext').textContent.includes('Đối chiếu mã')"));
   await click('#read');assert.equal(await title(),'Đọc ô đổi màu');assert(await ev("document.querySelector('.packageIdentity').textContent.includes('Túi nấu canh')&&document.querySelector('.packageIdentity').textContent.includes('300 g')&&document.querySelector('.packageIdentity').textContent.includes('MẪU-01')&&document.querySelector('.packageIdentity').textContent.includes('Ngăn mát')"));await shot(w,h,'choose');await click('#manualColor');await click('#tone0');assert.equal(await title(),'Xem lại màu');
@@ -199,7 +199,7 @@ try{
    assert.equal(await ev("document.querySelectorAll('[data-open]').length"),n);
    assert.equal(await ev("!!document.querySelector('[data-open=\"MẪU-06\"]')"),!!note);
   }
-  for(const [method,source] of [['manualColor','Bạn chọn'],['samplePhoto','Ảnh thực hành'],['image','Đọc từ ảnh']]){
+  for(const [method,source] of [['manualColor','Đối chiếu trực tiếp'],['samplePhoto','Ảnh thực hành'],['image','Đọc màu từ ảnh']]){
    await open('#mau-01');await click('#read');
    if(method==='image'){
     await ev(`(async()=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.fillStyle='#9861b1';x.fillRect(0,0,c.width,c.height);
@@ -392,7 +392,7 @@ try{
   await ev("(async()=>{$('[data-act=bind]').click();await writeTask;return !!packages[index]})()");
   await until(()=>ev("!!$('.readStep')&&packages[index].code===tag&&!packages[index].result"),'activated '+id);
   await click('[data-act=manual]');await click('[data-act=pick2]');await click('[data-act=confirm]');
-  assert(await ev("!!$('.sealNotice')&&$('.sealNotice').nextElementSibling===$('[data-act=seal]')&&$('.sealNotice').textContent.includes('Mỗi mã lưu màu một lần trên trình duyệt này')&&$('.sealNotice').textContent.includes('Màu đã lưu là cố định')&&$('.sourceLabel').textContent==='Bạn chọn'"));
+  assert(await ev("!!$('.sealNotice')&&$('.sealNotice').nextElementSibling===$('[data-act=seal]')&&$('.sealNotice').textContent.includes('Mỗi mã lưu màu một lần trên trình duyệt này')&&$('.sealNotice').textContent.includes('Màu đã lưu là cố định')&&$('.sourceLabel').textContent==='Đối chiếu trực tiếp'"));
   await ev("(async()=>{$('[data-act=seal]').click();await writeTask;return mode})()");
   await until(()=>ev("mode==='saved'&&!!$('.readingTime')&&!!$('.qualityEstimate')"),'saved '+id);
   assert(await ev("packages[index].code===tag&&!!packages[index].result&&$('.readingTime').textContent===new Date(packages[index].result.time).toLocaleString('vi-VN')&&$('.readingTime').title==='Giờ thiết bị'&&$('.qualityEstimate').getClientRects().length>0&&$('.qualityEstimate').getBoundingClientRect().top<$('.comparison').getBoundingClientRect().top&&$('.estimateValue').textContent==='Còn 3–4 ngày'&&$('.careAction').textContent.includes('63°C')&&$('.reportData').textContent.includes(tag)&&$('.storage').textContent.includes('Chợ thử')&&!$('[data-act=seal]')"));

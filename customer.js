@@ -251,7 +251,7 @@ function storageCard(i){
  const reference=(p.result||mode==='result')&&p.storage===0&&timing(p)
  const [,,,from,to]=catalog[p.type]
  const url=sea?'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely':'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'
- let note=p.storage===1?'Đang cấp đông liên tục. Xem hướng dẫn bảo quản đông trên bao bì.':'Mốc cho ngăn mát chỉ áp dụng khi bạn giữ lạnh liên tục ở 4°C trở xuống.'
+ let note=p.storage===1?'Đang cấp đông liên tục. Xem hướng dẫn bảo quản đông trên bao bì.':'Mốc ngăn mát áp dụng khi giữ lạnh liên tục ở 4°C trở xuống.'
  if(!to)note='Chưa có khuyến nghị riêng cho món này. Hãy xem hướng dẫn bảo quản trên bao bì.'
  else if(p.storage===0&&past===null)note='Chưa có ngày mua để tính thời gian đã bảo quản.'
  else if(p.storage===0){
@@ -273,7 +273,7 @@ function colorView(context,r,live=false,checked=false){
   r.manual===true?'manual':r.manual===false?'photo':'unknown'
  const hex=sample?tones[r.hue]:r.hex
  const swatch=sample?r.hue:source==='manual'?tones.indexOf(hex.toLowerCase()):-1
- const label={simulated:'Màu trong trải nghiệm',manual:'Bạn chọn',photo:'Đọc từ ảnh',unknown:'Chưa rõ cách đọc màu'}[source]
+ const label={simulated:'Màu trong trải nghiệm',manual:'Đối chiếu trực tiếp',photo:'Đọc màu từ ảnh',unknown:'Chưa rõ cách đọc màu'}[source]
  const measured=live&&source==='photo'&&checked
  return {context,source,label,hex:hex.toUpperCase(),name:swatch>0?names[swatch]:hueFamily(hex),swatch,
   roiMode:measured?'user_selected':source==='photo'||source==='unknown'?'unknown':'not_applicable',
@@ -400,11 +400,11 @@ function resultPanel(i,r,saved){
   '<p>Mã được kiểm tra định dạng trên trình duyệt này. Đối chiếu nơi cấp mã và lượt dùng trên thiết bị khác.</p>'
  const compare=v.swatch>0&&(sample||v.source==='manual')?
   '<div class="scaleTitle">'+(sample?'Bảng màu để so sánh':'Bảng màu để so sánh')+'</div>'+palette(v.swatch):
-  '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu ô bạn chọn trong ảnh'):'Màu trên phiếu đã lưu')+'</div></div>'
+  '<div class="comparison"><div class="sample on">'+(photo?(saved?'Nhóm màu từ ảnh đã đọc':'Màu tại vùng ảnh đã chọn'):'Màu trên phiếu đã lưu')+'</div></div>'
  const practice=sample&&saved&&mode==='start'
- const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Tự chọn màu')):sample?(saved?btn('view','Xem trong tủ trải nghiệm'):btn('record','Lưu vào tủ trải nghiệm')):
+ const primary=practice?(i===0?btn('scan',scan+'Tập đọc ô màu'):btn('manual','Đối chiếu màu')):sample?(saved?btn('view','Xem trong tủ trải nghiệm'):btn('record','Lưu vào tủ trải nghiệm')):
   saved?btn('shelf','Về tủ của tôi'):btn('seal','Lưu vào tủ của tôi')
- const secondary=practice?((i===0?btn('manual','Tự chọn màu','outline'):'')+btn('view','Xem trong tủ trải nghiệm','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
+ const secondary=practice?((i===0?btn('manual','Đối chiếu màu','outline'):'')+btn('view','Xem trong tủ trải nghiệm','textbtn')):sample?(saved?btn(i===0?'scan':'manual','Tập đọc lại','outline'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')):
   saved?btn('another','Mở mã khác','textbtn'):photo?btn('adjustPhoto','Chọn lại ô màu hoặc đổi ảnh','outline')+btn('start','Bỏ ảnh và quay lại','textbtn'):btn('manual','Chọn lại màu','outline')+btn('start','Bỏ qua','textbtn')
  return `<div class="meter" data-source="${v.source}">
  <div class="meterContext">${context}${sample?' · '+short(i)+' · Ngày trải nghiệm: 23/12':saved?' · '+short(i):''}</div>
@@ -438,7 +438,7 @@ function timing(p){
 function readingCard(i){
  const p=packages[i],saved=p.result
  if(saved||mode==='result')return resultPanel(i,saved||{hex:measurement||tones[selected],manual:!measurement},!!saved)
- return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Tự chọn màu','textbtn')}<p class="shortnote">Ảnh xử lý tạm thời; phiếu lưu màu và thông tin lần đọc.</p>`
+ return `<div class="cap readStep">Đã kích hoạt · Chưa đọc màu</div><h2>Đọc ô đổi màu</h2><p class="muted">Đọc màu đúng thời điểm trên hướng dẫn của giấy thử. Chụp rõ ô màu, tránh ánh đèn phản chiếu.</p>${colorLimit()}${btn('livePhoto',icon('M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'Chụp ô đổi màu')}${btn('uploadReal','Chọn ảnh có sẵn','outline')}${btn('manual','Đối chiếu màu','textbtn')}<p class="shortnote">Ảnh xử lý tạm thời; phiếu lưu màu và thông tin lần đọc.</p>`
 }
 function customerAction(a,e){
  if(a==='examples'){examples();return true}

@@ -45,7 +45,7 @@ function cameraFallback(qr,reason){
 }
 function cameraError(s,e){
  if(cameraSession!==s)return
- const reasons={NotAllowedError:'Bạn chưa cho phép dùng camera. Hãy bật quyền camera trong trình duyệt hoặc chọn cách khác bên dưới.',NotFoundError:'Máy chưa có camera để dùng. Bạn có thể chọn cách khác bên dưới.',NotReadableError:'Hãy đóng ứng dụng đang dùng camera rồi thử lại.',SecurityError:'Hãy cho phép trang này dùng camera rồi thử lại.'}
+ const reasons={NotAllowedError:'Bật quyền camera trong trình duyệt hoặc chọn cách khác bên dưới.',NotFoundError:'Máy chưa có camera để dùng. Bạn có thể chọn cách khác bên dưới.',NotReadableError:'Hãy đóng ứng dụng đang dùng camera rồi thử lại.',SecurityError:'Hãy cho phép trang này dùng camera rồi thử lại.'}
  cameraFallback(s.qr,reasons[e?.name]||'Chưa thể mở camera. Bạn có thể thử lại sau.')
 }
 async function openCamera(qr=false){
