@@ -102,7 +102,7 @@ function rows(){
  $('#rows').innerHTML=ids.map(i=>{
  let [n,g,d,l]=foods[i]
  n=esc(n);return `<tr role="row" data-item="${i}"${personal?' data-food="'+packages[i].foodId+'" data-group="'+packages[i].groupId+'"':''}><th scope="row" role="rowheader"><button data-act="p${i}" aria-label="Xem phiếu ${n}${personal?' · '+esc([packages[i].description||field(i,'title'),short(i)].filter(Boolean).join(' · ')):''}">${thumb(i)}<span>${n}${alias(i)}${personal&&packages[i].description?'<span class="nickname">'+esc(packages[i].description)+'</span>':''}<small>${short(i)}${personal&&!packages[i].result?' · Chưa đọc màu':''} · ${g?g+' g':'—'} · ${date(d)}</small></span><span class="openLabel" aria-hidden="true">Xem phiếu</span></button></th><td role="cell">${short(i)}</td><td role="cell">${g?g+' g':'—'}</td><td role="cell">${personal?cold(i):"Ngăn "+cold(i)}${shelfSlot(i)}</td><td role="cell">${date(d)}</td><td role="cell">${personal?colorBadge(i):dot(tones[l])+names[l]+(l?'<small>'+sampleSource(i)+'</small>':'')}</td><td role="cell">${status(d)}</td><td role="cell"><span class="rowArrow" aria-hidden="true">Xem phiếu </span>${icon('M9 6l6 6-6 6')}</td></tr>`
- }).join('')||'<tr><td colspan="8" class="nothing">Chưa tìm thấy món phù hợp. Thử đổi nhóm, hạn hoặc từ khóa, hoặc xóa bộ lọc.</td></tr>'
+ }).join('')||'<tr><td colspan="8" class="nothing">0 gói phù hợp. Đổi bộ lọc hoặc từ khóa.</td></tr>'
  all('[data-item]').forEach(r=>r.onclick=e=>{if(!e.target.closest('button'))r.querySelector('button').click()})
 }
 function action(a){

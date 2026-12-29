@@ -105,7 +105,7 @@ function mountQuickEntry(form){
   if(plan.blocked){
    // The parser's text is fixed vocabulary, never a copied fragment. Its
    // activation-code hint belongs to V2; here the QR is already selected.
-   status.textContent=plan.message||(parsed.hints[0]?.includes('Mã kích hoạt')?'Chỉ nhập thông tin món. Mã giấy thử nằm trên phiếu.':parsed.hints[0]||'Nhập thông tin của một gói.')
+   status.textContent=plan.message||(parsed.hints[0]?.includes('Mã kích hoạt')?'Ghi thông tin món; mã giấy thử đã chọn ở đầu phiếu.':parsed.hints[0]||'Nhập thông tin của một gói.')
    return
   }
   result.hidden=false
@@ -113,7 +113,7 @@ function mountQuickEntry(form){
   const suggestions=parsed.hints.map(h=>h.includes('ô Món gì')?'Chọn nhóm, loại hoặc ghi mô tả ở các ô bên dưới.':h)
   for(const hint of new Set([...plan.notes,...suggestions]))append(notes,'li',hint)
   if(!plan.entries.length){status.textContent='Bạn có thể tiếp tục điền các ô bên dưới.';return}
-  status.textContent='Chọn đúng nhóm và loại thực phẩm ở phần bên dưới.'
+  status.textContent='Chọn nhóm và loại thực phẩm phù hợp ở bên dưới.'
   prepared={today,signature:JSON.stringify(s),raw,entries:plan.entries}
   apply.disabled=false
  })

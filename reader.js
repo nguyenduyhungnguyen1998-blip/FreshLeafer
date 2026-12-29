@@ -139,7 +139,7 @@ function editPhoto(canvas){
   zoom.fillStyle='#15382f';zoom.fillRect(0,0,168,168)
   zoom.drawImage(canvas,x+.5-span/2,y+.5-span/2,span,span,0,0,168,168)
   out.classList.toggle('invalid',!candidate)
-  out.innerHTML=result.error||dot(candidate)+'<b>Màu ghi nhận: '+hueFamily(candidate)+'</b> · Từ ảnh bạn chọn'
+  out.innerHTML=result.error||dot(candidate)+'<b>Màu ghi nhận: '+hueFamily(candidate)+'</b> · Đọc màu từ ảnh'
   accept.disabled=!candidate
  }
  function move(e,now){
@@ -198,7 +198,7 @@ function mountPhoto(){
  holder.classList.add('chosenPhoto')
  activePhoto.className='customerImage'
  activePhoto.removeAttribute('tabindex')
- activePhoto.setAttribute('aria-label','Ảnh vừa chọn · chỉ xem trước')
+ activePhoto.setAttribute('aria-label','Ảnh xem trước')
  activePhoto.onpointerdown=activePhoto.onpointermove=activePhoto.onpointerup=activePhoto.onclick=activePhoto.onkeydown=null
  activePhoto.onpointercancel=null
  const preview=document.createElement('div')
